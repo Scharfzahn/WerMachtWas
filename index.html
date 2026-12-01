@@ -88,6 +88,15 @@
   input::placeholder { color: var(--muted); }
   input:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,95,162,.2); }
   input[type=date] { color-scheme: dark; }
+  /* iPhone: Datumsfelder haben sonst eine feste Mindestbreite und ragen aus dem Fenster */
+  input[type=date], input[type=datetime-local] {
+    -webkit-appearance: none; appearance: none; display: block;
+    width: 100%; min-width: 0; max-width: 100%; min-height: 44px; text-align: left;
+  }
+  input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+  dialog label, dialog .grid > *, .show-row > * { min-width: 0; }
+  dialog label { grid-template-columns: minmax(0, 1fr); }
+  dialog { overflow-x: hidden; }
   button { cursor: pointer; border: 0; }
   .btn {
     padding: 13px 20px; border-radius: 14px; background: var(--grad); color: #1a0b1f; font-weight: 800;
