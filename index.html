@@ -579,6 +579,10 @@
   <form id="srvForm" class="srv-section">
     <h3>Allgemein</h3>
     <label>Name<input name="name" required maxlength="60"></label>
+    <label>Link
+      <div class="slug-row"><span>/</span><input name="slug" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" required></div>
+      <span class="hint" id="srvSlugHint"></span>
+    </label>
     <div class="field-label">Emoji</div>
     <div id="srvEmojiPicker" class="emoji-picker"></div>
     <label class="check-row"><input type="checkbox" name="listed"> Auf der Startseite anzeigen</label>
@@ -1018,6 +1022,13 @@ $('#slugForm').addEventListener('submit', async (e) => {
   if (tries.length) toast('🤷 Diesen Server gibt es nicht');
 });
 
+function moveLogin(from, to) {
+  const t = store.get('token:' + from);
+  if (t && !store.get('token:' + to)) store.set('token:' + to, t);
+  if (t) store.set('token:' + from, null);
+  if (store.get('lastServer') === from) store.set('lastServer', to);
+}
+
 async function initServer() {
   if (!SERVER) return initStart();
   migrateLegacyLogin();
@@ -1025,6 +1036,14 @@ async function initServer() {
   try { info = await rpc('server_info', { p_server: SERVER }, { silent: true }); }
   catch { info = { name: SERVER }; }
   if (!info) { document.title = 'Nicht gefunden · WerMachtWas'; return showOnly('notFound'); }
+  // Alter Link? Anmeldung zum neuen Link mitnehmen und weiterleiten
+  if (info.slug && info.slug !== SERVER) {
+    moveLogin(SERVER, info.slug);
+    location.replace(BASE + info.slug + location.hash);
+    return;
+  }
+  // Noch unter einem alten Link angemeldet? Dann übernehmen
+  if (!store.get(TOKEN_KEY)) for (const a of info.aliases || []) moveLogin(a, SERVER);
   setServerName(info.name);
   setServerEmoji(info.emoji);
   load();
@@ -1085,7 +1104,22 @@ function renderSrvPicker() {
   $('#srvEmojiPicker').innerHTML = SERVER_EMOJIS.map((e) =>
     `<button type="button" class="${pickedSrvEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
 }
-let srvSelfManaged = false;
+let srvSelfManaged = false, srvSlugOld = '', srvSlugTouched = false;
+function updateSrvSlugHint() {
+  const v = $('#srvForm').slug.value;
+  $('#srvSlugHint').textContent = v && v !== srvSlugOld
+    ? `🔗 Neu: ${location.host}${BASE}${v} · der alte Link /${srvSlugOld} leitet automatisch weiter.`
+    : `🔗 ${location.host}${BASE}${v || '…'}`;
+}
+$('#srvForm').name.addEventListener('input', (e) => {
+  if (!srvSlugTouched) $('#srvForm').slug.value = slugify(e.target.value);
+  updateSrvSlugHint();
+});
+$('#srvForm').slug.addEventListener('input', (e) => {
+  srvSlugTouched = true;
+  e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  updateSrvSlugHint();
+});
 function renderLock() {
   $('#srvLockText').textContent = srvSelfManaged
     ? '✅ Dieser Server wurde an euch übergeben: Nur die Admins dieses Servers können ihn verwalten. Der Haupt-Admin kann über die Verwaltungsseite nichts mehr ändern oder ihn löschen.'
@@ -1096,6 +1130,7 @@ $('#serverEditBtn').addEventListener('click', async () => {
   let info = null;
   try { info = await rpc('get_my_server'); } catch { return; }
   $('#srvForm').name.value = info.name;
+  $('#srvForm').slug.value = info.slug; srvSlugOld = info.slug; srvSlugTouched = false; updateSrvSlugHint();
   $('#srvForm').listed.checked = info.listed !== false;
   pickedSrvEmoji = info.emoji || '🥐'; renderSrvPicker();
   srvSelfManaged = !!info.self_managed; renderLock();
@@ -1138,6 +1173,14 @@ $('#srvForm').addEventListener('submit', async (e) => {
   try {
     const r = await rpc('update_my_server', { p_name: e.target.name.value, p_emoji: pickedSrvEmoji });
     await rpc('set_my_server_listed', { p_listed: e.target.listed.checked });
+    const newSlug = e.target.slug.value.trim();
+    if (newSlug && newSlug !== srvSlugOld) {
+      const r2 = await rpc('set_my_server_slug', { p_slug: newSlug });
+      moveLogin(SERVER, r2.slug);
+      toast(`🔗 Neuer Link: /${r2.slug}`);
+      setTimeout(() => location.replace(BASE + r2.slug), 900);
+      return;
+    }
     me.server = r.name; me.emoji = r.emoji;
     setServerName(r.name); setServerEmoji(r.emoji);
     toast('💾 Gespeichert');
