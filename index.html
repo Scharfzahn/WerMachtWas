@@ -319,6 +319,12 @@
   .start-foot a:hover { color: var(--text); }
   .check-row { display: flex !important; align-items: center; gap: 10px; color: var(--text) !important; }
   .check-row input { width: 20px; height: 20px; accent-color: var(--pink); }
+  .srv-section { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); }
+  .srv-section:first-of-type { border-top: 0; padding-top: 4px; }
+  .srv-section h3 { margin: 0; font-size: 1rem; }
+  .srv-section .hint { margin: 0; }
+  .srv-actions { display: flex; justify-content: flex-end; }
+  .tag.locked { background: rgba(52,211,153,.15); color: #6ee7b7; }
   .admin-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: -12px 0 22px; }
   .tag.group-tag { background: rgba(52,211,153,.15); color: #6ee7b7; margin-top: 4px; }
   ul.group-list { margin-top: 14px; }
@@ -417,7 +423,7 @@
       <span class="plus">+</span><span>Neue Liste erstellen</span>
     </button>
     <div class="admin-tools">
-      <button id="serverEditBtn" class="chip-btn hidden" type="button">✏️ Server</button>
+      <button id="serverEditBtn" class="chip-btn hidden" type="button">⚙️ Server</button>
       <button id="trashBtn" class="chip-btn hidden" type="button">🛡️ Moderation</button>
     </div>
 
@@ -569,17 +575,33 @@
 </dialog>
 
 <dialog id="srvDialog" class="glass">
-  <form id="srvForm">
-    <h2>✏️ Server bearbeiten</h2>
+  <h2>⚙️ Server-Einstellungen</h2>
+  <form id="srvForm" class="srv-section">
+    <h3>Allgemein</h3>
     <label>Name<input name="name" required maxlength="60"></label>
     <div class="field-label">Emoji</div>
     <div id="srvEmojiPicker" class="emoji-picker"></div>
-    <p class="hint">Passwörter und neue Server gibt es weiterhin nur auf der Admin-Seite.</p>
-    <div class="dialog-actions">
-      <button type="button" class="chip-btn" id="srvCancel">Abbrechen</button>
-      <button type="submit" class="btn">Speichern</button>
-    </div>
+    <label class="check-row"><input type="checkbox" name="listed"> Auf der Startseite anzeigen</label>
+    <div class="srv-actions"><button type="submit" class="btn">Speichern</button></div>
   </form>
+
+  <form id="srvPwForm" class="srv-section">
+    <h3>🔑 Passwörter</h3>
+    <p class="hint">Leer lassen = bleibt gleich. Wer das alte Passwort benutzt hat, wird sofort abgemeldet – du selbst bleibst angemeldet.</p>
+    <label>Neues Passwort für alle<input name="userPw" type="text" autocomplete="off" autocapitalize="off" minlength="4" maxlength="100" placeholder="mind. 4 Zeichen"></label>
+    <label>Neues Admin-Passwort<input name="adminPw" type="text" autocomplete="off" autocapitalize="off" minlength="8" maxlength="100" placeholder="mind. 8 Zeichen"></label>
+    <label>Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password" required></label>
+    <div class="srv-actions"><button type="submit" class="btn">Passwörter ändern</button></div>
+  </form>
+
+  <form id="srvLockForm" class="srv-section">
+    <h3>🔒 Server übergeben</h3>
+    <p class="hint" id="srvLockText"></p>
+    <label>Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password" required></label>
+    <div class="srv-actions"><button type="submit" class="btn" id="srvLockBtn"></button></div>
+  </form>
+
+  <div class="dialog-actions"><button type="button" class="chip-btn" id="srvCancel">Schließen</button></div>
 </dialog>
 
 <dialog id="catDialog" class="glass">
@@ -1061,10 +1083,46 @@ function renderSrvPicker() {
   $('#srvEmojiPicker').innerHTML = SERVER_EMOJIS.map((e) =>
     `<button type="button" class="${pickedSrvEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
 }
-$('#serverEditBtn').addEventListener('click', () => {
-  $('#srvForm').name.value = me?.server || document.querySelector('[data-server-name]').textContent;
-  pickedSrvEmoji = me?.emoji || '🥐'; renderSrvPicker();
+let srvSelfManaged = false;
+function renderLock() {
+  $('#srvLockText').textContent = srvSelfManaged
+    ? '✅ Eingeschaltet: Nur die Admins dieses Servers können ihn verwalten. Über die Verwaltungsseite (Haupt-Admin) lässt sich an diesem Server nichts mehr ändern oder löschen.'
+    : 'Wenn du das einschaltest, kann der Haupt-Admin über die Verwaltungsseite an diesem Server nichts mehr ändern – weder Passwörter noch Name, und ihn auch nicht löschen. Zusammen mit einem neuen Admin-Passwort gehört der Server dann ganz euch.';
+  $('#srvLockBtn').textContent = srvSelfManaged ? 'Ausschalten' : '🔒 Selbst verwalten einschalten';
+}
+$('#serverEditBtn').addEventListener('click', async () => {
+  let info = null;
+  try { info = await rpc('get_my_server'); } catch { return; }
+  $('#srvForm').name.value = info.name;
+  $('#srvForm').listed.checked = info.listed !== false;
+  pickedSrvEmoji = info.emoji || '🥐'; renderSrvPicker();
+  srvSelfManaged = !!info.self_managed; renderLock();
+  $('#srvPwForm').reset(); $('#srvLockForm').reset();
   $('#srvDialog').showModal();
+});
+$('#srvPwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  if (!f.userPw.value && !f.adminPw.value) return toast('⚠️ Bitte ein neues Passwort eingeben');
+  const what = [f.userPw.value && 'das Passwort für alle', f.adminPw.value && 'das Admin-Passwort'].filter(Boolean).join(' und ');
+  if (!confirm(`Wirklich ${what} ändern? Alle, die das alte benutzen, werden sofort abgemeldet.`)) return;
+  btn.disabled = true;
+  try {
+    const r = await rpc('change_my_server_passwords', { p_current_admin_pw: f.current.value, p_user_pw: f.userPw.value, p_admin_pw: f.adminPw.value });
+    f.reset();
+    toast(`🔑 Geändert · ${r.logged_out_users} Mitglieder und ${r.logged_out_admins} Admins abgemeldet`);
+  } catch {}
+  btn.disabled = false;
+});
+$('#srvLockForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, on = !srvSelfManaged;
+  if (on && !confirm('Selbst verwalten einschalten? Danach kann der Haupt-Admin diesen Server nicht mehr ändern oder löschen. Ausschalten könnt nur ihr hier.')) return;
+  try {
+    await rpc('set_my_server_self_managed', { p_current_admin_pw: f.current.value, p_on: on });
+    srvSelfManaged = on; renderLock(); f.reset();
+    toast(on ? '🔒 Der Server gehört jetzt ganz euch' : '🔓 Selbst verwalten ausgeschaltet');
+  } catch {}
 });
 $('#srvEmojiPicker').addEventListener('click', (e) => {
   const b = e.target.closest('[data-emoji]'); if (!b) return;
@@ -1075,9 +1133,10 @@ $('#srvForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const r = await rpc('update_my_server', { p_name: e.target.name.value, p_emoji: pickedSrvEmoji });
+    await rpc('set_my_server_listed', { p_listed: e.target.listed.checked });
     me.server = r.name; me.emoji = r.emoji;
     setServerName(r.name); setServerEmoji(r.emoji);
-    $('#srvDialog').close(); toast('💾 Server gespeichert');
+    toast('💾 Gespeichert');
   } catch {}
 });
 
@@ -1376,10 +1435,11 @@ function renderServers() {
             <span>📝 ${v.items} ${v.items === 1 ? 'Eintrag' : 'Einträge'}</span>
           </div>
           ${v.listed === false ? '<div class="meta"><span class="tag main">🙈 Nicht auf der Startseite</span></div>' : ''}
+          ${v.self_managed ? '<div class="meta"><span class="tag locked">🔒 Wird von seinen Admins selbst verwaltet</span></div>' : ''}
         </div>
         <div class="head-actions">
-          <button class="chip-btn" data-action="editServer">✏️ Bearbeiten</button>
-          <button class="chip-btn danger" data-action="delServer">Löschen</button>
+          ${v.self_managed ? '' : `<button class="chip-btn" data-action="editServer">✏️ Bearbeiten</button>
+          <button class="chip-btn danger" data-action="delServer">Löschen</button>`}
         </div>
       </div>
       <div class="server-link">
