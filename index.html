@@ -293,6 +293,32 @@
     color: inherit; font: inherit; resize: vertical; min-height: 60px; outline: none;
   }
   .info-form textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,95,162,.2); }
+  a.brand { color: inherit; text-decoration: none; }
+  .start-hero { text-align: center; padding: 34px 0 10px; }
+  .start-emoji { font-size: 64px; display: inline-block; animation: wobble 3s ease-in-out infinite; }
+  .start-hero h1 { margin: 8px 0 6px; font-size: 2.3rem; letter-spacing: -.02em; }
+  .start-hero p { margin: 0 auto; color: var(--muted); max-width: 30em; }
+  .start-h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 4px 10px; }
+  .start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  a.server-card {
+    display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius); color: inherit; text-decoration: none;
+    animation: pop .4s cubic-bezier(.2,1.3,.4,1) both; transition: transform .15s, background .2s;
+  }
+  a.server-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
+  a.server-card:active { transform: scale(.98); }
+  .server-card .se { font-size: 30px; width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--border); }
+  .server-card b { display: block; font-size: 1.1rem; overflow-wrap: anywhere; }
+  .server-card small { color: var(--muted); }
+  .server-card .go { margin-left: auto; font-size: 1.3rem; color: var(--muted); }
+  a.server-card.last { border-color: rgba(255,169,77,.5); background: rgba(255,169,77,.08); margin-top: 18px; }
+  .start-slug { margin-top: 18px; padding: 16px; display: grid; gap: 8px; }
+  .start-slug label { font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .start-slug .slug-row .btn { padding: 10px 16px; border-radius: 0 12px 12px 0; }
+  .start-foot { text-align: center; margin-top: 34px; }
+  .start-foot a { color: var(--muted); text-decoration: none; font-size: .9rem; }
+  .start-foot a:hover { color: var(--text); }
+  .check-row { display: flex !important; align-items: center; gap: 10px; color: var(--text) !important; }
+  .check-row input { width: 20px; height: 20px; accent-color: var(--pink); }
   .admin-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: -12px 0 22px; }
   .tag.group-tag { background: rgba(52,211,153,.15); color: #6ee7b7; margin-top: 4px; }
   ul.group-list { margin-top: 14px; }
@@ -374,13 +400,13 @@
   <!-- App -->
   <section id="app" class="hidden">
     <header>
-      <div class="brand">
+      <a class="brand" data-base-link title="Zur Startseite">
         <div class="logo" data-server-emoji>🥐</div>
         <div>
           <h1>Wer<span class="grad-text">Macht</span>Was</h1>
           <small><span data-server-name></span> · <span id="subtitle">Listen</span></small>
         </div>
-      </div>
+      </a>
       <div class="head-right">
         <span id="roleBadge" class="badge"></span>
         <button class="chip-btn logout-btn" id="logout" aria-label="Logout" title="Logout"><span class="lo-ico">🚪</span><span class="lo-txt">Logout</span></button>
@@ -408,6 +434,23 @@
       <p id="emptyText"></p>
     </div>
   </section>
+  <!-- Startseite: Server auswählen -->
+  <section id="start" class="hidden">
+    <div class="start-hero">
+      <div class="start-emoji">🥐</div>
+      <h1>Wer<span class="grad-text">Macht</span>Was</h1>
+      <p>Wer bringt was mit? Listen, Infos und Mitmachen – für eure Klasse oder Gruppe.</p>
+    </div>
+    <div id="startLast"></div>
+    <h2 class="start-h2">Server auswählen</h2>
+    <div id="startServers" class="start-grid"></div>
+    <form id="slugForm" class="start-slug glass">
+      <label for="slugInput">Dein Server ist nicht dabei? Link-Name eingeben:</label>
+      <div class="slug-row"><span>/</span><input id="slugInput" placeholder="z. B. klasse7b" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"><button class="btn" type="submit">Öffnen</button></div>
+    </form>
+    <footer class="start-foot"><a data-base-link-admin href="admin">🛠️ Verwaltung</a></footer>
+  </section>
+
   <!-- Server nicht gefunden -->
   <section id="notFound" class="hidden">
     <div class="login-card glass">
@@ -476,6 +519,7 @@
     </label>
     <div class="field-label">Emoji</div>
     <div id="serverEmojiPicker" class="emoji-picker"></div>
+    <label class="check-row"><input type="checkbox" name="listed" checked> Auf der Startseite anzeigen</label>
     <label>Passwort für alle<input name="userPw" type="text" autocomplete="off" maxlength="100"></label>
     <label>Admin-Passwort (darf Listen erstellen)<input name="adminPw" type="text" autocomplete="off" maxlength="100"></label>
     <div class="hint" id="pwHint"></div>
@@ -569,7 +613,7 @@ const IS_SUPER = ROUTE === 'admin';
 const SERVER = IS_SUPER ? null : ROUTE;
 // Haupt-Server behält den alten Schlüssel, damit niemand neu einloggen muss
 const TOKEN_KEY = IS_SUPER ? 'token:__admin' : (SERVER ? 'token:' + SERVER : 'token');
-const NO_TOKEN = ['login', 'server_info', 'super_login'];
+const NO_TOKEN = ['login', 'server_info', 'super_login', 'public_servers'];
 
 // ---- Supabase-Verbindung (öffentlicher Schlüssel, darf im Code stehen) ----
 const SUPABASE_URL = 'https://ndfbdzylcuvedkxkigjo.supabase.co';
@@ -623,7 +667,7 @@ function confetti() {
 }
 
 function showOnly(id) {
-  for (const sec of ['login', 'app', 'notFound', 'superLogin', 'superApp']) $('#' + sec).classList.toggle('hidden', sec !== id);
+  for (const sec of ['start', 'login', 'app', 'notFound', 'superLogin', 'superApp']) $('#' + sec).classList.toggle('hidden', sec !== id);
 }
 function showLogin() { me = null; showOnly('login'); $('#pw').focus(); }
 function showApp() {
@@ -911,10 +955,51 @@ function setServerName(name) {
   document.title = name + ' · WerMachtWas';
 }
 
+// Klasse 8T war früher der Server ohne /… – wer damals eingeloggt war, bleibt eingeloggt
+const LEGACY_SLUG = 'klasse8t';
+function migrateLegacyLogin() {
+  const old = store.get('token');
+  if (!old) return;
+  if (SERVER === LEGACY_SLUG && !store.get(TOKEN_KEY)) store.set(TOKEN_KEY, old);
+  if (!store.get('lastServer')) store.set('lastServer', LEGACY_SLUG);
+  if (SERVER === LEGACY_SLUG) store.set('token', null);
+}
+
+async function initStart() {
+  document.title = 'WerMachtWas';
+  migrateLegacyLogin();
+  showOnly('start');
+  let list = [];
+  try { list = await rpc('public_servers', {}, { silent: true }); } catch {}
+  const card = (v, extra = '') => `
+    <a class="server-card glass ${extra}" href="${esc(BASE + v.slug)}">
+      <span class="se">${esc(v.emoji || '🥐')}</span>
+      <span><b>${esc(v.name)}</b><small>${extra ? 'Zuletzt benutzt · ' : ''}/${esc(v.slug)}</small></span>
+      <span class="go">→</span>
+    </a>`;
+  const last = store.get('lastServer');
+  const lastServer = list.find((v) => v.slug === last) || (last ? { slug: last, name: last, emoji: '🕘' } : null);
+  $('#startLast').innerHTML = lastServer ? card(lastServer, 'last') : '';
+  $('#startServers').innerHTML = list.filter((v) => v.slug !== last).map((v) => card(v)).join('')
+    || (lastServer ? '' : '<p class="hint">Noch keine öffentlichen Server.</p>');
+  if (!list.filter((v) => v.slug !== last).length) $('.start-h2').classList.add('hidden');
+}
+$('#slugForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const raw = $('#slugInput').value.trim().toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+  const tries = [...new Set([raw.replace(/[^a-z0-9-]+/g, ''), raw.replace(/[^a-z0-9]+/g, '')])].filter(Boolean);
+  for (const t of tries) {
+    try { if (await rpc('server_info', { p_server: t }, { silent: true })) { location.href = BASE + t; return; } } catch {}
+  }
+  if (tries.length) toast('🤷 Diesen Server gibt es nicht');
+});
+
 async function initServer() {
+  if (!SERVER) return initStart();
+  migrateLegacyLogin();
   let info = null;
   try { info = await rpc('server_info', { p_server: SERVER }, { silent: true }); }
-  catch { if (SERVER) info = { name: SERVER }; else info = { name: 'Klasse 8T' }; }
+  catch { info = { name: SERVER }; }
   if (!info) { document.title = 'Nicht gefunden · WerMachtWas'; return showOnly('notFound'); }
   setServerName(info.name);
   setServerEmoji(info.emoji);
@@ -925,6 +1010,7 @@ async function load() {
   try {
     if (!store.get(TOKEN_KEY)) return showLogin();
     me = { ...(me || {}), ...(await rpc('me')) };
+    store.set('lastServer', SERVER);
     lists = await rpc('get_lists');
     showApp(); render();
     if (!me.name && !me.blocked) openNameDialog();
@@ -936,7 +1022,7 @@ $('#loginForm').addEventListener('submit', async (e) => {
   $('#loginError').textContent = '';
   try {
     me = await rpc('login', { p_password: $('#pw').value, p_uid: store.get('uid'), p_server: SERVER }, { silent: true });
-    store.set(TOKEN_KEY, me.token); store.set('uid', me.uid);
+    store.set(TOKEN_KEY, me.token); store.set('uid', me.uid); store.set('lastServer', SERVER);
     $('#pw').value = '';
     await load();
     toast(me.role === 'admin' ? '👑 Willkommen, Admin!' : '👋 Willkommen!');
@@ -1289,11 +1375,11 @@ function renderServers() {
             <span>📋 ${v.lists} ${v.lists === 1 ? 'Liste' : 'Listen'}</span>
             <span>📝 ${v.items} ${v.items === 1 ? 'Eintrag' : 'Einträge'}</span>
           </div>
-          ${v.slug ? '' : '<div class="meta"><span class="tag main">Haupt-Server · normaler Link</span></div>'}
+          ${v.listed === false ? '<div class="meta"><span class="tag main">🙈 Nicht auf der Startseite</span></div>' : ''}
         </div>
         <div class="head-actions">
           <button class="chip-btn" data-action="editServer">✏️ Bearbeiten</button>
-          ${v.slug ? '<button class="chip-btn danger" data-action="delServer">Löschen</button>' : ''}
+          <button class="chip-btn danger" data-action="delServer">Löschen</button>
         </div>
       </div>
       <div class="server-link">
@@ -1319,6 +1405,7 @@ function openServerDialog(v) {
   editingServer = v || null; slugTouched = !!v;
   f.reset();
   f.name.value = v?.name || '';
+  f.listed.checked = v ? v.listed !== false : true;
   pickedServerEmoji = v?.emoji || '🥐'; renderServerPicker();
   f.slug.value = v?.slug || '';
   const isMain = v && !v.slug;
@@ -1361,6 +1448,7 @@ $('#serverForm').addEventListener('submit', async (e) => {
       p_user_pw: f.userPw.value, p_admin_pw: f.adminPw.value,
     });
     await rpc('super_set_server_emoji', { p_id: res.id, p_emoji: pickedServerEmoji });
+    await rpc('super_set_server_listed', { p_id: res.id, p_listed: f.listed.checked });
     $('#serverDialog').close();
     servers = await rpc('super_servers'); renderServers();
     toast(editingServer ? '💾 Gespeichert' : '✨ Server erstellt: /' + res.slug);
@@ -1405,6 +1493,7 @@ $('#superPwForm').addEventListener('submit', async (e) => {
 });
 
 document.querySelectorAll('[data-base-link]').forEach((a) => { a.href = BASE; });
+document.querySelectorAll('[data-base-link-admin]').forEach((a) => { a.href = BASE + 'admin'; });
 
 // ---- Hintergrund folgt dem Scrollen ----
 (() => {

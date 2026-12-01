@@ -8,12 +8,12 @@ Jede Klasse/Gruppe hat einen eigenen **Server** mit eigenem Link und eigenen Pas
 
 | Link | Was |
 |------|-----|
-| `…/WerMachtWas/` | Haupt-Server (Klasse 8T) |
-| `…/WerMachtWas/klasse7b` | weitere Server, z. B. Klasse 7B |
+| `…/WerMachtWas/` | Startseite: Server auswählen (gelistete Server, zuletzt benutzter oben, Link-Name eingeben) |
+| `…/WerMachtWas/klasse8t` | ein Server, z. B. Klasse 8T (früher die Startseite) |
 | `…/WerMachtWas/admin` | Verwaltung: Server anlegen, umbenennen, löschen, Passwörter vergeben |
 
-Die Verwaltung nutzt ein eigenes **Haupt-Admin-Passwort** (anfangs gleich dem Admin-Passwort des
-Haupt-Servers – auf der Admin-Seite unten ändern!).
+Die Verwaltung nutzt ein eigenes **Haupt-Admin-Passwort** (auf der Admin-Seite unten änderbar).
+Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 
 ## Rollen pro Server
 - **Mitglieder**: Einträge hinzufügen, **eigene** Einträge abhaken und löschen
@@ -31,7 +31,7 @@ Haupt-Servers – auf der Admin-Seite unten ändern!).
 Passwörter stehen **nicht** im Code – nur als bcrypt-Hash in der Datenbank. Alle Rechte werden in der Datenbank geprüft.
 
 ## Einrichtung (neu)
-1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` und `supabase/update-10-namen-unterlisten.sql` ausführen.
+1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` , `supabase/update-10-namen-unterlisten.sql` und `supabase/update-11-startseite.sql` ausführen.
 2. Passwörter des Haupt-Servers und das Haupt-Admin-Passwort setzen:
    ```sql
    update public.servers set
