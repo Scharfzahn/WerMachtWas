@@ -272,7 +272,8 @@
   .show-row input { flex: 1; color-scheme: dark; min-width: 0; }
   .show-row .chip-btn { flex: 0 0 auto; padding: 10px 14px; }
   .tag.sched { background: rgba(139,92,246,.25); color: #c4b5fd; }
-  .kind-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kind-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 520px) { .kind-picker { grid-template-columns: 1fr; } }
   .kind-picker button { padding: 12px; border-radius: 12px; background: rgba(0,0,0,.25); border: 2px solid transparent; text-align: left; display: grid; gap: 4px; }
   .kind-picker button small { color: var(--muted); font-size: .78rem; }
   .kind-picker button.sel { border-color: var(--pink); background: rgba(255,95,162,.18); }
@@ -292,6 +293,25 @@
     color: inherit; font: inherit; resize: vertical; min-height: 60px; outline: none;
   }
   .info-form textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,95,162,.2); }
+  .admin-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: -12px 0 22px; }
+  .tag.group-tag { background: rgba(52,211,153,.15); color: #6ee7b7; margin-top: 4px; }
+  ul.group-list { margin-top: 14px; }
+  li.group { display: block; padding: 14px; }
+  .group-head { display: flex; align-items: center; gap: 8px; }
+  .group-name { flex: 1; min-width: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+  .group-count { font-size: .8rem; font-weight: 800; color: var(--muted); background: var(--glass-strong); padding: 3px 9px; border-radius: 999px; }
+  li.group.full .group-count { color: var(--orange); }
+  .group-people { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .person { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: .85rem; font-weight: 600; }
+  .person.me { background: rgba(255,169,77,.2); outline: 1px solid rgba(255,169,77,.5); }
+  .person .avatar { width: 22px; height: 22px; font-size: .65rem; }
+  .person .kick { background: none; color: var(--muted); padding: 0 0 0 2px; font-size: 1rem; line-height: 1; }
+  .person .kick:hover { color: var(--red); }
+  .join-btn { width: 100%; padding: 11px; }
+  .chip-btn.join-btn.joined { color: #6ee7b7; border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
+  li.group.joined { border-color: rgba(52,211,153,.4); }
+  .group-form { display: grid; grid-template-columns: 1fr 74px auto; gap: 8px; }
+  @media (max-width: 420px) { .group-form { grid-template-columns: 1fr 70px; } .group-form .btn { grid-column: 1 / -1; } }
   .blocked-banner { padding: 14px 16px; margin-bottom: 18px; border-radius: 14px; background: rgba(255,107,107,.15); border: 1px solid rgba(255,107,107,.4); font-weight: 700; }
   .empty-items { color: var(--muted); text-align: center; padding: 14px; font-size: .95rem; }
 
@@ -370,7 +390,10 @@
     <button id="adminPanel" class="new-btn glass hidden" type="button">
       <span class="plus">+</span><span>Neue Liste erstellen</span>
     </button>
-    <button id="trashBtn" class="chip-btn trash-btn hidden" type="button">🗑️ Papierkorb & 🚫 Sperren</button>
+    <div class="admin-tools">
+      <button id="serverEditBtn" class="chip-btn hidden" type="button">✏️ Server</button>
+      <button id="trashBtn" class="chip-btn hidden" type="button">🛡️ Moderation</button>
+    </div>
 
     <div id="searchBox" class="search glass hidden">
       <span>🔍</span>
@@ -470,6 +493,7 @@
     <div id="kindPicker" class="kind-picker">
       <button type="button" data-kind="normal"><b>📝 Mitbring-Liste</b><small>Alle können eintragen und abhaken</small></button>
       <button type="button" data-kind="info"><b>📌 Infos & Links</b><small>Nur Admins posten, alle lesen</small></button>
+      <button type="button" data-kind="groups"><b>👥 Mitmachen</b><small>Unterlisten, in die sich alle per Knopf eintragen</small></button>
     </div>
     <label>Name<input name="title" placeholder="z. B. Klassenfrühstück" required maxlength="100"></label>
     <div class="field-label">Emoji</div>
@@ -490,6 +514,30 @@
   </form>
 </dialog>
 
+<dialog id="nameDialog" class="glass">
+  <form id="nameForm">
+    <h2>👋 Wie heißt du?</h2>
+    <p class="muted-text">Dein Name steht dann automatisch bei allem, was du einträgst. Ändern kann ihn danach nur ein Admin.</p>
+    <input name="name" placeholder="Vorname, z. B. Noah K." required minlength="2" maxlength="40" autocomplete="given-name" autocapitalize="words">
+    <div class="error" id="nameError"></div>
+    <div class="dialog-actions"><button type="submit" class="btn">Los geht's →</button></div>
+  </form>
+</dialog>
+
+<dialog id="srvDialog" class="glass">
+  <form id="srvForm">
+    <h2>✏️ Server bearbeiten</h2>
+    <label>Name<input name="name" required maxlength="60"></label>
+    <div class="field-label">Emoji</div>
+    <div id="srvEmojiPicker" class="emoji-picker"></div>
+    <p class="hint">Passwörter und neue Server gibt es weiterhin nur auf der Admin-Seite.</p>
+    <div class="dialog-actions">
+      <button type="button" class="chip-btn" id="srvCancel">Abbrechen</button>
+      <button type="submit" class="btn">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="catDialog" class="glass">
   <h2>🏷️ Kategorie</h2>
   <p class="muted-text" id="catItemName"></p>
@@ -498,7 +546,7 @@
 </dialog>
 
 <dialog id="trashDialog" class="glass">
-  <h2>🗑️ Papierkorb & Sperren</h2>
+  <h2>🛡️ Moderation</h2>
   <p class="muted-text">Gelöschtes bleibt hier 7 Tage, danach ist es endgültig weg.</p>
   <div id="trashContent" class="trash-section"></div>
   <div class="dialog-actions"><button type="button" class="chip-btn" id="trashClose">Schließen</button></div>
@@ -583,6 +631,7 @@ function showApp() {
   const admin = me.role === 'admin';
   $('#adminPanel').classList.toggle('hidden', !admin);
   $('#trashBtn').classList.toggle('hidden', !admin);
+  $('#serverEditBtn').classList.toggle('hidden', !admin);
   $('#roleBadge').className = 'badge ' + (admin ? 'admin' : 'user');
   $('#roleBadge').textContent = '👑 Admin';
   $('#roleBadge').classList.toggle('hidden', !admin);
@@ -759,14 +808,45 @@ function itemsHtml(l, items, admin) {
     + g.items.map((i) => itemHtml(i, admin)).join('')).join('');
 }
 
+function groupsBodyHtml(l, items, admin) {
+  const cards = items.map((i) => {
+    const su = i.signups || [];
+    const mineIn = su.some((g) => g.mine);
+    const full = i.capacity != null && su.length >= i.capacity;
+    const count = i.capacity != null ? `${su.length}/${i.capacity}` : `${su.length} dabei`;
+    return `
+      <li class="group ${mineIn ? 'joined' : ''} ${full ? 'full' : ''}" data-item="${i.id}">
+        <div class="group-head">
+          <b class="group-name">${esc(i.what)}</b>
+          <span class="group-count">${count}</span>
+          ${admin ? `<button class="cat-chip" data-action="setCap" title="Maximale Personen">👥</button>
+            <button class="del" data-action="delItem" title="Unterliste löschen">✕</button>` : ''}
+        </div>
+        <div class="group-people">${su.map((g) => `<span class="person ${g.mine ? 'me' : ''}"><span class="avatar" style="background:${colorFor(g.name)}">${esc(initials(g.name))}</span>${esc(g.name)}${admin ? `<button class="kick" data-action="kick" data-signup="${g.id}" title="Austragen">×</button>` : ''}</span>`).join('')
+          || '<span class="hint">Noch niemand – sei die/der Erste!</span>'}</div>
+        ${me?.blocked ? '' : mineIn ? `<button class="chip-btn join-btn joined" data-action="leave">✓ Du bist dabei · Austragen</button>`
+          : full ? `<button class="chip-btn join-btn" disabled>Voll</button>`
+          : `<button class="btn join-btn" data-action="join">+ Mitmachen</button>`}
+      </li>`;
+  }).join('');
+  return `
+      <div class="meta"><span class="tag group-tag">👥 Tippe auf „+ Mitmachen“, um dich einzutragen</span></div>
+      <ul class="group-list">${cards || `<li class="empty-items" style="display:block">${admin ? 'Leg unten die erste Unterliste an, z. B. „Teig“.' : 'Noch keine Unterlisten.'}</li>`}</ul>
+      ${admin ? `<form class="group-form">
+        <input name="what" placeholder="Neue Unterliste, z. B. Teig" required maxlength="80">
+        <input name="cap" type="number" min="1" max="200" inputmode="numeric" placeholder="Max." aria-label="Maximale Personen (optional)">
+        <button class="btn" type="submit">+ Unterliste</button>
+      </form>` : ''}`;
+}
+
 function render() {
   const admin = me?.role === 'admin';
   $('#empty').classList.toggle('hidden', lists.length > 0);
-  $('#subtitle').textContent = `${lists.length} ${lists.length === 1 ? 'Liste' : 'Listen'}`;
+  $('#subtitle').textContent = `${me?.name ? '👤 ' + me.name + ' · ' : ''}${lists.length} ${lists.length === 1 ? 'Liste' : 'Listen'}`;
   const sorted = [...lists].sort((a, b) => (a.hidden - b.hidden) || (!!a.scheduled - !!b.scheduled));
   $('#blockedBanner').classList.toggle('hidden', !me?.blocked);
   const q = norm($('#search').value);
-  const hit = (i) => !q || norm(i.what + ' ' + i.who).includes(q);
+  const hit = (i) => !q || norm(i.what + ' ' + i.who + ' ' + (i.signups || []).map((g) => g.name).join(' ')).includes(q);
   $('#searchBox').classList.toggle('hidden', !lists.some((l) => l.items.length));
   $('#searchClear').classList.toggle('hidden', !q);
   const shown = sorted.filter((l) => !q || l.items.some(hit));
@@ -777,12 +857,12 @@ function render() {
     return `
     <article class="list glass ${l.hidden || l.scheduled ? 'is-hidden' : ''}" data-list="${l.id}">
       <div class="list-head">
-        <div class="list-emoji">${l.emoji || (l.kind === 'info' ? '📌' : emojiFor(l.title))}</div>
+        <div class="list-emoji">${l.emoji || (l.kind === 'info' ? '📌' : l.kind === 'groups' ? '👥' : emojiFor(l.title))}</div>
         <div class="list-info">
           <h3>${esc(l.title)}</h3>
           <div class="meta">
             ${l.date ? `<span>📅 ${fmtDate(l.date)}</span>` : ''}
-            <span>${l.kind === 'info' ? `📌 ${total} ${total === 1 ? 'Beitrag' : 'Beiträge'}` : `📝 ${total} ${total === 1 ? 'Eintrag' : 'Einträge'}`}</span>
+            <span>${l.kind === 'info' ? `📌 ${total} ${total === 1 ? 'Beitrag' : 'Beiträge'}` : l.kind === 'groups' ? `👥 ${total} ${total === 1 ? 'Unterliste' : 'Unterlisten'}` : `📝 ${total} ${total === 1 ? 'Eintrag' : 'Einträge'}`}</span>
           </div>
           ${statusTag(l, admin)}
           ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
@@ -792,7 +872,7 @@ function render() {
           <button class="chip-btn danger" data-action="delList">Löschen</button>
         </div>` : ''}
       </div>
-      ${l.kind === 'info' ? `
+      ${l.kind === 'groups' ? groupsBodyHtml(l, visible, admin) : l.kind === 'info' ? `
       <div class="meta"><span class="tag info-tag">📌 Nur Admins können hier posten</span></div>
       <ul class="info-list">
         ${visible.slice().reverse().map((i) => infoItemHtml(i, admin)).join('') || `<li class="empty-items" style="display:block">${admin ? 'Noch nichts gepostet – teile unten einen Link oder eine Info.' : 'Noch keine Infos.'}</li>`}
@@ -800,7 +880,7 @@ function render() {
       ${admin ? `<form class="info-form">
         <textarea name="what" rows="2" placeholder="Text oder Link, z. B. https://…" required maxlength="500"></textarea>
         <div class="add-row two">
-          <input name="who" placeholder="Von (optional)" maxlength="60" value="${esc(store.get('name') || '')}">
+          <input name="who" placeholder="Von (optional, sonst dein Name)" maxlength="60">
           <button class="btn" type="submit">📌 Posten</button>
         </div>
       </form>` : ''}` : `
@@ -813,9 +893,8 @@ function render() {
       <ul>
         ${itemsHtml(l, visible, admin) || `<li class="empty-items" style="display:block">Noch nichts eingetragen – sei die/der Erste! 🙌</li>`}
       </ul>
-      ${me?.blocked ? '' : `<form class="add-row">
-        <input name="what" placeholder="Was? (z. B. Brötchen)" required maxlength="150">
-        <input name="who" placeholder="Dein Name" maxlength="60" value="${esc(store.get('name') || '')}">
+      ${me?.blocked ? '' : `<form class="add-row two">
+        <input name="what" placeholder="Was bringst du mit? (z. B. Brötchen)" required maxlength="150">
         <button class="btn" type="submit">+ Eintragen</button>
       </form>`}`}
     </article>`;
@@ -848,6 +927,7 @@ async function load() {
     me = { ...(me || {}), ...(await rpc('me')) };
     lists = await rpc('get_lists');
     showApp(); render();
+    if (!me.name && !me.blocked) openNameDialog();
   } catch {}
 }
 
@@ -867,6 +947,53 @@ $('#loginForm').addEventListener('submit', async (e) => {
 });
 
 $('#logout').addEventListener('click', async () => { await rpc('logout', {}, { silent: true }).catch(() => {}); store.set(TOKEN_KEY, null); showLogin(); });
+
+// ---- Fester Name ----
+function openNameDialog() {
+  if ($('#nameDialog').open) return;
+  const f = $('#nameForm');
+  f.name.value = f.name.value || store.get('name') || '';
+  $('#nameError').textContent = '';
+  $('#nameDialog').showModal();
+  f.name.focus();
+}
+$('#nameDialog').addEventListener('cancel', (e) => e.preventDefault()); // nicht wegklickbar
+$('#nameForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); btn.disabled = true;
+  try {
+    const r = await rpc('set_my_name', { p_name: e.target.name.value }, { silent: true });
+    me.name = r.name; store.set('name', r.name);
+    $('#nameDialog').close(); render(); toast(`👋 Hallo ${r.name}!`);
+  } catch (err) { $('#nameError').textContent = err.message; }
+  btn.disabled = false;
+});
+
+// ---- Server bearbeiten (Server-Admins) ----
+let pickedSrvEmoji = '';
+function renderSrvPicker() {
+  $('#srvEmojiPicker').innerHTML = SERVER_EMOJIS.map((e) =>
+    `<button type="button" class="${pickedSrvEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
+}
+$('#serverEditBtn').addEventListener('click', () => {
+  $('#srvForm').name.value = me?.server || document.querySelector('[data-server-name]').textContent;
+  pickedSrvEmoji = me?.emoji || '🥐'; renderSrvPicker();
+  $('#srvDialog').showModal();
+});
+$('#srvEmojiPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-emoji]'); if (!b) return;
+  pickedSrvEmoji = b.dataset.emoji; renderSrvPicker();
+});
+$('#srvCancel').addEventListener('click', () => $('#srvDialog').close());
+$('#srvForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const r = await rpc('update_my_server', { p_name: e.target.name.value, p_emoji: pickedSrvEmoji });
+    me.server = r.name; me.emoji = r.emoji;
+    setServerName(r.name); setServerEmoji(r.emoji);
+    $('#srvDialog').close(); toast('💾 Server gespeichert');
+  } catch {}
+});
 
 // ---- Suche / Sortierung / Kategorie ----
 $('#search').addEventListener('input', render);
@@ -914,6 +1041,8 @@ async function openTrash() {
   let blocked = [];
   try { t = await rpc('get_trash'); } catch { return; }
   try { blocked = await rpc('get_blocked', {}, { silent: true }); } catch {}
+  let profiles = [];
+  try { profiles = await rpc('get_profiles', {}, { silent: true }); } catch {}
   const row = (fn, id, title, sub, extra = '') => `
     <div class="trash-row">
       <div class="info"><b>${title}</b><small>${sub}</small></div>
@@ -932,13 +1061,27 @@ async function openTrash() {
     </div>`).join('');
   $('#trashContent').innerHTML = ((!listRows && !itemRows) ? '<div class="trash-empty">Der Papierkorb ist leer 🎉</div>' :
     (listRows ? `<h3>Listen</h3>${listRows}` : '') + (itemRows ? `<h3>Einträge</h3>${itemRows}` : ''))
-    + `<h3>🚫 Gesperrte Geräte</h3>` + (blockRows || '<div class="trash-empty">Keine gesperrten Geräte</div>');
+    + `<h3>🚫 Gesperrte Geräte</h3>` + (blockRows || '<div class="trash-empty">Keine gesperrten Geräte</div>')
+    + `<h3>👤 Namen (${profiles.length})</h3>` + (profiles.map((pr) => `
+    <div class="trash-row">
+      <span class="dev" style="background:${colorFor(pr.device)}">#${pr.device}</span>
+      <div class="info"><b>${esc(pr.name)}${pr.me ? ' (du)' : ''}</b><small>seit ${ago(pr.created_at).replace('vor ', '')}</small></div>
+      <button class="chip-btn" data-reset-profile="${pr.device}" data-name="${esc(pr.name)}">Zurücksetzen</button>
+    </div>`).join('') || '<div class="trash-empty">Noch niemand hat einen Namen angegeben</div>');
   if (!$('#trashDialog').open) $('#trashDialog').showModal();
 }
 $('#trashBtn').addEventListener('click', openTrash);
 $('#trashClose').addEventListener('click', () => $('#trashDialog').close());
 $('#trashContent').addEventListener('click', (e) => {
   const b = e.target.closest('[data-restore]'); if (b) restore(b.dataset.restore, b.dataset.id);
+  const rp = e.target.closest('[data-reset-profile]');
+  if (rp && confirm(`Namen „${rp.dataset.name}“ zurücksetzen? Die Person wird beim nächsten Öffnen neu nach ihrem Namen gefragt, und der Name ist wieder frei.`)) {
+    rpc('reset_profile', { p_device: rp.dataset.resetProfile }).then(async () => {
+      toast('👤 Name zurückgesetzt');
+      me = { ...me, ...(await rpc('me')) }; openTrash();
+      if (!me.name) { $('#trashDialog').close(); render(); openNameDialog(); }
+    }).catch(() => {});
+  }
   const u = e.target.closest('[data-unblock]');
   if (u) rpc('unblock_device', { p_id: u.dataset.unblock }).then(async () => {
     toast('✅ Entsperrt'); lists = await rpc('get_lists'); render(); openTrash();
@@ -1031,18 +1174,22 @@ $('#lists').addEventListener('submit', async (e) => {
   const f = e.target, listId = f.closest('[data-list]').dataset.list;
   const btn = f.querySelector('button'); btn.disabled = true;
   try {
-    const who = f.who.value.trim();
-    if (who) store.set('name', who);
+    const who = f.who ? f.who.value.trim() : '';
     const list = lists.find((l) => l.id === listId);
-    const dup = list.kind === 'info' ? null : findSimilar(list, f.what.value);
+    if (!me.name && me.role !== 'admin') { btn.disabled = false; return openNameDialog(); }
+    const dup = list.kind === 'normal' || !list.kind ? findSimilar(list, f.what.value) : null;
     if (dup && !confirm(`„${dup.what}“ steht schon auf der Liste${dup.who ? ` (bringt ${dup.who} mit)` : ''}.\n\nTrotzdem eintragen?`)) {
       btn.disabled = false; return;
     }
     const item = await rpc('add_item', { p_list_id: listId, p_what: f.what.value, p_who: who });
+    if (list.kind === 'groups' && f.cap?.value) {
+      item.capacity = parseInt(f.cap.value, 10);
+      await rpc('set_item_capacity', { p_id: item.id, p_capacity: item.capacity });
+    }
     lists.find((l) => l.id === listId).items.push(item);
     render();
     document.querySelector(`[data-list="${listId}"] [name=what]`).focus();
-    toast(list.kind === 'info' ? '📌 Gepostet' : '✅ Eingetragen');
+    toast(list.kind === 'info' ? '📌 Gepostet' : list.kind === 'groups' ? '👥 Unterliste angelegt' : '✅ Eingetragen');
   } catch { btn.disabled = false; }
 });
 
@@ -1066,6 +1213,28 @@ $('#lists').addEventListener('click', async (e) => {
       await rpc('set_item_done', { p_id: itemId, p_done: !item.done });
       item.done = !item.done;
       if (item.done && list.items.every((i) => i.done)) { confetti(); toast('🎉 Alles erledigt!'); }
+    } else if (action === 'join') {
+      if (!me.name) return openNameDialog();
+      await rpc('join_item', { p_item_id: itemId });
+      lists = await rpc('get_lists');
+      toast('🙌 Du bist dabei!');
+    } else if (action === 'leave') {
+      await rpc('leave_item', { p_item_id: itemId });
+      lists = await rpc('get_lists');
+      toast('👋 Ausgetragen');
+    } else if (action === 'kick') {
+      const g = list.items.find((i) => i.id === itemId).signups.find((x) => x.id === el.dataset.signup);
+      if (!confirm(`${g.name} aus dieser Unterliste austragen?`)) return;
+      await rpc('kick_signup', { p_signup_id: g.id });
+      lists = await rpc('get_lists');
+    } else if (action === 'setCap') {
+      const item = list.items.find((i) => i.id === itemId);
+      const v = prompt(`Wie viele Personen dürfen bei „${item.what}“ höchstens mitmachen?\n(leer lassen = unbegrenzt)`, item.capacity ?? '');
+      if (v === null) return;
+      const cap = v.trim() === '' ? null : parseInt(v, 10);
+      if (cap !== null && !(cap >= 1)) return toast('⚠️ Bitte eine Zahl ab 1 eingeben');
+      await rpc('set_item_capacity', { p_id: itemId, p_capacity: cap });
+      item.capacity = cap;
     } else if (action === 'setCat') {
       return openCatDialog(list.items.find((i) => i.id === itemId));
     } else if (action === 'blockDevice') {
@@ -1086,7 +1255,7 @@ $('#lists').addEventListener('click', async (e) => {
 
 // Alle 15 Sekunden aktualisieren (nicht während man tippt)
 setInterval(() => {
-  if (me && !IS_SUPER && !document.activeElement.matches('input, textarea') && !$('#listDialog').open && !$('#trashDialog').open && !$('#catDialog').open) rpc('get_lists', {}, { silent: true }).then((l) => { lists = l; render(); }).catch(() => {});
+  if (me && !IS_SUPER && !document.activeElement.matches('input, textarea') && !document.querySelector('dialog[open]')) rpc('get_lists', {}, { silent: true }).then((l) => { lists = l; render(); }).catch(() => {});
 }, 15000);
 
 // ================= Admin-Startseite (/admin) =================

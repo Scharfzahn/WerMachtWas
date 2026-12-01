@@ -24,11 +24,14 @@ Haupt-Servers – auf der Admin-Seite unten ändern!).
 - Ordnung: Einträge werden automatisch in Kategorien sortiert (Admins können korrigieren), Sortieren nach Kategorie/A–Z/Person/Neueste, Suchfeld, Hinweis bei doppelten Einträgen
 - Info-Listen („📌 Infos & Links“): nur Admins posten Texte und Links, alle anderen lesen; Links werden automatisch klickbar
 - „Sichtbar ab“: Listen können für einen späteren Zeitpunkt geplant werden – vorher sehen sie nur Admins
+- Feste Namen: Beim ersten Öffnen gibt jede Person einmal ihren Namen an (pro Server eindeutig); er steht automatisch bei allen Einträgen. Admins können Namen in der Moderation zurücksetzen
+- Mitmach-Listen („👥 Mitmachen“): Admins legen Unterlisten an (optional mit Höchstzahl), alle tragen sich per Knopf ein
+- Admins eines Servers können Name und Emoji ihres Servers selbst ändern (Passwörter und neue Server nur über /admin)
 
 Passwörter stehen **nicht** im Code – nur als bcrypt-Hash in der Datenbank. Alle Rechte werden in der Datenbank geprüft.
 
 ## Einrichtung (neu)
-1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` und `supabase/update-9-sichtbar-ab.sql` ausführen.
+1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` und `supabase/update-10-namen-unterlisten.sql` ausführen.
 2. Passwörter des Haupt-Servers und das Haupt-Admin-Passwort setzen:
    ```sql
    update public.servers set
