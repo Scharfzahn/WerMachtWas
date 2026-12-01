@@ -400,6 +400,14 @@
   .srv-section .hint { margin: 0; }
   .srv-actions { display: flex; justify-content: flex-end; }
   .tag.locked { background: rgba(52,211,153,.15); color: #6ee7b7; }
+  .sp-btn { width: 100%; background: linear-gradient(135deg, #7866f0, #4f46e5); color: #fff; box-shadow: 0 6px 20px rgba(99,102,241,.4); }
+  .sp-btn-small { width: 100%; padding: 11px; }
+  .or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8rem; margin: 14px 0 12px; }
+  .or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .vchk { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%;
+    background: #34d399; color: #052e1c; font-size: .62rem; font-weight: 900; vertical-align: 1px; flex: 0 0 auto; }
+  .sso-form { display: grid; gap: 10px; }
+  .sso-form label { display: grid; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
   .admin-tools { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: -12px 0 22px; }
   .tag.group-tag { background: rgba(52,211,153,.15); color: #6ee7b7; margin-top: 4px; }
   ul.group-list { margin-top: 14px; }
@@ -470,6 +478,10 @@
       <h1>Wer<span class="grad-text">Macht</span>Was</h1>
       <div class="server-chip" data-server-name></div>
       <p>Wer bringt was mit? Hier steht's.</p>
+      <div id="spLoginWrap" class="hidden">
+        <button type="button" class="btn sp-btn" id="spLoginBtn">🎒 Mit Schulplaner anmelden</button>
+        <div class="or-line"><span>oder mit dem Klassen-Passwort</span></div>
+      </div>
       <form id="loginForm">
         <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password" required>
         <button class="btn" type="submit">Los geht's →</button>
@@ -612,6 +624,19 @@
     <div id="servers"></div>
 
     <div class="list glass">
+      <h3 style="margin:0 0 6px">🎒 Mit Schulplaner anmelden</h3>
+      <p class="muted-text">Dann können sich alle mit Schulplaner-Zugang mit ihrem echten Namen (✓) anmelden.
+        Den Schlüssel gibt es im Schulplaner unter Verwaltung → Einstellungen → „WerMachtWas“.</p>
+      <p class="muted-text" id="ssoStatus"></p>
+      <form id="ssoForm" class="sso-form">
+        <label>Schulplaner-Adresse<input name="url" type="url" required placeholder="https://schulplaner.cyou/"></label>
+        <label>Schlüssel aus dem Schulplaner<input name="key" type="password" autocomplete="off" placeholder="64 Zeichen, leer = bleibt gleich" maxlength="80"></label>
+        <label class="check-row"><input type="checkbox" name="enabled"> Eingeschaltet</label>
+        <button class="btn" type="submit">Speichern</button>
+      </form>
+    </div>
+
+    <div class="list glass">
       <h3 style="margin:0 0 6px">🔑 Haupt-Admin-Passwort ändern</h3>
       <p class="muted-text">Damit meldest du dich hier auf der Admin-Seite an.</p>
       <form id="superPwForm" class="add-row two">
@@ -678,6 +703,10 @@
     <input name="name" placeholder="Vorname, z. B. Noah K." required minlength="2" maxlength="40" autocomplete="given-name" autocapitalize="words">
     <div class="error" id="nameError"></div>
     <div class="dialog-actions"><button type="submit" class="btn">Los geht's →</button></div>
+    <div id="spNameWrap" class="hidden">
+      <div class="or-line"><span>oder</span></div>
+      <button type="button" class="chip-btn sp-btn-small" id="spNameBtn">🎒 Mit Schulplaner anmelden – echter Name mit ✓</button>
+    </div>
   </form>
 </dialog>
 
@@ -777,7 +806,7 @@ const IS_MINE = ['meine-seite', 'meineseite', 'ich', 'me'].includes(ROUTE);
 const SERVER = IS_SUPER || IS_MINE ? null : ROUTE;
 // Haupt-Server behält den alten Schlüssel, damit niemand neu einloggen muss
 const TOKEN_KEY = IS_SUPER ? 'token:__admin' : (SERVER ? 'token:' + SERVER : 'token');
-const NO_TOKEN = ['login', 'server_info', 'super_login', 'public_servers'];
+const NO_TOKEN = ['login', 'server_info', 'super_login', 'public_servers', 'sso_info', 'login_schulplaner'];
 
 // ---- Supabase-Verbindung (öffentlicher Schlüssel, darf im Code stehen) ----
 const SUPABASE_URL = 'https://ndfbdzylcuvedkxkigjo.supabase.co';
@@ -1000,7 +1029,7 @@ function itemHtml(i, admin) {
     <li class="${i.done ? 'done' : ''} ${i.blocked ? 'is-blocked' : ''} ${own && !admin ? 'mine-row' : ''}" data-item="${i.id}">
       <button class="check" ${mine ? 'data-action="toggle"' : 'disabled title="Nur die Person, die das eingetragen hat, kann abhaken"'} aria-label="Abhaken">✓</button>
       <span class="what">${esc(i.what)}${adminLine}</span>
-      ${i.who ? `<span class="who"><span class="avatar" style="background:${colorFor(i.who)}">${esc(initials(i.who))}</span><span>${esc(i.who)}</span></span>` : ''}
+      ${i.who ? `<span class="who"><span class="avatar" style="background:${colorFor(i.who)}">${esc(initials(i.who))}</span><span>${esc(i.who)}</span>${i.verified ? `<span class="vchk" title="Echter Name aus dem Schulplaner">✓</span>` : ''}</span>` : ''}
       ${admin && !own && i.device ? (i.blocked ? `<span class="block" title="Gerät ist gesperrt">🚫</span>`
         : `<button class="block" data-action="blockDevice" title="Dieses Gerät sperren">🚫</button>`) : ''}
       ${mine ? `<button class="del" data-action="delItem" title="Entfernen">✕</button>` : `<span class="del-space"></span>`}
@@ -1030,7 +1059,7 @@ function groupsBodyHtml(l, items, admin) {
           ${admin ? `<button class="cat-chip" data-action="setCap" title="Maximale Personen">👥</button>
             <button class="del" data-action="delItem" title="Unterliste löschen">✕</button>` : ''}
         </div>
-        <div class="group-people">${su.map((g) => `<span class="person ${g.mine ? 'me' : ''}"><span class="avatar" style="background:${colorFor(g.name)}">${esc(initials(g.name))}</span>${esc(g.name)}${admin ? `<button class="kick" data-action="kick" data-signup="${g.id}" title="Austragen">×</button>` : ''}</span>`).join('')
+        <div class="group-people">${su.map((g) => `<span class="person ${g.mine ? 'me' : ''}"><span class="avatar" style="background:${colorFor(g.name)}">${esc(initials(g.name))}</span>${esc(g.name)}${g.verified ? `<span class="vchk" title="Echter Name aus dem Schulplaner">✓</span>` : ''}${admin ? `<button class="kick" data-action="kick" data-signup="${g.id}" title="Austragen">×</button>` : ''}</span>`).join('')
           || '<span class="hint">Noch niemand – sei die/der Erste!</span>'}</div>
         ${me?.blocked ? '' : mineIn ? `<button class="chip-btn join-btn joined" data-action="leave">✓ Du bist dabei · Austragen</button>`
           : full ? `<button class="chip-btn join-btn" disabled>Voll</button>`
@@ -1050,7 +1079,7 @@ function groupsBodyHtml(l, items, admin) {
 function render() {
   const admin = me?.role === 'admin';
   $('#empty').classList.toggle('hidden', lists.length > 0);
-  $('#subtitle').textContent = `${me?.name ? '👤 ' + me.name + ' · ' : ''}${lists.length} ${lists.length === 1 ? 'Liste' : 'Listen'}`;
+  $('#subtitle').textContent = `${me?.name ? '👤 ' + me.name + (me.verified ? ' ✓' : '') + ' · ' : ''}${lists.length} ${lists.length === 1 ? 'Liste' : 'Listen'}`;
   const sorted = [...lists].sort((a, b) => (a.hidden - b.hidden) || (!!a.scheduled - !!b.scheduled));
   $('#blockedBanner').classList.toggle('hidden', !me?.blocked);
   const q = norm($('#search').value);
@@ -1405,7 +1434,51 @@ async function initServer() {
   if (!store.get(TOKEN_KEY)) for (const a of info.aliases || []) moveLogin(a, SERVER);
   setServerName(info.name);
   setServerEmoji(info.emoji);
+  await handleSchulplanerReturn();
   load();
+  initSso(info.name);
+}
+
+// ---- Mit Schulplaner anmelden ----
+let sso = null, ssoServerName = '';
+async function initSso(serverName) {
+  ssoServerName = serverName;
+  try { sso = await rpc('sso_info', {}, { silent: true }); } catch { sso = null; }
+  const on = !!(sso && sso.enabled);
+  $('#spLoginWrap').classList.toggle('hidden', !on);
+  $('#spNameWrap').classList.toggle('hidden', !on);
+}
+function startSchulplaner() {
+  if (!sso?.enabled) return;
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const state = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  try { sessionStorage.setItem('sp_state', JSON.stringify({ state, server: SERVER })); } catch {}
+  const params = new URLSearchParams({ zurueck: location.origin + BASE + SERVER, state, server: ssoServerName });
+  location.href = sso.url.replace(/\/?$/, '/') + 'verbinden/wermachtwas?' + params;
+}
+$('#spLoginBtn').addEventListener('click', startSchulplaner);
+$('#spNameBtn').addEventListener('click', startSchulplaner);
+
+// Zurück vom Schulplaner: #sp=<Ausweis>&state=… (oder #sp_abbruch=1)
+async function handleSchulplanerReturn() {
+  if (!/(^#|&)(sp|sp_abbruch)=/.test(location.hash)) return;
+  const h = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('sp_state') || 'null'); sessionStorage.removeItem('sp_state'); } catch {}
+  if (h.get('sp_abbruch')) return toast('Anmeldung mit dem Schulplaner abgebrochen');
+  if (!saved || saved.state !== h.get('state') || saved.server !== SERVER) {
+    return toast('⚠️ Anmeldung nicht gestartet von hier – bitte nochmal auf „Mit Schulplaner anmelden“ tippen');
+  }
+  try {
+    const r = await rpc('login_schulplaner', { p_ausweis: h.get('sp'), p_server: SERVER, p_device_uid: store.get('uid') }, { silent: true });
+    store.set(TOKEN_KEY, r.token); store.set('lastServer', SERVER);
+    me = null;
+    if ($('#nameDialog').open) $('#nameDialog').close();
+    setTimeout(() => toast(`✓ Angemeldet als ${r.name}`), 300);
+  } catch (err) {
+    toast('⚠️ ' + err.message);
+  }
 }
 
 async function load() {
@@ -1616,7 +1689,7 @@ async function openTrash() {
     + `<h3>👤 Namen (${profiles.length})</h3>` + (profiles.map((pr) => `
     <div class="trash-row">
       <span class="dev" style="background:${colorFor(pr.device)}">#${pr.device}</span>
-      <div class="info"><b>${esc(pr.name)}${pr.me ? ' (du)' : ''}</b><small>seit ${ago(pr.created_at).replace('vor ', '')}</small></div>
+      <div class="info"><b>${esc(pr.name)}${pr.verified ? ' ✓' : ''}${pr.me ? ' (du)' : ''}</b><small>seit ${ago(pr.created_at).replace('vor ', '')}</small></div>
       <button class="chip-btn" data-reset-profile="${pr.device}" data-name="${esc(pr.name)}">Zurücksetzen</button>
     </div>`).join('') || '<div class="trash-empty">Noch niemand hat einen Namen angegeben</div>');
   if (!$('#trashDialog').open) $('#trashDialog').showModal();
@@ -1733,6 +1806,7 @@ $('#lists').addEventListener('submit', async (e) => {
       btn.disabled = false; return;
     }
     const item = await rpc('add_item', { p_list_id: listId, p_what: f.what.value, p_who: who });
+    if (me?.verified && list.kind !== 'info') item.verified = true;
     if (list.kind === 'groups' && f.cap?.value) {
       item.capacity = parseInt(f.cap.value, 10);
       await rpc('set_item_capacity', { p_id: item.id, p_capacity: item.capacity });
@@ -1810,6 +1884,24 @@ setInterval(() => {
 }, 15000);
 
 // ================= Admin-Startseite (/admin) =================
+async function loadSso() {
+  try {
+    const c = await rpc('super_get_sso', {}, { silent: true });
+    const f = $('#ssoForm');
+    f.url.value = c.url; f.enabled.checked = c.enabled; f.key.value = '';
+    $('#ssoStatus').textContent = c.enabled && c.has_key ? '✅ Eingeschaltet – auf allen Servern gibt es den Knopf „Mit Schulplaner anmelden“.'
+      : c.has_key ? '⏸️ Schlüssel gespeichert, aber ausgeschaltet.' : '⚪ Noch nicht eingerichtet.';
+  } catch {}
+}
+$('#ssoForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await rpc('super_set_sso', { p_url: f.url.value, p_key: f.key.value, p_enabled: f.enabled.checked });
+    toast('💾 Gespeichert'); loadSso();
+  } catch {}
+});
+
 let servers = [], editingServer = null, slugTouched = false, pickedServerEmoji = '🥐';
 const SERVER_EMOJIS = ['🥐','🏫','⭐','🚀','🦊','🐼','🦁','🐸','🐙','🦄','🐝','🌈','🔥','⚡','🌻','🍀','🍕','🍩','⚽','🏀','🎮','🎨','🎵','📚','🧪','🌍','🎉','💎'];
 function renderServerPicker() {
@@ -1824,7 +1916,7 @@ async function loadSuper() {
   try {
     if (!store.get(TOKEN_KEY)) return showSuperLogin();
     servers = await rpc('super_servers');
-    showOnly('superApp'); renderServers();
+    showOnly('superApp'); renderServers(); loadSso();
   } catch {}
 }
 
