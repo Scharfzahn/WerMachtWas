@@ -350,7 +350,13 @@
   .tier-board.view .tier-row { min-height: 44px; }
   .tier-board.view .tier-label { width: 52px; font-size: 1.1rem; }
   .tier-board.view .tier-label.long { font-size: .72rem; }
-  .tier-chip.static { cursor: inherit; padding: 5px 10px; font-size: .85rem; touch-action: auto; }
+  .tier-board.view .tier-chip { padding: 6px 10px; font-size: .85rem; }
+  .tier-card .list-head { cursor: pointer; }
+  .tier-card { cursor: default; }
+  .card-pool { margin-top: 10px; }
+  .card-pool .tier-zone.pool { min-height: 44px; }
+  .card-pool .tier-zone.pool:empty::before { content: 'Hierher ziehen = wieder offen'; }
+  .tier-card .tier-bar { margin: 10px 0 0; }
   .head-right a.chip-btn { text-decoration: none; }
   .tier-dialog { width: min(640px, calc(100% - 20px)); padding: 18px 14px; }
   .tier-board { display: grid; gap: 4px; margin-bottom: 10px; border-radius: 14px; overflow: hidden; }
@@ -1126,7 +1132,7 @@ function migrateLegacyLogin() {
 // ================= Meine Tierlists (nur im Browser gespeichert) =================
 const RANK_EMOJIS = ['⭐','🏆','🎬','🎵','🍕','🍫','📚','🎮','⚽','🐶','✈️','👟','📱','🍦','🎨','❤️'];
 const TIER_DEFAULT = [['S', '#ff7f7f'], ['A', '#ffbf7f'], ['B', '#ffdf7f'], ['C', '#bfff7f'], ['D', '#7fbfff']];
-let ranks = [], rankCur = null, tierSel = null;
+let ranks = [], rankCur = null, tierSel = null, cardSel = null; // cardSel = { rank, id } beim Antippen auf Meine Seite
 const rid = () => Math.random().toString(36).slice(2, 10);
 function newTiers() { return TIER_DEFAULT.map(([label, color]) => ({ id: rid(), label, color })); }
 function loadRanks() {
@@ -1153,12 +1159,18 @@ function renderRankCards() {
         </div>
         <div class="head-actions"><button class="chip-btn" data-rank-edit>✏️ Bearbeiten</button></div>
       </div>
-      <div class="tier-board view">${r.tiers.map((t) => `
-        <div class="tier-row">
+      ${(() => { const selHere = cardSel && cardSel.rank === r.id; const ch = (it) => `<button type="button" class="tier-chip ${selHere && cardSel.id === it.id ? 'sel' : ''}" data-chip="${it.id}">${esc(it.text)}</button>`;
+      return `<div class="tier-board view">${r.tiers.map((t) => `
+        <div class="tier-row ${selHere ? 'target' : ''}" data-row="${t.id}">
           <div class="tier-label ${t.label.length > 2 ? 'long' : ''}" style="background:${t.color}">${esc(t.label)}</div>
-          <div class="tier-zone">${r.items.filter((it) => it.tier === t.id).map((it) => `<span class="tier-chip static">${esc(it.text)}</span>`).join('')}</div>
+          <div class="tier-zone" data-tier="${t.id}">${r.items.filter((it) => it.tier === t.id).map(ch).join('')}</div>
         </div>`).join('')}
       </div>
+      ${open || selHere ? `<div class="card-pool ${selHere ? 'target' : ''}" data-row="">
+        <div class="tier-pool-head">📦 Noch offen</div>
+        <div class="tier-zone pool" data-tier="">${r.items.filter((it) => !it.tier).map(ch).join('')}</div>
+      </div>` : ''}
+      ${selHere ? `<div class="tier-bar"><span>„${esc((r.items.find((x) => x.id === cardSel.id) || {}).text || '')}“: tippe auf eine Reihe</span><button type="button" class="chip-btn" data-card-cancel>Abbrechen</button></div>` : ''}`; })()}
     </article>`;
   }).join('');
 }
@@ -1194,7 +1206,7 @@ function openRank(r) {
 }
 function commitRank() {
   if (!rankCur) return;
-  rankCur.title = $('#rankTitle').value.trim();
+  if ($('#rankDialog').open) rankCur.title = $('#rankTitle').value.trim();
   rankCur.updated = Date.now();
   const i = ranks.findIndex((x) => x.id === rankCur.id);
   if (i >= 0) ranks[i] = rankCur; else ranks.unshift(rankCur);
@@ -1207,14 +1219,33 @@ function moveItem(id, tier, beforeId) {
   it.tier = tier || null;
   const at = beforeId ? items.findIndex((x) => x.id === beforeId) : -1;
   if (at >= 0) items.splice(at, 0, it); else items.push(it);
-  tierSel = null; renderTiers(); commitRank();
+  tierSel = null; cardSel = null;
+  commitRank();
+  if ($('#rankDialog').open) renderTiers(); else { rankCur = null; renderRankCards(); }
 }
+// Direkt auf "Meine Seite" verschieben: die betroffene Tierlist zum Bearbeiten laden
+function useCardRank(id) { loadRanks(); rankCur = JSON.parse(JSON.stringify(ranks.find((x) => x.id === id))); }
 
 $('#newRankBtn').addEventListener('click', () => { loadRanks(); openRank({ id: rid(), title: '', emoji: '⭐', tiers: newTiers(), items: [] }); });
 $('#rankCards').addEventListener('click', (e) => {
-  const c = e.target.closest('[data-rank]'); if (!c) return;
-  loadRanks(); const r = ranks.find((x) => x.id === c.dataset.rank);
-  if (r) openRank(JSON.parse(JSON.stringify(r)));
+  if (dragMoved) { dragMoved = false; return; }
+  const card = e.target.closest('[data-rank]'); if (!card) return;
+  const rankId = card.dataset.rank;
+  if (e.target.closest('[data-card-cancel]')) { cardSel = null; return renderRankCards(); }
+  const c = e.target.closest('[data-chip]');
+  if (c) {
+    cardSel = cardSel && cardSel.rank === rankId && cardSel.id === c.dataset.chip ? null : { rank: rankId, id: c.dataset.chip };
+    return renderRankCards();
+  }
+  if (cardSel && cardSel.rank === rankId) {
+    const row = e.target.closest('[data-row]');
+    if (row) { useCardRank(rankId); return moveItem(cardSel.id, row.dataset.row || null); }
+  }
+  if (e.target.closest('[data-rank-edit], .list-head')) {
+    cardSel = null;
+    loadRanks(); const r = ranks.find((x) => x.id === rankId);
+    if (r) openRank(JSON.parse(JSON.stringify(r)));
+  }
 });
 $('#rankTitle').addEventListener('input', commitRank);
 $('#rankEmojiBtn').addEventListener('click', () => {
@@ -1258,10 +1289,14 @@ $('#tierRemove').addEventListener('click', () => {
 
 // Ziehen (Finger und Maus)
 let tdrag = null, dragMoved = false;
-$('#rankDialog').addEventListener('pointerdown', (e) => {
+const startTierDrag = (e) => {
   const c = e.target.closest('[data-chip]'); if (!c || e.button > 0) return;
-  tdrag = { id: c.dataset.chip, el: c, x: e.clientX, y: e.clientY, float: null };
-});
+  const card = c.closest('[data-rank]');
+  tdrag = { id: c.dataset.chip, el: c, x: e.clientX, y: e.clientY, float: null, rank: card ? card.dataset.rank : null,
+            host: card ? document.body : $('#rankDialog') };
+};
+$('#rankDialog').addEventListener('pointerdown', startTierDrag);
+$('#rankCards').addEventListener('pointerdown', startTierDrag);
 addEventListener('pointermove', (e) => {
   if (!tdrag) return;
   if (!tdrag.float) {
@@ -1270,14 +1305,16 @@ addEventListener('pointermove', (e) => {
     tdrag.dx = tdrag.x - r.left; tdrag.dy = tdrag.y - r.top;
     tdrag.float = tdrag.el.cloneNode(true); tdrag.float.classList.add('tier-float'); tdrag.float.classList.remove('sel');
     tdrag.float.style.width = r.width + 'px';
-    $('#rankDialog').appendChild(tdrag.float);
+    tdrag.host.appendChild(tdrag.float);
     tdrag.el.classList.add('ghost');
   }
   e.preventDefault();
   tdrag.float.style.left = (e.clientX - tdrag.dx) + 'px'; tdrag.float.style.top = (e.clientY - tdrag.dy) + 'px';
   document.querySelectorAll('.tier-zone.over').forEach((z) => z.classList.remove('over'));
-  const z = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tier-zone, .tier-row, #tierPoolWrap');
-  const zone = z?.classList.contains('tier-zone') ? z : z?.querySelector('.tier-zone');
+  const z = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tier-zone, .tier-row, #tierPoolWrap, .card-pool');
+  let zone = z?.classList.contains('tier-zone') ? z : z?.querySelector('.tier-zone');
+  // Auf "Meine Seite" nur innerhalb derselben Tierlist ablegen
+  if (zone && tdrag.rank && zone.closest('[data-rank]')?.dataset.rank !== tdrag.rank) zone = null;
   if (zone) zone.classList.add('over');
   tdrag.zone = zone; tdrag.px = e.clientX; tdrag.py = e.clientY;
 }, { passive: false });
@@ -1295,6 +1332,7 @@ const tierDrop = () => {
     const r = c.getBoundingClientRect();
     return d.py < r.top || (d.py <= r.bottom && d.px < r.left + r.width / 2);
   });
+  if (d.rank) useCardRank(d.rank);
   moveItem(d.id, d.zone.dataset.tier || null, before?.dataset.chip);
 };
 addEventListener('pointerup', tierDrop);
