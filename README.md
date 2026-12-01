@@ -10,6 +10,7 @@ Jede Klasse/Gruppe hat einen eigenen **Server** mit eigenem Link und eigenen Pas
 |------|-----|
 | `…/WerMachtWas/` | Startseite: Server auswählen (gelistete Server, zuletzt benutzter oben, Link-Name eingeben) |
 | `…/WerMachtWas/klasse8t` | ein Server, z. B. Klasse 8T (früher die Startseite) |
+| `…/WerMachtWas/meine-seite` | persönliche Seite mit eigenen Tierlists (für jeden anders) |
 | `…/WerMachtWas/admin` | Verwaltung: Server anlegen, umbenennen, löschen, Passwörter vergeben |
 
 Die Verwaltung nutzt ein eigenes **Haupt-Admin-Passwort** (auf der Admin-Seite unten änderbar).
@@ -24,7 +25,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 - Ordnung: Einträge werden automatisch in Kategorien sortiert (Admins können korrigieren), Sortieren nach Kategorie/A–Z/Person/Neueste, Suchfeld, Hinweis bei doppelten Einträgen
 - Info-Listen („📌 Infos & Links“): nur Admins posten Texte und Links, alle anderen lesen; Links werden automatisch klickbar
 - „Sichtbar ab“: Listen können für einen späteren Zeitpunkt geplant werden – vorher sehen sie nur Admins
-- Eigene Tierlists auf der Startseite (S/A/B/C/D, Reihen umbenennbar, Ziehen oder Antippen) – nur für einen selbst, gespeichert im Browser
+- **Meine Seite** (`…/meine-seite`): eigene Tierlists (S/A/B/C/D, Reihen umbenennbar, Ziehen oder Antippen) – gleicher Link für alle, aber jeder sieht nur seine eigenen (gespeichert im Browser)
 - Feste Namen: Beim ersten Öffnen gibt jede Person einmal ihren Namen an (pro Server eindeutig); er steht automatisch bei allen Einträgen. Admins können Namen in der Moderation zurücksetzen
 - Mitmach-Listen („👥 Mitmachen“): Admins legen Unterlisten an (optional mit Höchstzahl), alle tragen sich per Knopf ein
 - Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Emoji, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft
@@ -32,7 +33,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 Passwörter stehen **nicht** im Code – nur als bcrypt-Hash in der Datenbank. Alle Rechte werden in der Datenbank geprüft.
 
 ## Einrichtung (neu)
-1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` , `supabase/update-10-namen-unterlisten.sql` , `supabase/update-11-startseite.sql` , `supabase/update-12-server-uebergeben.sql` , `supabase/update-13-uebergabe-nur-haupt-admin.sql` und `supabase/update-14-link-aendern.sql` ausführen.
+1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` , `supabase/update-10-namen-unterlisten.sql` , `supabase/update-11-startseite.sql` , `supabase/update-12-server-uebergeben.sql` , `supabase/update-13-uebergabe-nur-haupt-admin.sql` , `supabase/update-14-link-aendern.sql` und `supabase/update-15-meine-seite.sql` ausführen.
 2. Passwörter des Haupt-Servers und das Haupt-Admin-Passwort setzen:
    ```sql
    update public.servers set

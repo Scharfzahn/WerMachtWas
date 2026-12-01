@@ -339,11 +339,19 @@
   .rank-card ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: .9rem; color: var(--muted); }
   .rank-card ol li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; padding: 0; background: none; border: 0; margin: 0; }
   .rank-card small { color: var(--muted); }
-  #newRankBtn { margin-bottom: 0; }
   .rank-top { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
   .rank-emoji { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 14px; font-size: 28px; background: var(--glass-strong); border: 1px solid var(--border); }
   #rankTitle { font-size: 1.25rem; font-weight: 800; }
   #rankEmojiPicker { margin-bottom: 12px; }
+  .mine-intro { color: var(--muted); font-size: .9rem; margin: -10px 0 16px; }
+  a.mine-card { border-color: rgba(34,211,238,.4); }
+  .tier-card { cursor: pointer; }
+  .tier-card .tier-board.view { margin: 16px 0 0; }
+  .tier-board.view .tier-row { min-height: 44px; }
+  .tier-board.view .tier-label { width: 52px; font-size: 1.1rem; }
+  .tier-board.view .tier-label.long { font-size: .72rem; }
+  .tier-chip.static { cursor: inherit; padding: 5px 10px; font-size: .85rem; touch-action: auto; }
+  .head-right a.chip-btn { text-decoration: none; }
   .tier-dialog { width: min(640px, calc(100% - 20px)); padding: 18px 14px; }
   .tier-board { display: grid; gap: 4px; margin-bottom: 10px; border-radius: 14px; overflow: hidden; }
   .tier-row { display: flex; min-height: 60px; background: rgba(0,0,0,.28); }
@@ -501,6 +509,30 @@
       <p id="emptyText"></p>
     </div>
   </section>
+  <!-- Meine Seite: persönliche Tierlists -->
+  <section id="mine" class="hidden">
+    <header>
+      <a class="brand" data-base-link title="Zur Startseite">
+        <div class="logo">👤</div>
+        <div>
+          <h1>Wer<span class="grad-text">Macht</span>Was</h1>
+          <small>Meine Seite · <span id="mineCount"></span></small>
+        </div>
+      </a>
+      <div class="head-right">
+        <a class="chip-btn" data-base-link>🏠 Start</a>
+      </div>
+    </header>
+    <p class="mine-intro">🔒 Nur du siehst diese Seite. Alles wird nur auf diesem Gerät gespeichert.</p>
+    <button id="newRankBtn" class="new-btn glass" type="button"><span class="plus">+</span><span>Neue Tierlist</span></button>
+    <div id="rankCards"></div>
+    <div id="mineEmpty" class="empty-state glass hidden">
+      <div class="big">🏆</div>
+      <h3>Noch keine Tierlists</h3>
+      <p>Mach deine erste – z. B. „Beste Pausensnacks“ oder „Lieblingsfilme“.</p>
+    </div>
+  </section>
+
   <!-- Startseite: Server auswählen -->
   <section id="start" class="hidden">
     <div class="start-hero">
@@ -516,9 +548,12 @@
       <div class="slug-row"><span>/</span><input id="slugInput" placeholder="z. B. klasse7b" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"><button class="btn" type="submit">Öffnen</button></div>
     </form>
 
-    <h2 class="start-h2 rank-h2">🏆 Meine Tierlists <span>nur für dich · auf diesem Gerät</span></h2>
-    <div id="rankCards" class="rank-grid"></div>
-    <button id="newRankBtn" class="new-btn glass" type="button"><span class="plus">+</span><span>Neue Tierlist</span></button>
+    <h2 class="start-h2">Für dich</h2>
+    <a class="server-card glass mine-card" data-mine-link href="meine-seite">
+      <span class="se">👤</span>
+      <span><b>Meine Seite</b><small id="mineCardSub">Deine Tierlists – nur für dich</small></span>
+      <span class="go">→</span>
+    </a>
 
     <footer class="start-foot"><a data-base-link-admin href="admin">🛠️ Verwaltung</a></footer>
   </section>
@@ -731,7 +766,9 @@ const BASE = location.pathname.replace(/[^/]*$/, '');
 const ROUTE = (new URLSearchParams(location.search).get('p') || '').toLowerCase().replace(/^\/+|\/+$/g, '');
 if (ROUTE) history.replaceState(null, '', BASE + ROUTE + location.hash);
 const IS_SUPER = ROUTE === 'admin';
-const SERVER = IS_SUPER ? null : ROUTE;
+const MINE_SLUG = 'meine-seite';
+const IS_MINE = ['meine-seite', 'meineseite', 'ich', 'me'].includes(ROUTE);
+const SERVER = IS_SUPER || IS_MINE ? null : ROUTE;
 // Haupt-Server behält den alten Schlüssel, damit niemand neu einloggen muss
 const TOKEN_KEY = IS_SUPER ? 'token:__admin' : (SERVER ? 'token:' + SERVER : 'token');
 const NO_TOKEN = ['login', 'server_info', 'super_login', 'public_servers'];
@@ -788,7 +825,7 @@ function confetti() {
 }
 
 function showOnly(id) {
-  for (const sec of ['start', 'login', 'app', 'notFound', 'superLogin', 'superApp']) $('#' + sec).classList.toggle('hidden', sec !== id);
+  for (const sec of ['mine', 'start', 'login', 'app', 'notFound', 'superLogin', 'superApp']) $('#' + sec).classList.toggle('hidden', sec !== id);
 }
 function showLogin() { me = null; showOnly('login'); $('#pw').focus(); }
 function showApp() {
@@ -1100,15 +1137,36 @@ function saveRanks() { store.set('rankings', JSON.stringify(ranks)); }
 
 function renderRankCards() {
   loadRanks();
+  const n = ranks.length;
+  if ($('#mineCount')) $('#mineCount').textContent = `${n} ${n === 1 ? 'Tierlist' : 'Tierlists'}`;
+  if ($('#mineCardSub')) $('#mineCardSub').textContent = n ? `${n} ${n === 1 ? 'Tierlist' : 'Tierlists'} – nur für dich` : 'Deine Tierlists – nur für dich';
+  $('#mineEmpty').classList.toggle('hidden', n > 0);
   $('#rankCards').innerHTML = ranks.map((r) => {
-    const rows = r.tiers.map((t) => ({ t, items: r.items.filter((it) => it.tier === t.id) })).filter((x) => x.items.length).slice(0, 3);
+    const open = r.items.filter((it) => !it.tier).length;
     return `
-    <button type="button" class="rank-card glass" data-rank="${r.id}">
-      <span class="rc-head"><span>${esc(r.emoji || '⭐')}</span><b>${esc(r.title || 'Ohne Namen')}</b></span>
-      ${rows.length ? `<span class="tier-mini">${rows.map((x) => `<div><i style="background:${x.t.color}">${esc(x.t.label)}</i>${x.items.map((it) => esc(it.text)).join(', ')}</div>`).join('')}</span>` : ''}
-      <small>${r.items.length} ${r.items.length === 1 ? 'Eintrag' : 'Einträge'}${r.items.some((it) => !it.tier) ? ` · ${r.items.filter((it) => !it.tier).length} noch offen` : ''}</small>
-    </button>`;
+    <article class="list glass tier-card" data-rank="${r.id}">
+      <div class="list-head">
+        <div class="list-emoji">${esc(r.emoji || '⭐')}</div>
+        <div class="list-info">
+          <h3>${esc(r.title || 'Ohne Namen')}</h3>
+          <div class="meta"><span>🏆 ${r.items.length} ${r.items.length === 1 ? 'Eintrag' : 'Einträge'}</span>${open ? `<span>📦 ${open} noch offen</span>` : ''}</div>
+        </div>
+        <div class="head-actions"><button class="chip-btn" data-rank-edit>✏️ Bearbeiten</button></div>
+      </div>
+      <div class="tier-board view">${r.tiers.map((t) => `
+        <div class="tier-row">
+          <div class="tier-label ${t.label.length > 2 ? 'long' : ''}" style="background:${t.color}">${esc(t.label)}</div>
+          <div class="tier-zone">${r.items.filter((it) => it.tier === t.id).map((it) => `<span class="tier-chip static">${esc(it.text)}</span>`).join('')}</div>
+        </div>`).join('')}
+      </div>
+    </article>`;
   }).join('');
+}
+
+function initMine() {
+  document.title = 'Meine Seite · WerMachtWas';
+  showOnly('mine');
+  renderRankCards();
 }
 
 const chip = (it) => `<button type="button" class="tier-chip ${tierSel === it.id ? 'sel' : ''}" data-chip="${it.id}">${esc(it.text)}</button>`;
@@ -1292,6 +1350,7 @@ function moveLogin(from, to) {
 }
 
 async function initServer() {
+  if (IS_MINE) return initMine();
   if (!SERVER) return initStart();
   migrateLegacyLogin();
   let info = null;
@@ -1869,6 +1928,7 @@ $('#superPwForm').addEventListener('submit', async (e) => {
 
 document.querySelectorAll('[data-base-link]').forEach((a) => { a.href = BASE; });
 document.querySelectorAll('[data-base-link-admin]').forEach((a) => { a.href = BASE + 'admin'; });
+document.querySelectorAll('[data-mine-link]').forEach((a) => { a.href = BASE + MINE_SLUG; });
 
 // ---- Hintergrund folgt dem Scrollen ----
 (() => {
