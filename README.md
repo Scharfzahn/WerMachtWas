@@ -24,6 +24,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 - Ordnung: Einträge werden automatisch in Kategorien sortiert (Admins können korrigieren), Sortieren nach Kategorie/A–Z/Person/Neueste, Suchfeld, Hinweis bei doppelten Einträgen
 - Info-Listen („📌 Infos & Links“): nur Admins posten Texte und Links, alle anderen lesen; Links werden automatisch klickbar
 - „Sichtbar ab“: Listen können für einen späteren Zeitpunkt geplant werden – vorher sehen sie nur Admins
+- Eigene Tierlists auf der Startseite (S/A/B/C/D, Reihen umbenennbar, Ziehen oder Antippen) – nur für einen selbst, gespeichert im Browser
 - Feste Namen: Beim ersten Öffnen gibt jede Person einmal ihren Namen an (pro Server eindeutig); er steht automatisch bei allen Einträgen. Admins können Namen in der Moderation zurücksetzen
 - Mitmach-Listen („👥 Mitmachen“): Admins legen Unterlisten an (optional mit Höchstzahl), alle tragen sich per Knopf ein
 - Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Emoji, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft

@@ -324,6 +324,58 @@
   .start-slug label { font-size: .85rem; color: var(--muted); font-weight: 700; }
   .start-slug .slug-row .btn { padding: 10px 16px; border-radius: 0 12px 12px 0; }
   .start-foot { text-align: center; margin-top: 34px; }
+  .rank-h2 { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .rank-h2 span { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .8rem; }
+  .rank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .rank-card {
+    display: grid; gap: 8px; padding: 16px; border-radius: var(--radius); text-align: left; color: inherit; font: inherit;
+    animation: pop .4s cubic-bezier(.2,1.3,.4,1) both; transition: transform .15s, background .2s;
+  }
+  .rank-card:hover { transform: translateY(-2px); background: var(--glass-strong); }
+  .rank-card:active { transform: scale(.98); }
+  .rank-card .rc-head { display: flex; align-items: center; gap: 10px; }
+  .rank-card .rc-head span { font-size: 26px; }
+  .rank-card b { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .rank-card ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: .9rem; color: var(--muted); }
+  .rank-card ol li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; padding: 0; background: none; border: 0; margin: 0; }
+  .rank-card small { color: var(--muted); }
+  #newRankBtn { margin-bottom: 0; }
+  .rank-top { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .rank-emoji { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 14px; font-size: 28px; background: var(--glass-strong); border: 1px solid var(--border); }
+  #rankTitle { font-size: 1.25rem; font-weight: 800; }
+  #rankEmojiPicker { margin-bottom: 12px; }
+  .tier-dialog { width: min(640px, calc(100% - 20px)); padding: 18px 14px; }
+  .tier-board { display: grid; gap: 4px; margin-bottom: 10px; border-radius: 14px; overflow: hidden; }
+  .tier-row { display: flex; min-height: 60px; background: rgba(0,0,0,.28); }
+  .tier-label {
+    width: 64px; flex: 0 0 auto; display: grid; place-items: center; padding: 4px; color: #1a0b1f;
+    font-weight: 900; font-size: 1.35rem; text-align: center; overflow-wrap: anywhere; line-height: 1.05; border: 0;
+  }
+  .tier-label.long { font-size: .8rem; }
+  .tier-zone { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 7px; transition: background .15s; }
+  .tier-zone.over, .tier-row.target .tier-zone { background: rgba(255,255,255,.1); }
+  .tier-row.target { cursor: pointer; }
+  .tier-pool-wrap { margin-bottom: 12px; }
+  .tier-pool-head { font-size: .8rem; font-weight: 800; color: var(--muted); margin: 6px 2px; }
+  .tier-zone.pool { min-height: 56px; border-radius: 14px; border: 1px dashed var(--border); }
+  .tier-zone.pool:empty::before { content: 'Hier landen neue Einträge'; color: var(--muted); font-size: .85rem; padding: 8px 4px; }
+  .tier-chip {
+    padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.14); border: 1px solid var(--border);
+    font-weight: 700; font-size: .92rem; max-width: 100%; overflow-wrap: anywhere; text-align: left;
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+    animation: pop .3s cubic-bezier(.2,1.3,.4,1) both; transition: transform .12s, box-shadow .12s;
+  }
+  .tier-chip:active { transform: scale(.96); }
+  .tier-chip.sel { border-color: var(--pink); background: rgba(255,95,162,.3); box-shadow: 0 0 0 3px rgba(255,95,162,.3); }
+  .tier-chip.ghost { opacity: .3; }
+  .tier-float { position: fixed; z-index: 100; pointer-events: none; transform: rotate(-3deg) scale(1.08); box-shadow: 0 12px 30px rgba(0,0,0,.5); animation: none; }
+  .tier-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: rgba(255,95,162,.15); border: 1px solid rgba(255,95,162,.4); font-weight: 700; font-size: .9rem; animation: pop .25s both; }
+  .tier-bar span { flex: 1; min-width: 140px; }
+  .rank-card .tier-mini { display: grid; gap: 3px; }
+  .tier-mini div { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tier-mini i { font-style: normal; flex: 0 0 auto; min-width: 22px; padding: 1px 5px; border-radius: 5px; color: #1a0b1f; font-weight: 900; text-align: center; font-size: .75rem; }
+  .rank-tip { margin: 8px 0 0; }
+  .rank-empty { text-align: center; color: var(--muted); padding: 16px; }
   .start-foot a { color: var(--muted); text-decoration: none; font-size: .9rem; }
   .start-foot a:hover { color: var(--text); }
   .check-row { display: flex !important; align-items: center; gap: 10px; color: var(--text) !important; }
@@ -463,6 +515,11 @@
       <label for="slugInput">Dein Server ist nicht dabei? Link-Name eingeben:</label>
       <div class="slug-row"><span>/</span><input id="slugInput" placeholder="z. B. klasse7b" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"><button class="btn" type="submit">Öffnen</button></div>
     </form>
+
+    <h2 class="start-h2 rank-h2">🏆 Meine Tierlists <span>nur für dich · auf diesem Gerät</span></h2>
+    <div id="rankCards" class="rank-grid"></div>
+    <button id="newRankBtn" class="new-btn glass" type="button"><span class="plus">+</span><span>Neue Tierlist</span></button>
+
     <footer class="start-foot"><a data-base-link-admin href="admin">🛠️ Verwaltung</a></footer>
   </section>
 
@@ -617,6 +674,33 @@
   </form>
 
   <div class="dialog-actions"><button type="button" class="chip-btn" id="srvCancel">Schließen</button></div>
+</dialog>
+
+<dialog id="rankDialog" class="glass tier-dialog">
+  <div class="rank-top">
+    <button type="button" id="rankEmojiBtn" class="rank-emoji" title="Emoji ändern">⭐</button>
+    <input id="rankTitle" maxlength="60" placeholder="Name, z. B. Beste Snacks" aria-label="Name der Tierlist">
+  </div>
+  <div id="rankEmojiPicker" class="emoji-picker hidden"></div>
+  <div id="tierBoard" class="tier-board"></div>
+  <div id="tierPoolWrap" class="tier-pool-wrap">
+    <div class="tier-pool-head">📦 Noch nicht eingeordnet</div>
+    <div id="tierPool" class="tier-zone pool" data-tier=""></div>
+  </div>
+  <form id="rankAdd" class="add-row two">
+    <input name="text" placeholder="Neuer Eintrag, z. B. Pizza" maxlength="40" required autocomplete="off">
+    <button class="btn" type="submit">+ Dazu</button>
+  </form>
+  <div id="tierBar" class="tier-bar hidden">
+    <span id="tierBarText"></span>
+    <button type="button" class="chip-btn" id="tierRemove">✕ Entfernen</button>
+    <button type="button" class="chip-btn" id="tierCancel">Abbrechen</button>
+  </div>
+  <p class="hint rank-tip">Kärtchen in eine Reihe ziehen – oder Kärtchen antippen und dann die Reihe. Auf den Buchstaben tippen zum Umbenennen.</p>
+  <div class="dialog-actions">
+    <button type="button" class="chip-btn danger" id="rankDelete">Löschen</button>
+    <button type="button" class="btn" id="rankDone">Fertig</button>
+  </div>
 </dialog>
 
 <dialog id="catDialog" class="glass">
@@ -1002,7 +1086,176 @@ function migrateLegacyLogin() {
   if (SERVER === LEGACY_SLUG) store.set('token', null);
 }
 
+// ================= Meine Tierlists (nur im Browser gespeichert) =================
+const RANK_EMOJIS = ['⭐','🏆','🎬','🎵','🍕','🍫','📚','🎮','⚽','🐶','✈️','👟','📱','🍦','🎨','❤️'];
+const TIER_DEFAULT = [['S', '#ff7f7f'], ['A', '#ffbf7f'], ['B', '#ffdf7f'], ['C', '#bfff7f'], ['D', '#7fbfff']];
+let ranks = [], rankCur = null, tierSel = null;
+const rid = () => Math.random().toString(36).slice(2, 10);
+function newTiers() { return TIER_DEFAULT.map(([label, color]) => ({ id: rid(), label, color })); }
+function loadRanks() {
+  try { ranks = JSON.parse(store.get('rankings') || '[]'); } catch { ranks = []; }
+  for (const r of ranks) if (!r.tiers) { r.tiers = newTiers(); for (const it of r.items) it.tier = it.tier ?? null; }
+}
+function saveRanks() { store.set('rankings', JSON.stringify(ranks)); }
+
+function renderRankCards() {
+  loadRanks();
+  $('#rankCards').innerHTML = ranks.map((r) => {
+    const rows = r.tiers.map((t) => ({ t, items: r.items.filter((it) => it.tier === t.id) })).filter((x) => x.items.length).slice(0, 3);
+    return `
+    <button type="button" class="rank-card glass" data-rank="${r.id}">
+      <span class="rc-head"><span>${esc(r.emoji || '⭐')}</span><b>${esc(r.title || 'Ohne Namen')}</b></span>
+      ${rows.length ? `<span class="tier-mini">${rows.map((x) => `<div><i style="background:${x.t.color}">${esc(x.t.label)}</i>${x.items.map((it) => esc(it.text)).join(', ')}</div>`).join('')}</span>` : ''}
+      <small>${r.items.length} ${r.items.length === 1 ? 'Eintrag' : 'Einträge'}${r.items.some((it) => !it.tier) ? ` · ${r.items.filter((it) => !it.tier).length} noch offen` : ''}</small>
+    </button>`;
+  }).join('');
+}
+
+const chip = (it) => `<button type="button" class="tier-chip ${tierSel === it.id ? 'sel' : ''}" data-chip="${it.id}">${esc(it.text)}</button>`;
+function renderTiers() {
+  const r = rankCur;
+  $('#rankEmojiBtn').textContent = r.emoji || '⭐';
+  $('#tierBoard').innerHTML = r.tiers.map((t) => `
+    <div class="tier-row ${tierSel ? 'target' : ''}" data-row="${t.id}">
+      <button type="button" class="tier-label ${t.label.length > 2 ? 'long' : ''}" style="background:${t.color}" data-label="${t.id}">${esc(t.label)}</button>
+      <div class="tier-zone" data-tier="${t.id}">${r.items.filter((it) => it.tier === t.id).map(chip).join('')}</div>
+    </div>`).join('');
+  $('#tierPool').innerHTML = r.items.filter((it) => !it.tier).map(chip).join('');
+  $('#tierPoolWrap').classList.toggle('target', !!tierSel);
+  const sel = r.items.find((it) => it.id === tierSel);
+  $('#tierBar').classList.toggle('hidden', !sel);
+  if (sel) $('#tierBarText').textContent = `„${sel.text}“: tippe auf eine Reihe`;
+}
+function openRank(r) {
+  rankCur = r; tierSel = null;
+  $('#rankTitle').value = r.title || '';
+  $('#rankEmojiPicker').classList.add('hidden');
+  renderTiers();
+  $('#rankDialog').showModal();
+  if (!r.title) $('#rankTitle').focus();
+}
+function commitRank() {
+  if (!rankCur) return;
+  rankCur.title = $('#rankTitle').value.trim();
+  rankCur.updated = Date.now();
+  const i = ranks.findIndex((x) => x.id === rankCur.id);
+  if (i >= 0) ranks[i] = rankCur; else ranks.unshift(rankCur);
+  saveRanks();
+}
+// Eintrag in Reihe verschieben (vor bestimmtes Kärtchen oder ans Ende)
+function moveItem(id, tier, beforeId) {
+  const items = rankCur.items, from = items.findIndex((x) => x.id === id);
+  const [it] = items.splice(from, 1);
+  it.tier = tier || null;
+  const at = beforeId ? items.findIndex((x) => x.id === beforeId) : -1;
+  if (at >= 0) items.splice(at, 0, it); else items.push(it);
+  tierSel = null; renderTiers(); commitRank();
+}
+
+$('#newRankBtn').addEventListener('click', () => { loadRanks(); openRank({ id: rid(), title: '', emoji: '⭐', tiers: newTiers(), items: [] }); });
+$('#rankCards').addEventListener('click', (e) => {
+  const c = e.target.closest('[data-rank]'); if (!c) return;
+  loadRanks(); const r = ranks.find((x) => x.id === c.dataset.rank);
+  if (r) openRank(JSON.parse(JSON.stringify(r)));
+});
+$('#rankTitle').addEventListener('input', commitRank);
+$('#rankEmojiBtn').addEventListener('click', () => {
+  const p = $('#rankEmojiPicker');
+  p.innerHTML = RANK_EMOJIS.map((e) => `<button type="button" class="${rankCur.emoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
+  p.classList.toggle('hidden');
+});
+$('#rankEmojiPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-emoji]'); if (!b) return;
+  rankCur.emoji = b.dataset.emoji; $('#rankEmojiPicker').classList.add('hidden'); renderTiers(); commitRank();
+});
+$('#rankAdd').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const t = e.target.text.value.trim(); if (!t) return;
+  if (rankCur.items.length >= 150) return toast('⚠️ Höchstens 150 Einträge');
+  rankCur.items.push({ id: rid(), text: t.slice(0, 40), tier: null });
+  e.target.reset(); renderTiers(); commitRank(); e.target.text.focus();
+});
+
+// Antippen: Kärtchen wählen, dann Reihe antippen
+$('#rankDialog').addEventListener('click', (e) => {
+  if (dragMoved) { dragMoved = false; return; }
+  const lab = e.target.closest('[data-label]');
+  if (lab && !tierSel) {
+    const t = rankCur.tiers.find((x) => x.id === lab.dataset.label);
+    const v = prompt('Name dieser Reihe (z. B. S, Top, Nein):', t.label);
+    if (v !== null && v.trim()) { t.label = v.trim().slice(0, 12); renderTiers(); commitRank(); }
+    return;
+  }
+  const c = e.target.closest('[data-chip]');
+  if (c) { tierSel = tierSel === c.dataset.chip ? null : c.dataset.chip; renderTiers(); return; }
+  if (!tierSel) return;
+  const row = e.target.closest('[data-row]');
+  if (row) return moveItem(tierSel, row.dataset.row);
+  if (e.target.closest('#tierPoolWrap')) return moveItem(tierSel, null);
+});
+$('#tierCancel').addEventListener('click', () => { tierSel = null; renderTiers(); });
+$('#tierRemove').addEventListener('click', () => {
+  rankCur.items = rankCur.items.filter((x) => x.id !== tierSel); tierSel = null; renderTiers(); commitRank();
+});
+
+// Ziehen (Finger und Maus)
+let tdrag = null, dragMoved = false;
+$('#rankDialog').addEventListener('pointerdown', (e) => {
+  const c = e.target.closest('[data-chip]'); if (!c || e.button > 0) return;
+  tdrag = { id: c.dataset.chip, el: c, x: e.clientX, y: e.clientY, float: null };
+});
+addEventListener('pointermove', (e) => {
+  if (!tdrag) return;
+  if (!tdrag.float) {
+    if (Math.hypot(e.clientX - tdrag.x, e.clientY - tdrag.y) < 6) return;
+    const r = tdrag.el.getBoundingClientRect();
+    tdrag.dx = tdrag.x - r.left; tdrag.dy = tdrag.y - r.top;
+    tdrag.float = tdrag.el.cloneNode(true); tdrag.float.classList.add('tier-float'); tdrag.float.classList.remove('sel');
+    tdrag.float.style.width = r.width + 'px';
+    $('#rankDialog').appendChild(tdrag.float);
+    tdrag.el.classList.add('ghost');
+  }
+  e.preventDefault();
+  tdrag.float.style.left = (e.clientX - tdrag.dx) + 'px'; tdrag.float.style.top = (e.clientY - tdrag.dy) + 'px';
+  document.querySelectorAll('.tier-zone.over').forEach((z) => z.classList.remove('over'));
+  const z = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tier-zone, .tier-row, #tierPoolWrap');
+  const zone = z?.classList.contains('tier-zone') ? z : z?.querySelector('.tier-zone');
+  if (zone) zone.classList.add('over');
+  tdrag.zone = zone; tdrag.px = e.clientX; tdrag.py = e.clientY;
+}, { passive: false });
+const tierDrop = () => {
+  if (!tdrag) return;
+  const d = tdrag; tdrag = null;
+  document.querySelectorAll('.tier-zone.over').forEach((z) => z.classList.remove('over'));
+  if (!d.float) return;
+  dragMoved = true; setTimeout(() => { dragMoved = false; }, 50);
+  d.float.remove(); d.el.classList.remove('ghost');
+  if (!d.zone) return;
+  // Einfügeposition: vor dem ersten Kärtchen, das rechts/unterhalb vom Finger liegt
+  const before = [...d.zone.querySelectorAll('[data-chip]')].find((c) => {
+    if (c.dataset.chip === d.id) return false;
+    const r = c.getBoundingClientRect();
+    return d.py < r.top || (d.py <= r.bottom && d.px < r.left + r.width / 2);
+  });
+  moveItem(d.id, d.zone.dataset.tier || null, before?.dataset.chip);
+};
+addEventListener('pointerup', tierDrop);
+addEventListener('pointercancel', tierDrop);
+
+$('#rankDone').addEventListener('click', () => $('#rankDialog').close());
+$('#rankDialog').addEventListener('close', () => {
+  if (rankCur && !rankCur.title && !rankCur.items.length) { ranks = ranks.filter((x) => x.id !== rankCur.id); saveRanks(); }
+  else commitRank();
+  rankCur = null; tierSel = null; renderRankCards();
+});
+$('#rankDelete').addEventListener('click', () => {
+  if (!confirm(`„${rankCur.title || 'Ohne Namen'}“ wirklich löschen?`)) return;
+  ranks = ranks.filter((x) => x.id !== rankCur.id); saveRanks();
+  rankCur = null; $('#rankDialog').close(); toast('🗑️ Tierlist gelöscht');
+});
+
 async function initStart() {
+  renderRankCards();
   document.title = 'WerMachtWas';
   migrateLegacyLogin();
   showOnly('start');
