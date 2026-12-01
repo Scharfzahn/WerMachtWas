@@ -400,6 +400,13 @@
   .srv-section .hint { margin: 0; }
   .srv-actions { display: flex; justify-content: flex-end; }
   .tag.locked { background: rgba(52,211,153,.15); color: #6ee7b7; }
+  .acct-btn { padding: 7px 11px; }
+  .acct-who { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.25); margin-bottom: 6px; animation: pop .3s both; }
+  .acct-who .avatar { width: 40px; height: 40px; font-size: .95rem; }
+  .acct-who small { display: block; color: var(--muted); font-size: .82rem; }
+  #acctDialog .srv-section { animation: pop .35s both; }
+  .spa-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.22); margin-top: 6px; }
+  .spa-row b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .sp-btn { width: 100%; background: linear-gradient(135deg, #7866f0, #4f46e5); color: #fff; box-shadow: 0 6px 20px rgba(99,102,241,.4); }
   .sp-btn-small { width: 100%; padding: 11px; }
   .or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8rem; margin: 14px 0 12px; }
@@ -502,6 +509,7 @@
       </a>
       <div class="head-right">
         <span id="roleBadge" class="badge"></span>
+        <button class="chip-btn acct-btn" id="acctBtn" aria-label="Mein Konto" title="Mein Konto">👤</button>
         <button class="chip-btn logout-btn" id="logout" aria-label="Logout" title="Logout"><span class="lo-ico">🚪</span><span class="lo-txt">Logout</span></button>
       </div>
     </header>
@@ -710,6 +718,27 @@
   </form>
 </dialog>
 
+<dialog id="acctDialog" class="glass">
+  <h2>👤 Mein Konto</h2>
+  <div class="acct-who"><span id="acctAvatar" class="avatar"></span><div><b id="acctName"></b><small id="acctSub"></small></div></div>
+  <div id="acctSp" class="srv-section hidden">
+    <h3>🎒 Mit Schulplaner verbinden</h3>
+    <p class="hint" id="acctSpText"></p>
+    <button type="button" class="btn sp-btn" id="acctSpBtn">🎒 Mit Schulplaner anmelden</button>
+  </div>
+  <form id="acctAdminForm" class="srv-section hidden">
+    <h3>🔑 Admin freischalten</h3>
+    <p class="hint">Bist du hier Admin? Gib einmal das Admin-Passwort ein – danach bist du bei jeder Schulplaner-Anmeldung Admin, auf jedem Gerät.</p>
+    <input name="pw" type="password" autocomplete="current-password" placeholder="Admin-Passwort" required>
+    <div class="srv-actions"><button class="btn" type="submit">Freischalten</button></div>
+  </form>
+  <p class="hint hidden" id="acctAdminNote">👑 Du bist hier Admin über deinen Schulplaner-Zugang.</p>
+  <div class="dialog-actions">
+    <button type="button" class="chip-btn" id="acctLogout">🚪 Abmelden</button>
+    <button type="button" class="btn" id="acctClose">Fertig</button>
+  </div>
+</dialog>
+
 <dialog id="srvDialog" class="glass">
   <h2>⚙️ Server-Einstellungen</h2>
   <form id="srvForm" class="srv-section">
@@ -733,6 +762,12 @@
     <label>Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password" required></label>
     <div class="srv-actions"><button type="submit" class="btn">Passwörter ändern</button></div>
   </form>
+
+  <div class="srv-section" id="spAdminSection">
+    <h3>🎒 Admins mit Schulplaner</h3>
+    <p class="hint">Diese Schulplaner-Konten sind hier Admin – auf jedem Gerät, auch wenn sich das Admin-Passwort ändert.</p>
+    <div id="spAdminList"></div>
+  </div>
 
   <form id="srvLockForm" class="srv-section">
     <h3>🔒 Übergabe</h3>
@@ -1439,6 +1474,37 @@ async function initServer() {
   initSso(info.name);
 }
 
+// ---- Mein Konto ----
+function openAcct() {
+  const nm = me?.name || 'Noch kein Name';
+  $('#acctAvatar').textContent = initials(nm); $('#acctAvatar').style.background = colorFor(nm);
+  $('#acctName').textContent = nm + (me?.verified ? ' ✓' : '');
+  $('#acctSub').textContent = (me?.verified ? 'Angemeldet mit dem Schulplaner' : 'Angemeldet mit Klassen-Passwort')
+    + (me?.role === 'admin' ? ' · 👑 Admin' : '');
+  const spOn = !!sso?.enabled;
+  $('#acctSp').classList.toggle('hidden', !spOn || !!me?.verified);
+  $('#acctSpText').textContent = me?.role === 'admin'
+    ? 'Dein Name wird echt (✓), deine Einträge ziehen mit um – und deine Admin-Rechte werden ins Schulplaner-Konto übernommen. Danach brauchst du das Admin-Passwort nicht mehr.'
+    : 'Dein Name wird echt (✓) und ist auf jedem Gerät derselbe. Was du bisher eingetragen hast, zieht mit um.';
+  $('#acctAdminForm').classList.toggle('hidden', !me?.verified || me?.role === 'admin');
+  $('#acctAdminNote').classList.toggle('hidden', !(me?.verified && me?.role === 'admin'));
+  $('#acctAdminForm').reset();
+  $('#acctDialog').showModal();
+}
+$('#acctBtn').addEventListener('click', openAcct);
+$('#acctClose').addEventListener('click', () => $('#acctDialog').close());
+$('#acctSpBtn').addEventListener('click', startSchulplaner);
+$('#acctLogout').addEventListener('click', () => { $('#acctDialog').close(); $('#logout').click(); });
+$('#acctAdminForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await rpc('become_admin', { p_admin_pw: e.target.pw.value });
+    me = { ...me, ...(await rpc('me')) };
+    lists = await rpc('get_lists'); showApp(); render();
+    $('#acctDialog').close(); toast('👑 Du bist jetzt Admin – auf jedem Gerät, wo du dich mit dem Schulplaner anmeldest');
+  } catch {}
+});
+
 // ---- Mit Schulplaner anmelden ----
 let sso = null, ssoServerName = '';
 async function initSso(serverName) {
@@ -1452,7 +1518,9 @@ function startSchulplaner() {
   if (!sso?.enabled) return;
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const state = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  try { sessionStorage.setItem('sp_state', JSON.stringify({ state, server: SERVER })); } catch {}
+  // War man gerade als Admin (Passwort) angemeldet, werden die Rechte nach der Rückkehr übernommen
+  const prev = me?.role === 'admin' && !me?.verified ? store.get(TOKEN_KEY) : null;
+  try { sessionStorage.setItem('sp_state', JSON.stringify({ state, server: SERVER, prev })); } catch {}
   const params = new URLSearchParams({ zurueck: location.origin + BASE + SERVER, state, server: ssoServerName });
   location.href = sso.url.replace(/\/?$/, '/') + 'verbinden/wermachtwas?' + params;
 }
@@ -1473,9 +1541,13 @@ async function handleSchulplanerReturn() {
   try {
     const r = await rpc('login_schulplaner', { p_ausweis: h.get('sp'), p_server: SERVER, p_device_uid: store.get('uid') }, { silent: true });
     store.set(TOKEN_KEY, r.token); store.set('lastServer', SERVER);
+    let msg = `✓ Angemeldet als ${r.name}`;
+    if (saved.prev && r.role !== 'admin') {
+      try { if ((await rpc('link_admin', { p_prev_token: saved.prev }, { silent: true })).role === 'admin') msg += ' · 👑 Admin übernommen'; } catch {}
+    }
     me = null;
     if ($('#nameDialog').open) $('#nameDialog').close();
-    setTimeout(() => toast(`✓ Angemeldet als ${r.name}`), 300);
+    setTimeout(() => toast(msg), 300);
   } catch (err) {
     toast('⚠️ ' + err.message);
   }
@@ -1536,6 +1608,27 @@ function renderSrvPicker() {
   $('#srvEmojiPicker').innerHTML = SERVER_EMOJIS.map((e) =>
     `<button type="button" class="${pickedSrvEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
 }
+async function loadSpAdmins() {
+  let list = [];
+  try { list = await rpc('get_sp_admins', {}, { silent: true }); } catch {}
+  $('#spAdminSection').classList.toggle('hidden', !list.length);
+  $('#spAdminList').innerHTML = list.map((a) => `
+    <div class="spa-row"><span class="dev" style="background:${colorFor(a.device)}">#${a.device}</span>
+      <b>${esc(a.name)} ✓${a.me ? ' (du)' : ''}</b>
+      <button type="button" class="chip-btn danger" data-spa-remove="${a.device}" data-name="${esc(a.name)}">Entfernen</button></div>`).join('');
+}
+$('#spAdminList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-spa-remove]'); if (!b) return;
+  if (!confirm(`${b.dataset.name} die Admin-Rechte wegnehmen? Die Person bleibt Mitglied.`)) return;
+  try {
+    await rpc('remove_sp_admin', { p_device: b.dataset.spaRemove });
+    toast('Admin-Rechte entfernt');
+    me = { ...me, ...(await rpc('me')) };
+    if (me.role !== 'admin') { $('#srvDialog').close(); lists = await rpc('get_lists'); showApp(); render(); }
+    else loadSpAdmins();
+  } catch {}
+});
+
 let srvSelfManaged = false, srvSlugOld = '', srvSlugTouched = false;
 function updateSrvSlugHint() {
   const v = $('#srvForm').slug.value;
@@ -1566,6 +1659,7 @@ $('#serverEditBtn').addEventListener('click', async () => {
   $('#srvForm').listed.checked = info.listed !== false;
   pickedSrvEmoji = info.emoji || '🥐'; renderSrvPicker();
   srvSelfManaged = !!info.self_managed; renderLock();
+  loadSpAdmins();
   $('#srvPwForm').reset(); $('#srvLockForm').reset();
   $('#srvDialog').showModal();
 });
