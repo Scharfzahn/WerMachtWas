@@ -595,10 +595,12 @@
   </form>
 
   <form id="srvLockForm" class="srv-section">
-    <h3>🔒 Server übergeben</h3>
+    <h3>🔒 Übergabe</h3>
     <p class="hint" id="srvLockText"></p>
-    <label>Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password" required></label>
-    <div class="srv-actions"><button type="submit" class="btn" id="srvLockBtn"></button></div>
+    <div id="srvLockFields">
+      <label>Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password"></label>
+      <div class="srv-actions"><button type="submit" class="chip-btn" id="srvLockBtn">🔓 Haupt-Admin wieder zulassen</button></div>
+    </div>
   </form>
 
   <div class="dialog-actions"><button type="button" class="chip-btn" id="srvCancel">Schließen</button></div>
@@ -1086,9 +1088,9 @@ function renderSrvPicker() {
 let srvSelfManaged = false;
 function renderLock() {
   $('#srvLockText').textContent = srvSelfManaged
-    ? '✅ Eingeschaltet: Nur die Admins dieses Servers können ihn verwalten. Über die Verwaltungsseite (Haupt-Admin) lässt sich an diesem Server nichts mehr ändern oder löschen.'
-    : 'Wenn du das einschaltest, kann der Haupt-Admin über die Verwaltungsseite an diesem Server nichts mehr ändern – weder Passwörter noch Name, und ihn auch nicht löschen. Zusammen mit einem neuen Admin-Passwort gehört der Server dann ganz euch.';
-  $('#srvLockBtn').textContent = srvSelfManaged ? 'Ausschalten' : '🔒 Selbst verwalten einschalten';
+    ? '✅ Dieser Server wurde an euch übergeben: Nur die Admins dieses Servers können ihn verwalten. Der Haupt-Admin kann über die Verwaltungsseite nichts mehr ändern oder ihn löschen.'
+    : 'Dieser Server wird zusätzlich vom Haupt-Admin über die Verwaltungsseite betreut. Übergeben kann ihn nur der Haupt-Admin.';
+  $('#srvLockFields').classList.toggle('hidden', !srvSelfManaged);
 }
 $('#serverEditBtn').addEventListener('click', async () => {
   let info = null;
@@ -1116,12 +1118,14 @@ $('#srvPwForm').addEventListener('submit', async (e) => {
 });
 $('#srvLockForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = e.target, on = !srvSelfManaged;
-  if (on && !confirm('Selbst verwalten einschalten? Danach kann der Haupt-Admin diesen Server nicht mehr ändern oder löschen. Ausschalten könnt nur ihr hier.')) return;
+  const f = e.target;
+  if (!srvSelfManaged) return;
+  if (!f.current.value) return toast('⚠️ Bitte das aktuelle Admin-Passwort eingeben');
+  if (!confirm('Den Haupt-Admin wieder zulassen? Er kann diesen Server dann wieder über die Verwaltungsseite ändern und löschen.')) return;
   try {
-    await rpc('set_my_server_self_managed', { p_current_admin_pw: f.current.value, p_on: on });
-    srvSelfManaged = on; renderLock(); f.reset();
-    toast(on ? '🔒 Der Server gehört jetzt ganz euch' : '🔓 Selbst verwalten ausgeschaltet');
+    await rpc('set_my_server_self_managed', { p_current_admin_pw: f.current.value, p_on: false });
+    srvSelfManaged = false; renderLock(); f.reset();
+    toast('🔓 Haupt-Admin wieder zugelassen');
   } catch {}
 });
 $('#srvEmojiPicker').addEventListener('click', (e) => {
@@ -1439,6 +1443,7 @@ function renderServers() {
         </div>
         <div class="head-actions">
           ${v.self_managed ? '' : `<button class="chip-btn" data-action="editServer">✏️ Bearbeiten</button>
+          <button class="chip-btn" data-action="handOver">🔒 Übergeben</button>
           <button class="chip-btn danger" data-action="delServer">Löschen</button>`}
         </div>
       </div>
@@ -1521,6 +1526,11 @@ $('#servers').addEventListener('click', async (e) => {
   const v = servers.find((x) => x.id === el.closest('[data-server]').dataset.server);
   try {
     if (el.dataset.action === 'editServer') openServerDialog(v);
+    else if (el.dataset.action === 'handOver') {
+      if (!confirm(`„${v.name}“ an seine Admins übergeben?\n\nDanach kannst du hier an diesem Server nichts mehr ändern – weder Passwörter noch Name – und ihn nicht mehr löschen. Zurückgeben können nur die Admins des Servers selbst (⚙️ Server).\n\nTipp: Vorher sollten die neuen Admins ein eigenes Admin-Passwort setzen.`)) return;
+      await rpc('super_hand_over_server', { p_id: v.id });
+      servers = await rpc('super_servers'); renderServers(); toast('🔒 Übergeben');
+    }
     else if (el.dataset.action === 'copyLink') {
       try { await navigator.clipboard.writeText(serverUrl(v.slug)); toast('📋 Link kopiert'); }
       catch { prompt('Link kopieren:', serverUrl(v.slug)); }
