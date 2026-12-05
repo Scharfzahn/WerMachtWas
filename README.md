@@ -55,3 +55,8 @@ und `ingredients.txt`), © Open Food Facts Mitwirkende, Lizenz
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 Die eigene, handgepflegte Stichwortliste in `index.html` hat Vorrang; die Open-Food-Facts-Liste wird genutzt,
 wenn sie nichts findet.
+
+## Lizenz
+© 2026 Scharfzahn – **Alle Rechte vorbehalten.** Der Code ist öffentlich einsehbar, darf aber ohne schriftliche
+Erlaubnis nicht kopiert, verändert, weitergegeben oder selbst betrieben werden. Ausnahme: Die Wortliste in
+`kategorien.js` stammt von Open Food Facts und steht weiter unter der ODbL (siehe „Quellen“ und `LICENSE`).

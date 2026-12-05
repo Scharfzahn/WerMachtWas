@@ -1,0 +1,23 @@
+Copyright (c) 2026 Scharfzahn. All Rights Reserved.
+
+This repository is publicly visible for viewing only. No license is granted
+to use, copy, modify, merge, publish, distribute, sublicense, host, or sell
+the source code, the design, or any other content of this repository, in whole
+or in part, without prior written permission from the copyright holder.
+
+Viewing the code on GitHub and using the GitHub features that GitHub's Terms
+of Service grant for public repositories (such as forking within GitHub) is
+not restricted by this notice.
+
+Third-party material
+--------------------
+The word list in kategorien.js is derived from the Open Food Facts taxonomies
+(c) Open Food Facts contributors, and is made available under the Open
+Database License (ODbL) 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).
+That material remains under the ODbL; this notice does not change its terms.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
