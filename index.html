@@ -407,8 +407,13 @@
   #acctDialog .srv-section { animation: pop .35s both; }
   .spa-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.22); margin-top: 6px; }
   .spa-row b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .sp-btn { width: 100%; background: linear-gradient(135deg, #7866f0, #4f46e5); color: #fff; box-shadow: 0 6px 20px rgba(99,102,241,.4); }
-  .sp-btn-small { width: 100%; padding: 11px; }
+  /* Schulplaner: Akzentfarbe #7866f0 und das echte Logo (public/img/logo.svg im Schulplaner) */
+  .sp-logo { width: 1.55em; height: 1.55em; vertical-align: -.4em; margin-right: 6px; flex: 0 0 auto; }
+  h3 .sp-logo { width: 1.5em; height: 1.5em; }
+  .sp-btn { width: 100%; background: linear-gradient(135deg, #8574f5, #6a58e6); color: #fff; box-shadow: 0 6px 20px rgba(120,102,240,.45); }
+  .sp-btn:hover { box-shadow: 0 10px 26px rgba(120,102,240,.6); }
+  .sp-btn-small { width: 100%; padding: 11px; border-color: rgba(120,102,240,.55); color: var(--text); background: rgba(120,102,240,.18); }
+  .sp-btn-small:hover { background: rgba(120,102,240,.32); }
   .or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .8rem; margin: 14px 0 12px; }
   .or-line::before, .or-line::after { content: ''; flex: 1; height: 1px; background: var(--border); }
   .vchk { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%;
@@ -474,6 +479,25 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="sp-logo" viewBox="0 0 64 64">
+    <defs>
+      <linearGradient id="sp-logo-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ab9fff"/>
+        <stop offset="1" stop-color="#7866f0"/>
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" fill="url(#sp-logo-g)"/>
+    <rect x="12.2" y="16.6" width="40" height="35.2" rx="4.4" fill="#0e1120"/>
+    <path d="M23.3 12.2v8.2M41 12.2v8.2" stroke="#f2f3f5" stroke-width="3.3" stroke-linecap="round"/>
+    <g fill="#2f3559">
+      <circle cx="20.3" cy="28.6" r="1.6"/><circle cx="32.1" cy="28.6" r="1.6"/><circle cx="43.9" cy="28.6" r="1.6"/>
+      <circle cx="20.3" cy="41" r="1.6"/><circle cx="32.1" cy="41" r="1.6"/>
+    </g>
+    <circle cx="43.9" cy="41.2" r="4.7" fill="#9a8cfb"/>
+    <path d="M41.5 41.3l1.8 1.8 3.2-3.4" fill="none" stroke="#0e1120" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
 <div class="blobs"><span></span><span></span><span></span><span></span></div>
 <div class="edge-fade"></div>
 
@@ -486,7 +510,7 @@
       <div class="server-chip" data-server-name></div>
       <p>Wer bringt was mit? Hier steht's.</p>
       <div id="spLoginWrap" class="hidden">
-        <button type="button" class="btn sp-btn" id="spLoginBtn">🎒 Mit Schulplaner anmelden</button>
+        <button type="button" class="btn sp-btn" id="spLoginBtn"><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Mit Schulplaner anmelden</button>
         <div class="or-line"><span>oder mit dem Klassen-Passwort</span></div>
       </div>
       <form id="loginForm">
@@ -632,7 +656,7 @@
     <div id="servers"></div>
 
     <div class="list glass">
-      <h3 style="margin:0 0 6px">🎒 Mit Schulplaner anmelden</h3>
+      <h3 style="margin:0 0 6px"><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Mit Schulplaner anmelden</h3>
       <p class="muted-text">Dann können sich alle mit Schulplaner-Zugang mit ihrem echten Namen (✓) anmelden.
         Den Schlüssel gibt es im Schulplaner unter Verwaltung → Einstellungen → „WerMachtWas“.</p>
       <p class="muted-text" id="ssoStatus"></p>
@@ -713,7 +737,7 @@
     <div class="dialog-actions"><button type="submit" class="btn">Los geht's →</button></div>
     <div id="spNameWrap" class="hidden">
       <div class="or-line"><span>oder</span></div>
-      <button type="button" class="chip-btn sp-btn-small" id="spNameBtn">🎒 Mit Schulplaner anmelden – echter Name mit ✓</button>
+      <button type="button" class="chip-btn sp-btn-small" id="spNameBtn"><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Mit Schulplaner anmelden – echter Name mit ✓</button>
     </div>
   </form>
 </dialog>
@@ -722,9 +746,9 @@
   <h2>👤 Mein Konto</h2>
   <div class="acct-who"><span id="acctAvatar" class="avatar"></span><div><b id="acctName"></b><small id="acctSub"></small></div></div>
   <div id="acctSp" class="srv-section hidden">
-    <h3>🎒 Mit Schulplaner verbinden</h3>
+    <h3><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Mit Schulplaner verbinden</h3>
     <p class="hint" id="acctSpText"></p>
-    <button type="button" class="btn sp-btn" id="acctSpBtn">🎒 Mit Schulplaner anmelden</button>
+    <button type="button" class="btn sp-btn" id="acctSpBtn"><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Mit Schulplaner anmelden</button>
   </div>
   <form id="acctAdminForm" class="srv-section hidden">
     <h3>🔑 Admin freischalten</h3>
@@ -764,7 +788,7 @@
   </form>
 
   <div class="srv-section" id="spAdminSection">
-    <h3>🎒 Admins mit Schulplaner</h3>
+    <h3><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Admins mit Schulplaner</h3>
     <p class="hint">Diese Schulplaner-Konten sind hier Admin – auf jedem Gerät, auch wenn sich das Admin-Passwort ändert.</p>
     <div id="spAdminList"></div>
   </div>
