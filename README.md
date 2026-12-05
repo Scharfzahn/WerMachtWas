@@ -57,6 +57,8 @@ Die eigene, handgepflegte Stichwortliste in `index.html` hat Vorrang; die Open-F
 wenn sie nichts findet.
 
 ## Lizenz
-© 2026 Scharfzahn – **Alle Rechte vorbehalten.** Der Code ist öffentlich einsehbar, darf aber ohne schriftliche
-Erlaubnis nicht kopiert, verändert, weitergegeben oder selbst betrieben werden. Ausnahme: Die Wortliste in
-`kategorien.js` stammt von Open Food Facts und steht weiter unter der ODbL (siehe „Quellen“ und `LICENSE`).
+[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (siehe `LICENSE`):
+Der Code ist öffentlich einsehbar und darf für **nicht-kommerzielle** Zwecke genutzt, verändert und weitergegeben
+werden (z. B. privat, für Schulen, Vereine, gemeinnützige Zwecke) – für kommerzielle Nutzung ist eine Erlaubnis nötig.
+Der Lizenztext (oder sein Link) und die Zeile „Required Notice“ müssen bei jeder Weitergabe mitgehen.
+Ausnahme: Die Wortliste in `kategorien.js` stammt von Open Food Facts und steht weiter unter der ODbL (siehe „Quellen“).
