@@ -393,6 +393,9 @@
   .start-foot a { color: var(--muted); text-decoration: none; font-size: .9rem; }
   .start-foot a:hover { color: var(--text); }
   .start-copy { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+  .start-copy a { font-size: inherit; text-decoration: underline; }
+  .start-foot a.start-src { display: inline-block; margin-top: 10px; padding: 6px 14px; border: 1px solid var(--muted); border-radius: 999px; font-size: .8rem; }
+  .start-foot a.start-src:hover { border-color: var(--text); }
   .check-row { display: flex !important; align-items: center; gap: 10px; color: var(--text) !important; }
   .check-row input { width: 20px; height: 20px; accent-color: var(--pink); }
   .srv-section { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); }
@@ -606,7 +609,7 @@
       <span class="go">→</span>
     </a>
 
-    <footer class="start-foot"><a data-base-link-admin href="admin">🛠️ Verwaltung</a><p class="start-copy">© 2026 CraftCode Studios</p></footer>
+    <footer class="start-foot"><a data-base-link-admin href="admin">🛠️ Verwaltung</a><p class="start-copy">© 2026 CraftCode Studios · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a></p><a class="start-src" href="https://github.com/Scharfzahn/wermachtwas" target="_blank" rel="noopener">&lt;/&gt; Quellcode</a></footer>
   </section>
 
   <!-- Server nicht gefunden -->
