@@ -886,7 +886,7 @@ const IS_MINE = ['meine-seite', 'meineseite', 'ich', 'me'].includes(ROUTE);
 const SERVER = IS_SUPER || IS_MINE ? null : ROUTE;
 // Haupt-Server behält den alten Schlüssel, damit niemand neu einloggen muss
 const TOKEN_KEY = IS_SUPER ? 'token:__admin' : (SERVER ? 'token:' + SERVER : 'token');
-const NO_TOKEN = ['login', 'server_info', 'super_login', 'public_servers', 'sso_info', 'login_schulplaner'];
+const NO_TOKEN = ['login', 'login_open', 'server_info', 'super_login', 'public_servers', 'sso_info', 'login_schulplaner'];
 
 // ---- Supabase-Verbindung (öffentlicher Schlüssel, darf im Code stehen) ----
 const SUPABASE_URL = 'https://ndfbdzylcuvedkxkigjo.supabase.co';
