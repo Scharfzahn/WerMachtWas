@@ -515,7 +515,12 @@
       <p>Wer bringt was mit? Hier steht's.</p>
       <div id="spLoginWrap" class="hidden">
         <button type="button" class="btn sp-btn" id="spLoginBtn"><svg class="sp-logo" aria-hidden="true"><use href="#sp-logo"/></svg> Mit Schulplaner anmelden</button>
-        <div class="or-line"><span>oder mit dem Klassen-Passwort</span></div>
+        <div class="or-line"><span id="spOrText">oder mit dem Klassen-Passwort</span></div>
+      </div>
+      <div id="openLoginWrap" class="hidden">
+        <button type="button" class="btn" id="openLoginBtn" style="width:100%">Los geht's →</button>
+        <div id="openLoginError" class="error"></div>
+        <button type="button" class="chip-btn" id="adminLoginToggle" style="margin-top:12px">👑 Admin-Anmeldung</button>
       </div>
       <form id="loginForm">
         <input id="pw" type="password" placeholder="Passwort" autocomplete="current-password" required>
@@ -694,7 +699,9 @@
     <div class="field-label">Emoji</div>
     <div id="serverEmojiPicker" class="emoji-picker"></div>
     <label class="check-row"><input type="checkbox" name="listed" checked> Auf der Startseite anzeigen</label>
-    <label>Passwort für alle<input name="userPw" type="text" autocomplete="off" maxlength="100"></label>
+    <label class="check-row"><input type="checkbox" name="open" checked> Ohne Passwort betreten (jeder mit dem Link)</label>
+    <label class="check-row"><input type="checkbox" name="sso" checked> Mit Schulplaner anmelden anbieten</label>
+    <label id="userPwLabel">Passwort für alle<input name="userPw" type="text" autocomplete="off" maxlength="100"></label>
     <label>Admin-Passwort (darf Listen erstellen)<input name="adminPw" type="text" autocomplete="off" maxlength="100"></label>
     <div class="hint" id="pwHint"></div>
     <div class="dialog-actions">
@@ -782,10 +789,20 @@
     <div class="srv-actions"><button type="submit" class="btn">Speichern</button></div>
   </form>
 
+  <form id="srvAccessForm" class="srv-section">
+    <h3>🚪 Anmeldung</h3>
+    <label class="check-row"><input type="checkbox" name="open"> Ohne Passwort betreten (jeder mit dem Link)</label>
+    <label class="check-row"><input type="checkbox" name="sso"> Mit Schulplaner anmelden anbieten</label>
+    <p class="hint" id="srvSsoHint"></p>
+    <label id="srvAccessPwLabel" class="hidden">Neues Passwort für alle<input name="userPw" type="text" autocomplete="off" autocapitalize="off" minlength="4" maxlength="100" placeholder="mind. 4 Zeichen"></label>
+    <label id="srvAccessCurLabel" class="hidden">Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password"></label>
+    <div class="srv-actions"><button type="submit" class="btn">Speichern</button></div>
+  </form>
+
   <form id="srvPwForm" class="srv-section">
     <h3>🔑 Passwörter</h3>
     <p class="hint">Leer lassen = bleibt gleich. Wer das alte Passwort benutzt hat, wird sofort abgemeldet – du selbst bleibst angemeldet.</p>
-    <label>Neues Passwort für alle<input name="userPw" type="text" autocomplete="off" autocapitalize="off" minlength="4" maxlength="100" placeholder="mind. 4 Zeichen"></label>
+    <label id="srvPwUserLabel">Neues Passwort für alle<input name="userPw" type="text" autocomplete="off" autocapitalize="off" minlength="4" maxlength="100" placeholder="mind. 4 Zeichen"></label>
     <label>Neues Admin-Passwort<input name="adminPw" type="text" autocomplete="off" autocapitalize="off" minlength="8" maxlength="100" placeholder="mind. 8 Zeichen"></label>
     <label>Aktuelles Admin-Passwort <span class="hint">(zur Bestätigung)</span><input name="current" type="password" autocomplete="current-password" required></label>
     <div class="srv-actions"><button type="submit" class="btn">Passwörter ändern</button></div>
@@ -925,7 +942,21 @@ function confetti() {
 function showOnly(id) {
   for (const sec of ['mine', 'start', 'login', 'app', 'notFound', 'superLogin', 'superApp']) $('#' + sec).classList.toggle('hidden', sec !== id);
 }
-function showLogin() { me = null; showOnly('login'); $('#pw').focus(); }
+let serverInfo = null, adminLoginShown = false;
+// Login-Maske je nach Server: mit Passwort für alle, oder ohne (dann nur Admins mit Passwort)
+function applyLoginMode() {
+  const open = !!serverInfo?.open;
+  $('#openLoginWrap').classList.toggle('hidden', !open);
+  $('#adminLoginToggle').classList.toggle('hidden', adminLoginShown);
+  $('#loginForm').classList.toggle('hidden', open && !adminLoginShown);
+  $('#pw').placeholder = open ? 'Admin-Passwort' : 'Passwort';
+  $('#loginForm button[type=submit]').textContent = open ? 'Als Admin anmelden →' : "Los geht's →";
+  $('#spOrText').textContent = open ? 'oder einfach so' : 'oder mit dem Klassen-Passwort';
+}
+function showLogin() {
+  me = null; adminLoginShown = false; applyLoginMode(); showOnly('login');
+  if (!serverInfo?.open) $('#pw').focus();
+}
 function showApp() {
   showOnly('app');
   const admin = me.role === 'admin';
@@ -1495,11 +1526,12 @@ async function initServer() {
   }
   // Noch unter einem alten Link angemeldet? Dann übernehmen
   if (!store.get(TOKEN_KEY)) for (const a of info.aliases || []) moveLogin(a, SERVER);
+  serverInfo = info;
   setServerName(info.name);
   setServerEmoji(info.emoji);
   await handleSchulplanerReturn();
   load();
-  initSso(info.name);
+  initSso(info.name, info.sso_enabled);
 }
 
 // ---- Mein Konto ----
@@ -1507,9 +1539,9 @@ function openAcct() {
   const nm = me?.name || 'Noch kein Name';
   $('#acctAvatar').textContent = initials(nm); $('#acctAvatar').style.background = colorFor(nm);
   $('#acctName').textContent = nm + (me?.verified ? ' ✓' : '');
-  $('#acctSub').textContent = (me?.verified ? 'Angemeldet mit dem Schulplaner' : 'Angemeldet mit Klassen-Passwort')
+  $('#acctSub').textContent = (me?.verified ? 'Angemeldet mit dem Schulplaner' : serverInfo?.open && me?.role !== 'admin' ? 'Ohne Passwort angemeldet' : 'Angemeldet mit Klassen-Passwort')
     + (me?.role === 'admin' ? ' · 👑 Admin' : '');
-  const spOn = !!sso?.enabled;
+  const spOn = spAvailable();
   $('#acctSp').classList.toggle('hidden', !spOn || !!me?.verified);
   $('#acctSpText').textContent = me?.role === 'admin'
     ? 'Dein Name wird echt (✓), deine Einträge ziehen mit um – und deine Admin-Rechte werden ins Schulplaner-Konto übernommen. Danach brauchst du das Admin-Passwort nicht mehr.'
@@ -1534,16 +1566,19 @@ $('#acctAdminForm').addEventListener('submit', async (e) => {
 });
 
 // ---- Mit Schulplaner anmelden ----
-let sso = null, ssoServerName = '';
-async function initSso(serverName) {
+let sso = null, ssoServerName = '', ssoServerOn = true;
+// Knopf nur, wenn der Schulplaner eingerichtet ist UND dieser Server ihn anbietet
+const spAvailable = () => !!(sso?.enabled && ssoServerOn);
+async function initSso(serverName, serverFlag) {
   ssoServerName = serverName;
+  ssoServerOn = serverFlag !== false;
   try { sso = await rpc('sso_info', {}, { silent: true }); } catch { sso = null; }
-  const on = !!(sso && sso.enabled);
+  const on = spAvailable();
   $('#spLoginWrap').classList.toggle('hidden', !on);
   $('#spNameWrap').classList.toggle('hidden', !on);
 }
 function startSchulplaner() {
-  if (!sso?.enabled) return;
+  if (!spAvailable()) return;
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const state = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   // War man gerade als Admin (Passwort) angemeldet, werden die Rechte nach der Rückkehr übernommen
@@ -1607,6 +1642,21 @@ $('#loginForm').addEventListener('submit', async (e) => {
   }
 });
 
+$('#adminLoginToggle').addEventListener('click', () => { adminLoginShown = true; applyLoginMode(); $('#pw').focus(); });
+$('#openLoginBtn').addEventListener('click', async () => {
+  $('#openLoginError').textContent = '';
+  try {
+    me = await rpc('login_open', { p_uid: store.get('uid'), p_server: SERVER }, { silent: true });
+    store.set(TOKEN_KEY, me.token); store.set('uid', me.uid); store.set('lastServer', SERVER);
+    await load();
+    toast('👋 Willkommen!');
+  } catch (err) {
+    $('#openLoginError').textContent = err.message;
+    // Hat der Server inzwischen ein Passwort? Dann Maske neu aufbauen
+    try { serverInfo = await rpc('server_info', { p_server: SERVER }, { silent: true }) || serverInfo; applyLoginMode(); } catch {}
+  }
+});
+
 $('#logout').addEventListener('click', async () => { await rpc('logout', {}, { silent: true }).catch(() => {}); store.set(TOKEN_KEY, null); showLogin(); });
 
 // ---- Fester Name ----
@@ -1657,6 +1707,41 @@ $('#spAdminList').addEventListener('click', async (e) => {
   } catch {}
 });
 
+let srvOpenSaved = false, srvSsoSaved = true;
+function updateAccessFields() {
+  const f = $('#srvAccessForm');
+  const openChanged = f.open.checked !== srvOpenSaved;
+  const needPw = openChanged && !f.open.checked;   // war ohne Passwort, jetzt mit
+  $('#srvAccessCurLabel').classList.toggle('hidden', !openChanged);
+  $('#srvAccessPwLabel').classList.toggle('hidden', !needPw);
+  f.current.required = openChanged; f.userPw.required = needPw;
+  $('#srvPwUserLabel').classList.toggle('hidden', srvOpenSaved);
+  $('#srvSsoHint').textContent = sso?.enabled ? '' : 'Der Schulplaner ist noch nicht eingerichtet – das macht der Haupt-Admin auf /admin.';
+}
+$('#srvAccessForm').addEventListener('change', updateAccessFields);
+$('#srvAccessForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    if (f.sso.checked !== srvSsoSaved) {
+      await rpc('set_my_server_sso', { p_on: f.sso.checked });
+      srvSsoSaved = f.sso.checked; ssoServerOn = srvSsoSaved;
+      if (serverInfo) serverInfo.sso_enabled = srvSsoSaved;
+    }
+    if (f.open.checked !== srvOpenSaved) {
+      if (f.open.checked && !confirm('Wirklich ohne Passwort? Jeder, der den Link kennt, kann dann rein.')) { btn.disabled = false; return; }
+      await rpc('set_my_server_open', { p_current_admin_pw: f.current.value, p_open: f.open.checked, p_user_pw: f.userPw.value });
+      srvOpenSaved = f.open.checked;
+      if (serverInfo) serverInfo.open = srvOpenSaved;
+    }
+    f.userPw.value = ''; f.current.value = '';
+    updateAccessFields();
+    toast('💾 Gespeichert');
+  } catch {}
+  btn.disabled = false;
+});
+
 let srvSelfManaged = false, srvSlugOld = '', srvSlugTouched = false;
 function updateSrvSlugHint() {
   const v = $('#srvForm').slug.value;
@@ -1688,7 +1773,10 @@ $('#serverEditBtn').addEventListener('click', async () => {
   pickedSrvEmoji = info.emoji || '🥐'; renderSrvPicker();
   srvSelfManaged = !!info.self_managed; renderLock();
   loadSpAdmins();
-  $('#srvPwForm').reset(); $('#srvLockForm').reset();
+  $('#srvPwForm').reset(); $('#srvLockForm').reset(); $('#srvAccessForm').reset();
+  srvOpenSaved = !!info.open; srvSsoSaved = info.sso_enabled !== false;
+  $('#srvAccessForm').open.checked = srvOpenSaved; $('#srvAccessForm').sso.checked = srvSsoSaved;
+  updateAccessFields();
   $('#srvDialog').showModal();
 });
 $('#srvPwForm').addEventListener('submit', async (e) => {
@@ -2011,7 +2099,7 @@ async function loadSso() {
     const c = await rpc('super_get_sso', {}, { silent: true });
     const f = $('#ssoForm');
     f.url.value = c.url; f.enabled.checked = c.enabled; f.key.value = '';
-    $('#ssoStatus').textContent = c.enabled && c.has_key ? '✅ Eingeschaltet – auf allen Servern gibt es den Knopf „Mit Schulplaner anmelden“.'
+    $('#ssoStatus').textContent = c.enabled && c.has_key ? '✅ Eingeschaltet – auf allen Servern, die ihn anbieten, gibt es den Knopf „Mit Schulplaner anmelden“ (pro Server einstellbar).'
       : c.has_key ? '⏸️ Schlüssel gespeichert, aber ausgeschaltet.' : '⚪ Noch nicht eingerichtet.';
   } catch {}
 }
@@ -2055,6 +2143,7 @@ function renderServers() {
             <span>📝 ${v.items} ${v.items === 1 ? 'Eintrag' : 'Einträge'}</span>
           </div>
           ${v.listed === false ? '<div class="meta"><span class="tag main">🙈 Nicht auf der Startseite</span></div>' : ''}
+          <div class="meta"><span class="tag main">${v.open ? '🚪 Ohne Passwort' : '🔑 Mit Passwort'}</span>${v.sso_enabled === false ? '<span class="tag main">🚫 Kein Schulplaner-Login</span>' : ''}</div>
           ${v.self_managed ? '<div class="meta"><span class="tag locked">🔒 Wird von seinen Admins selbst verwaltet</span></div>' : ''}
         </div>
         <div class="head-actions">
@@ -2081,6 +2170,16 @@ function updateSlugHint() {
     : '🔗 ' + (location.host + BASE + (f.slug.value || '…')) + '  ·  nur a–z, 0–9 und -';
 }
 
+// Passwort für alle: nur nötig, wenn der Server eins haben soll (und noch keins hat)
+function updateUserPwField() {
+  const f = $('#serverForm');
+  const hadPw = editingServer && !editingServer.open;
+  $('#userPwLabel').classList.toggle('hidden', f.open.checked);
+  f.userPw.required = !f.open.checked && !hadPw;
+  f.userPw.placeholder = hadPw ? 'leer lassen = bleibt gleich' : 'mind. 4 Zeichen';
+}
+$('#serverForm').open.addEventListener('change', updateUserPwField);
+
 function openServerDialog(v) {
   const f = $('#serverForm');
   editingServer = v || null; slugTouched = !!v;
@@ -2094,8 +2193,11 @@ function openServerDialog(v) {
   f.slug.placeholder = isMain ? '(normaler Link)' : 'klasse8t';
   $('#slugPrefix').textContent = '/';
   updateSlugHint();
-  f.userPw.required = f.adminPw.required = !v;
-  f.userPw.placeholder = f.adminPw.placeholder = v ? 'leer lassen = bleibt gleich' : 'mind. 4 Zeichen';
+  f.open.checked = v ? !!v.open : true;
+  f.sso.checked = v ? v.sso_enabled !== false : true;
+  f.adminPw.required = !v;
+  f.adminPw.placeholder = v ? 'leer lassen = bleibt gleich' : 'mind. 4 Zeichen';
+  updateUserPwField();
   $('#pwHint').textContent = v ? 'Wenn du ein Passwort änderst, werden alle mit dem alten Passwort abgemeldet.' : '';
   $('#serverDialogTitle').textContent = v ? '✏️ Server bearbeiten' : '✨ Neuer Server';
   $('#serverSave').textContent = v ? 'Speichern' : 'Erstellen';
@@ -2126,8 +2228,9 @@ $('#serverForm').addEventListener('submit', async (e) => {
   try {
     const res = await rpc('super_save_server', {
       p_id: editingServer?.id || null, p_name: f.name.value, p_slug: f.slug.value,
-      p_user_pw: f.userPw.value, p_admin_pw: f.adminPw.value,
+      p_user_pw: f.open.checked ? '' : f.userPw.value, p_admin_pw: f.adminPw.value,
     });
+    await rpc('super_set_server_access', { p_id: res.id, p_open: f.open.checked, p_sso: f.sso.checked, p_user_pw: f.userPw.value });
     await rpc('super_set_server_emoji', { p_id: res.id, p_emoji: pickedServerEmoji });
     await rpc('super_set_server_listed', { p_id: res.id, p_listed: f.listed.checked });
     $('#serverDialog').close();
