@@ -19,6 +19,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 ## Rollen pro Server
 - **Mitglieder**: Einträge hinzufügen, **eigene** Einträge abhaken und löschen
 - **Admins**: zusätzlich Listen erstellen, **bearbeiten** (Name, Datum, Notiz, Emoji) und löschen, alle Einträge abhaken und löschen
+- **Für andere eintragen**: Admins wählen unter dem Eintragen-Feld „Für wen?“ – eine Person, die schon einen Namen hat, oder „➕ Neue Person“ (dann wird der Name nur **vorgemerkt**). Meldet sich später jemand mit genau diesem Namen an (Name eingeben oder Schulplaner), bekommt er den Namen samt allen Einträgen; in der Namens-Abfrage stehen vorgemerkte Namen zum Antippen. Vorgemerkte Namen können Admins unter 🗑️ → Namen wieder entfernen
 - Nach dem Datum bleibt eine Liste noch 5 Tage stehen, danach sehen sie nur noch Admins
 - Papierkorb: Nach dem Löschen kurz „Rückgängig“, Admins können Gelöschtes 7 Tage lang wiederherstellen
 - Geräte sperren: Admins sehen pro Eintrag einen anonymen Gerätecode (gleiche Farbe = gleiches Gerät) und können Geräte sperren
@@ -36,7 +37,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 Passwörter stehen **nicht** im Code – nur als bcrypt-Hash in der Datenbank. Alle Rechte werden in der Datenbank geprüft.
 
 ## Einrichtung (neu)
-1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` , `supabase/update-10-namen-unterlisten.sql` , `supabase/update-11-startseite.sql` , `supabase/update-12-server-uebergeben.sql` , `supabase/update-13-uebergabe-nur-haupt-admin.sql` , `supabase/update-14-link-aendern.sql` , `supabase/update-15-meine-seite.sql` , `supabase/update-16-schulplaner-login.sql` und `supabase/update-17-schulplaner-admins.sql` und `supabase/update-18-ohne-passwort-schulplaner-pro-server.sql` ausführen.
+1. Supabase-Projekt anlegen, im **SQL Editor** nacheinander `supabase/setup.sql`, `supabase/update-3-server.sql`, `supabase/update-4-server-emoji.sql`, `supabase/update-5-papierkorb.sql` , `supabase/update-6-geraete-sperren.sql` , `supabase/update-7-kategorien.sql` , `supabase/update-8-info-listen.sql` , `supabase/update-9-sichtbar-ab.sql` , `supabase/update-10-namen-unterlisten.sql` , `supabase/update-11-startseite.sql` , `supabase/update-12-server-uebergeben.sql` , `supabase/update-13-uebergabe-nur-haupt-admin.sql` , `supabase/update-14-link-aendern.sql` , `supabase/update-15-meine-seite.sql` , `supabase/update-16-schulplaner-login.sql` und `supabase/update-17-schulplaner-admins.sql` und `supabase/update-18-ohne-passwort-schulplaner-pro-server.sql` und `supabase/update-19-fuer-andere-eintragen.sql` ausführen.
 2. Passwörter des Haupt-Servers und das Haupt-Admin-Passwort setzen:
    ```sql
    update public.servers set

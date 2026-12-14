@@ -263,6 +263,9 @@
     font: inherit; font-size: .85rem; color: var(--muted); background: var(--glass-strong); border: 1px solid var(--border);
     border-radius: 999px; padding: 6px 12px; cursor: pointer; color-scheme: dark;
   }
+  .add-row .for-pick { grid-column: 1 / -1; width: 100%; border-radius: 12px; }
+  .add-row .for-new { grid-column: 1 / -1; }
+  .free-names { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
   li.cat-head {
     display: flex; justify-content: space-between; background: none; border: 0; padding: 12px 4px 4px; margin: 0;
     font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
@@ -743,6 +746,7 @@
   <form id="nameForm">
     <h2>👋 Wie heißt du?</h2>
     <p class="muted-text">Dein Name steht dann automatisch bei allem, was du einträgst. Ändern kann ihn danach nur ein Admin.</p>
+    <div id="freeNames" class="free-names hidden"></div>
     <input name="name" placeholder="Vorname, z. B. Noah K." required minlength="2" maxlength="40" autocomplete="given-name" autocapitalize="words">
     <div class="error" id="nameError"></div>
     <div class="dialog-actions"><button type="submit" class="btn">Los geht's →</button></div>
@@ -874,6 +878,7 @@
 const $ = (s) => document.querySelector(s);
 let lists = [];
 let me = null;
+let people = [], addFor = '', addForNew = ''; // Admin: Für wen wird eingetragen? ('' = ich, '__new__' = neue Person)
 
 // ---- Routing: <BASE> = Haupt-Server, <BASE>klasse8t = anderer Server, <BASE>admin = Verwaltung ----
 // GitHub Pages kennt /klasse8t nicht und zeigt 404.html – die leitet als ?p=klasse8t hierher.
@@ -967,9 +972,29 @@ function showApp() {
   $('#roleBadge').textContent = '👑 Admin';
   $('#roleBadge').classList.toggle('hidden', !admin);
   $('#emptyText').textContent = admin ? 'Erstell oben die erste Liste!' : 'Sobald ein Admin eine Liste erstellt, taucht sie hier auf.';
+  loadPeople().then((changed) => { if (changed) render(); });
 }
 
 function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
+
+// Admins: Namen auf diesem Server (für „Eintragen für …“). Gibt true zurück, wenn sich die Liste geändert hat
+async function loadPeople() {
+  if (me?.role !== 'admin') { people = []; return false; }
+  try {
+    const p = await rpc('get_profiles', {}, { silent: true });
+    const changed = JSON.stringify(p) !== JSON.stringify(people);
+    people = p; return changed;
+  } catch { return false; }
+}
+function forWhoHtml() {
+  if (addFor && addFor !== '__new__' && !people.some((p) => p.name === addFor)) addFor = '';
+  const opts = people.filter((p) => !p.me).map((p) => `<option value="${escAttr(p.name)}" ${addFor === p.name ? 'selected' : ''}>${esc(p.name)}${p.verified ? ' ✓' : ''}${p.placeholder ? ' · noch nicht angemeldet' : ''}</option>`).join('');
+  return `<select name="forWho" class="sort-select for-pick" aria-label="Für wen eintragen?">
+      <option value="">👤 Für mich${me?.name ? ` (${esc(me.name)})` : ''}</option>${opts}
+      <option value="__new__" ${addFor === '__new__' ? 'selected' : ''}>➕ Neue Person …</option></select>
+    <input name="forNew" class="for-new ${addFor === '__new__' ? '' : 'hidden'}" placeholder="Name der Person, z. B. Anna M." maxlength="40" value="${escAttr(addForNew)}" autocomplete="off" autocapitalize="words" aria-label="Name der neuen Person">`;
+}
 function fmtDate(d) {
   if (!d) return '';
   const date = new Date(d + 'T00:00');
@@ -1225,7 +1250,8 @@ function render() {
         ${itemsHtml(l, visible, admin) || `<li class="empty-items" style="display:block">Noch nichts eingetragen – sei die/der Erste! 🙌</li>`}
       </ul>
       ${me?.blocked ? '' : `<form class="add-row two">
-        <input name="what" placeholder="Was bringst du mit? (z. B. Brötchen)" required maxlength="150">
+        ${admin ? forWhoHtml() : ''}
+        <input name="what" placeholder="${admin ? 'Was wird mitgebracht? (z. B. Brötchen)' : 'Was bringst du mit? (z. B. Brötchen)'}" required maxlength="150">
         <button class="btn" type="submit">+ Eintragen</button>
       </form>`}`}
     </article>`;
@@ -1667,7 +1693,18 @@ function openNameDialog() {
   $('#nameError').textContent = '';
   $('#nameDialog').showModal();
   f.name.focus();
+  // Hat dich ein Admin schon eingetragen? Dann steht dein Name hier zur Auswahl
+  rpc('get_free_names', {}, { silent: true }).then((names) => {
+    const box = $('#freeNames');
+    box.classList.toggle('hidden', !names.length);
+    box.innerHTML = names.length ? '<span class="hint">Schon vorgemerkt? Tippe auf deinen Namen:</span>'
+      + names.map((n) => `<button type="button" class="chip-btn" data-free-name="${escAttr(n)}">${esc(n)}</button>`).join('') : '';
+  }).catch(() => {});
 }
+$('#freeNames').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-free-name]'); if (!b) return;
+  const f = $('#nameForm'); f.name.value = b.dataset.freeName; f.name.focus();
+});
 $('#nameDialog').addEventListener('cancel', (e) => e.preventDefault()); // nicht wegklickbar
 $('#nameForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1675,6 +1712,7 @@ $('#nameForm').addEventListener('submit', async (e) => {
   try {
     const r = await rpc('set_my_name', { p_name: e.target.name.value }, { silent: true });
     me.name = r.name; store.set('name', r.name);
+    try { lists = await rpc('get_lists', {}, { silent: true }); } catch {} // vom Admin vorgemerkte Einträge gehören jetzt dir
     $('#nameDialog').close(); render(); toast(`👋 Hallo ${r.name}!`);
   } catch (err) { $('#nameError').textContent = err.message; }
   btn.disabled = false;
@@ -1899,8 +1937,8 @@ async function openTrash() {
     + `<h3>👤 Namen (${profiles.length})</h3>` + (profiles.map((pr) => `
     <div class="trash-row">
       <span class="dev" style="background:${colorFor(pr.device)}">#${pr.device}</span>
-      <div class="info"><b>${esc(pr.name)}${pr.verified ? ' ✓' : ''}${pr.me ? ' (du)' : ''}</b><small>seit ${ago(pr.created_at).replace('vor ', '')}</small></div>
-      <button class="chip-btn" data-reset-profile="${pr.device}" data-name="${esc(pr.name)}">Zurücksetzen</button>
+      <div class="info"><b>${esc(pr.name)}${pr.verified ? ' ✓' : ''}${pr.me ? ' (du)' : ''}</b><small>${pr.placeholder ? 'vorgemerkt, noch nicht angemeldet · ' : ''}seit ${ago(pr.created_at).replace('vor ', '')}</small></div>
+      <button class="chip-btn" data-reset-profile="${pr.device}" data-name="${escAttr(pr.name)}" data-placeholder="${pr.placeholder ? 1 : ''}">${pr.placeholder ? 'Entfernen' : 'Zurücksetzen'}</button>
     </div>`).join('') || '<div class="trash-empty">Noch niemand hat einen Namen angegeben</div>');
   if (!$('#trashDialog').open) $('#trashDialog').showModal();
 }
@@ -1909,10 +1947,12 @@ $('#trashClose').addEventListener('click', () => $('#trashDialog').close());
 $('#trashContent').addEventListener('click', (e) => {
   const b = e.target.closest('[data-restore]'); if (b) restore(b.dataset.restore, b.dataset.id);
   const rp = e.target.closest('[data-reset-profile]');
-  if (rp && confirm(`Namen „${rp.dataset.name}“ zurücksetzen? Die Person wird beim nächsten Öffnen neu nach ihrem Namen gefragt, und der Name ist wieder frei.`)) {
+  if (rp && confirm(rp.dataset.placeholder
+    ? `Vorgemerkten Namen „${rp.dataset.name}“ entfernen? Die Einträge dafür bleiben stehen, der Name ist wieder frei.`
+    : `Namen „${rp.dataset.name}“ zurücksetzen? Die Person wird beim nächsten Öffnen neu nach ihrem Namen gefragt, und der Name ist wieder frei.`)) {
     rpc('reset_profile', { p_device: rp.dataset.resetProfile }).then(async () => {
-      toast('👤 Name zurückgesetzt');
-      me = { ...me, ...(await rpc('me')) }; openTrash();
+      toast(rp.dataset.placeholder ? '👤 Name entfernt' : '👤 Name zurückgesetzt');
+      me = { ...me, ...(await rpc('me')) }; await loadPeople(); render(); openTrash();
       if (!me.name) { $('#trashDialog').close(); render(); openNameDialog(); }
     }).catch(() => {});
   }
@@ -2008,15 +2048,23 @@ $('#lists').addEventListener('submit', async (e) => {
   const f = e.target, listId = f.closest('[data-list]').dataset.list;
   const btn = f.querySelector('button'); btn.disabled = true;
   try {
-    const who = f.who ? f.who.value.trim() : '';
     const list = lists.find((l) => l.id === listId);
+    // Admin trägt für eine andere Person ein (vorhandener Name oder neue Person)
+    const sel = f.elements.forWho;
+    const forNew = sel?.value === '__new__';
+    const forName = sel ? (forNew ? f.elements.forNew.value.trim() : sel.value) : '';
+    if (forNew && forName.length < 2) {
+      toast('⚠️ Bitte den Namen der neuen Person eingeben'); f.elements.forNew.focus(); btn.disabled = false; return;
+    }
+    const who = f.who ? f.who.value.trim() : forName;
     if (!me.name && me.role !== 'admin') { btn.disabled = false; return openNameDialog(); }
     const dup = list.kind === 'normal' || !list.kind ? findSimilar(list, f.what.value) : null;
     if (dup && !confirm(`„${dup.what}“ steht schon auf der Liste${dup.who ? ` (bringt ${dup.who} mit)` : ''}.\n\nTrotzdem eintragen?`)) {
       btn.disabled = false; return;
     }
     const item = await rpc('add_item', { p_list_id: listId, p_what: f.what.value, p_who: who });
-    if (me?.verified && list.kind !== 'info') item.verified = true;
+    if (item.verified === undefined && me?.verified && list.kind !== 'info' && !forName) item.verified = true;
+    if (forNew) { addFor = item.who; addForNew = ''; await loadPeople(); }
     if (list.kind === 'groups' && f.cap?.value) {
       item.capacity = parseInt(f.cap.value, 10);
       await rpc('set_item_capacity', { p_id: item.id, p_capacity: item.capacity });
@@ -2024,8 +2072,23 @@ $('#lists').addEventListener('submit', async (e) => {
     lists.find((l) => l.id === listId).items.push(item);
     render();
     document.querySelector(`[data-list="${listId}"] [name=what]`).focus();
-    toast(list.kind === 'info' ? '📌 Gepostet' : list.kind === 'groups' ? '👥 Unterliste angelegt' : '✅ Eingetragen');
+    toast(list.kind === 'info' ? '📌 Gepostet' : list.kind === 'groups' ? '👥 Unterliste angelegt' : forName ? `✅ Für ${item.who} eingetragen` : '✅ Eingetragen');
   } catch { btn.disabled = false; }
+});
+
+// „Für wen eintragen?“ – Auswahl gilt für alle Listen und bleibt beim Neuzeichnen erhalten
+$('#lists').addEventListener('change', (e) => {
+  const sel = e.target.closest('select[name=forWho]');
+  if (!sel) return;
+  addFor = sel.value;
+  document.querySelectorAll('#lists select[name=forWho]').forEach((s) => { s.value = addFor; });
+  document.querySelectorAll('#lists input[name=forNew]').forEach((i) => i.classList.toggle('hidden', addFor !== '__new__'));
+  if (addFor === '__new__') sel.closest('form').elements.forNew.focus();
+});
+$('#lists').addEventListener('input', (e) => {
+  if (e.target.name !== 'forNew') return;
+  addForNew = e.target.value;
+  document.querySelectorAll('#lists input[name=forNew]').forEach((i) => { if (i !== e.target) i.value = addForNew; });
 });
 
 $('#lists').addEventListener('click', async (e) => {
@@ -2090,7 +2153,7 @@ $('#lists').addEventListener('click', async (e) => {
 
 // Alle 15 Sekunden aktualisieren (nicht während man tippt)
 setInterval(() => {
-  if (me && !IS_SUPER && !document.activeElement.matches('input, textarea') && !document.querySelector('dialog[open]')) rpc('get_lists', {}, { silent: true }).then((l) => { lists = l; render(); }).catch(() => {});
+  if (me && !IS_SUPER && !document.activeElement.matches('input, textarea') && !document.querySelector('dialog[open]')) rpc('get_lists', {}, { silent: true }).then(async (l) => { lists = l; await loadPeople(); render(); }).catch(() => {});
 }, 15000);
 
 // ================= Admin-Startseite (/admin) =================
