@@ -742,6 +742,20 @@
   </form>
 </dialog>
 
+<dialog id="whoDialog" class="glass">
+  <form id="whoForm">
+    <h2>👤 Wen eintragen?</h2>
+    <p class="muted-text" id="whoSub"></p>
+    <select name="who" class="sort-select for-pick" style="width:100%;border-radius:12px;margin-bottom:10px" aria-label="Person"></select>
+    <input name="whoNew" class="hidden" placeholder="Name der Person, z. B. Anna M." maxlength="40" autocomplete="off" autocapitalize="words" aria-label="Name der neuen Person">
+    <div class="error" id="whoError"></div>
+    <div class="dialog-actions">
+      <button type="button" class="chip-btn" id="whoClose">Fertig</button>
+      <button type="submit" class="btn">Eintragen</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="nameDialog" class="glass">
   <form id="nameForm">
     <h2>👋 Wie heißt du?</h2>
@@ -1183,6 +1197,7 @@ function groupsBodyHtml(l, items, admin) {
         ${me?.blocked ? '' : mineIn ? `<button class="chip-btn join-btn joined" data-action="leave">✓ Du bist dabei · Austragen</button>`
           : full ? `<button class="chip-btn join-btn" disabled>Voll</button>`
           : `<button class="btn join-btn" data-action="join">+ Mitmachen</button>`}
+        ${admin && !full ? `<button class="chip-btn join-btn" style="margin-top:6px" data-action="addPerson">👤 Andere Person eintragen</button>` : ''}
       </li>`;
   }).join('');
   return `
@@ -1685,6 +1700,54 @@ $('#openLoginBtn').addEventListener('click', async () => {
 
 $('#logout').addEventListener('click', async () => { await rpc('logout', {}, { silent: true }).catch(() => {}); store.set(TOKEN_KEY, null); showLogin(); });
 
+// ---- Admin: andere Person in eine Unterliste eintragen ----
+let whoItem = null;
+function fillWhoDialog() {
+  const f = $('#whoForm');
+  const inIt = new Set((whoItem.signups || []).map((g) => g.name.toLowerCase()));
+  const free = people.filter((p) => !p.me && !inIt.has(p.name.toLowerCase()));
+  f.who.innerHTML = free.map((p) => `<option value="${escAttr(p.name)}">${esc(p.name)}${p.verified ? ' ✓' : ''}${p.placeholder ? ' · noch nicht angemeldet' : ''}</option>`).join('')
+    + `<option value="__new__">➕ Neue Person …</option>`;
+  f.who.value = free.length ? free[0].name : '__new__';
+  f.whoNew.value = '';
+  f.whoNew.classList.toggle('hidden', f.who.value !== '__new__');
+}
+async function openWhoDialog(item) {
+  whoItem = item;
+  await loadPeople();
+  $('#whoSub').textContent = `In „${item.what}“ eintragen${item.capacity != null ? ` (${(item.signups || []).length}/${item.capacity})` : ''}. Wer sich später mit diesem Namen anmeldet, übernimmt den Platz.`;
+  $('#whoError').textContent = '';
+  fillWhoDialog();
+  $('#whoDialog').showModal();
+  if ($('#whoForm').who.value === '__new__') $('#whoForm').whoNew.focus();
+}
+$('#whoForm').who.addEventListener('change', (e) => {
+  const f = $('#whoForm'), isNew = e.target.value === '__new__';
+  f.whoNew.classList.toggle('hidden', !isNew);
+  if (isNew) f.whoNew.focus();
+});
+$('#whoClose').addEventListener('click', () => $('#whoDialog').close());
+$('#whoForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button[type=submit]');
+  const isNew = f.who.value === '__new__', name = isNew ? f.whoNew.value.trim() : f.who.value;
+  $('#whoError').textContent = '';
+  if (isNew && name.length < 2) { $('#whoError').textContent = 'Bitte den Namen der Person eingeben (mind. 2 Zeichen)'; f.whoNew.focus(); return; }
+  btn.disabled = true;
+  try {
+    await rpc('join_item_for', { p_item_id: whoItem.id, p_who: name }, { silent: true });
+    lists = await rpc('get_lists', {}, { silent: true });
+    whoItem = lists.flatMap((l) => l.items).find((i) => i.id === whoItem.id) || whoItem;
+    await loadPeople(); render();
+    toast(`✅ ${name} eingetragen`);
+    if (whoItem.capacity != null && (whoItem.signups || []).length >= whoItem.capacity) return $('#whoDialog').close();
+    $('#whoSub').textContent = $('#whoSub').textContent.replace(/\(\d+\/\d+\)/, `(${(whoItem.signups || []).length}/${whoItem.capacity})`);
+    fillWhoDialog();
+    if (f.who.value === '__new__') f.whoNew.focus();
+  } catch (err) { $('#whoError').textContent = err.message; }
+  btn.disabled = false;
+});
+
 // ---- Fester Name ----
 function openNameDialog() {
   if ($('#nameDialog').open) return;
@@ -2133,6 +2196,8 @@ $('#lists').addEventListener('click', async (e) => {
       if (cap !== null && !(cap >= 1)) return toast('⚠️ Bitte eine Zahl ab 1 eingeben');
       await rpc('set_item_capacity', { p_id: itemId, p_capacity: cap });
       item.capacity = cap;
+    } else if (action === 'addPerson') {
+      return openWhoDialog(list.items.find((i) => i.id === itemId));
     } else if (action === 'setCat') {
       return openCatDialog(list.items.find((i) => i.id === itemId));
     } else if (action === 'blockDevice') {
