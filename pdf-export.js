@@ -409,7 +409,7 @@
     // ---------- Abschluss: Linie + Platz für Notizen (zum Ausdrucken) ----------
     if (items.length) hline(M, y, W - M, C.dark, .6);
     const room = H - FOOT - 4 - (y + 10);
-    if (room >= 34) {
+    if (room >= 21) {
       y += 10;
       pfont(9); color(C.goldDark); ptext('NOTIZEN', M, y);
       doc.setLineDashPattern([.5, 1.3], 0); stroke(C.gold); doc.setLineWidth(.35);
