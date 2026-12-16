@@ -39,7 +39,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link id="favicon" rel="icon" type="image/png" href="icon-192.png">
-<script src="icons.js?v=2026-12-16-29"></script>
+<script src="icons.js?v=2026-12-16-30"></script>
 <style>
   :root {
     --bg: #120b24;
@@ -923,6 +923,11 @@
     <h2>📄 PDF erstellen</h2>
     <div class="field-label">Akzentfarbe</div>
     <div class="swatches" id="pdfSwatches"></div>
+    <div class="field-label">Farben beim Ausdrucken</div>
+    <div class="font-row" id="pdfPrintOpts">
+      <button type="button" class="chip-btn" data-print="0">Normal</button>
+      <button type="button" class="chip-btn" data-print="1">Druckfreundlich</button>
+    </div>
     <div class="field-label">Fortschritt im Kopf</div>
     <div class="font-row" id="pdfStampOpts">
       <button type="button" class="chip-btn" data-stamp="text">Große Schrift</button>
@@ -1152,7 +1157,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-29';
+const APP_BUILD = '2026-12-16-30';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -2399,11 +2404,13 @@ function loadScript(src) {
 const PDF_COLORS = [['#deb234', 'Gold'], ['#e8863a', 'Orange'], ['#d2574f', 'Rot'], ['#d9738f', 'Rosa'], ['#8b6bd0', 'Violett'], ['#4c86c8', 'Blau'], ['#3aa0a0', 'Türkis'], ['#5ba05b', 'Grün'], ['#6b6b73', 'Grau']];
 let pdfList = null;
 const pdfStamp = () => (store.get('pdfStamp') === 'pill' ? 'pill' : 'text');
+const pdfPrint = () => store.get('pdfPrint') === '1';
 const pdfAccent = () => store.get('pdfAccent') || PDF_COLORS[0][0];
 function renderPdfDialog() {
   const cur = pdfAccent().toLowerCase(), preset = PDF_COLORS.some(([c]) => c === cur);
   $('#pdfSwatches').innerHTML = PDF_COLORS.map(([c, n]) => `<button type="button" class="swatch ${c === cur ? 'sel' : ''}" data-color="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')
     + `<input type="color" class="swatch-custom" id="pdfCustom" value="${cur}" title="Eigene Farbe" aria-label="Eigene Farbe" ${preset ? '' : 'style="outline:3px solid #fff;outline-offset:2px"'}>`;
+  document.querySelectorAll('#pdfPrintOpts .chip-btn').forEach((b) => b.classList.toggle('sel', (b.dataset.print === '1') === pdfPrint()));
   document.querySelectorAll('#pdfStampOpts .chip-btn').forEach((b) => b.classList.toggle('sel', b.dataset.stamp === pdfStamp()));
   $('#pdfFontName').textContent = store.get('pdfFont') ? `✓ ${store.get('pdfFontName') || 'Eigene Schrift'}` : 'Keine – Standard-Pixelschrift';
   $('#pdfFontClear').classList.toggle('hidden', !store.get('pdfFont'));
@@ -2441,6 +2448,7 @@ if (store.get('themeAsked') !== '1') {
     renderThemeDialog(); $('#themeDialog').showModal();
   }, 900);
 }
+$('#pdfPrintOpts').addEventListener('click', (e) => { const b = e.target.closest('[data-print]'); if (!b) return; store.set('pdfPrint', b.dataset.print); renderPdfDialog(); });
 $('#pdfStampOpts').addEventListener('click', (e) => { const b = e.target.closest('[data-stamp]'); if (!b) return; store.set('pdfStamp', b.dataset.stamp); renderPdfDialog(); });
 $('#pdfCancel').addEventListener('click', () => $('#pdfDialog').close());
 $('#pdfFontClear').addEventListener('click', () => { store.set('pdfFont', null); store.set('pdfFontName', null); renderPdfDialog(); });
@@ -2468,7 +2476,7 @@ async function exportPdf(list, btn) {
     await loadScript('vendor/jspdf.umd.min.js'); await loadScript('pdf-export.js');
     const plain = (i) => CAT_LABEL[catOf(i)];
     await window.exportListPdf(list, {
-      base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), stamp: pdfStamp(), titleFont: store.get('pdfFont') || '',
+      base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), stamp: pdfStamp(), print: pdfPrint(), titleFont: store.get('pdfFont') || '',
       icon: wmwNorm(list.emoji || KIND_ICON[list.kind] || emojiFor(list.title)) || 'clipboard',
       fmtDate, catLabel: plain, categories: CATS.map((c) => c.label), catIcon: (i) => CAT_ICON[catOf(i)],
     });

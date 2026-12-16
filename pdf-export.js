@@ -13,12 +13,23 @@
   };
   const DEFAULT_ACCENT = [222, 178, 52];
   const mixc = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  function applyAccent(hex) { // Akzentfarbe -> Kopf, Rahmen, Streifen, Linien
+  // Druckfreundlich: Volltöne etwas heller, Grün/Türkis weniger bläulich, helle Flächen und Linien kräftiger
+  // (Tintenstrahl-Drucker lassen sehr helle Töne verschwinden und lassen Grüntöne ins Blaue kippen)
+  const WHITE = [255, 255, 255];
+  function tune(a) {
+    let [r, g, b] = a;
+    if (g >= r && g >= b * .9 && g - Math.min(r, b) > 30) { r += (g - r) * .2; b *= .82; }
+    return mixc([r, g, b].map(Math.round), WHITE, .05);
+  }
+  function applyAccent(hex, print) { // Akzentfarbe -> Kopf, Rahmen, Streifen, Linien
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
-    const a = m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : DEFAULT_ACCENT;
-    C.gold = a; C.goldDark = a.map((v) => Math.round(v * .55)); C.cream = mixc(a, [255, 255, 255], .9); C.line = mixc(a, [255, 255, 255], .72);
+    let a = m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : DEFAULT_ACCENT;
+    if (print) a = tune(a);
+    C.gold = a; C.goldDark = a.map((v) => Math.round(v * (print ? .62 : .55)));
+    C.cream = mixc(a, WHITE, print ? .82 : .9); C.line = mixc(a, WHITE, print ? .64 : .72);
+    C.green = print ? [60, 122, 51] : [44, 122, 62]; C.pillFill = print ? [208, 234, 214] : [224, 242, 229]; C.pillLine = print ? [112, 176, 112] : [123, 189, 140];
     const light = (.299 * a[0] + .587 * a[1] + .114 * a[2]) / 255 > .72; // sehr helle Farbe -> dunkle Schrift im Kopf
-    C.onAccent = light ? C.ink : C.paper; C.onShadow = light ? mixc(a, [255, 255, 255], .55) : C.goldDark;
+    C.onAccent = light ? C.ink : C.paper; C.onShadow = light ? mixc(a, WHITE, .55) : C.goldDark;
   }
   const LH = (pt) => pt * 0.3528 * 1.3; // Zeilenhöhe in mm
 
@@ -143,7 +154,7 @@
 
   const listIcon0 = (ctx) => ctx.icon || 'clipboard';
   async function exportListPdf(list, ctx) {
-    applyAccent(ctx.accent);
+    applyAccent(ctx.accent, ctx.print);
     const { jsPDF } = window.jspdf;
     const base = (ctx.base || '') + 'vendor/fonts/';
     const v = ctx.version ? '?v=' + encodeURIComponent(ctx.version) : '';
@@ -402,7 +413,7 @@
             font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who, wy, { baseline: 'top' }); wy += LH(10); }
             // Status-Pille
             const pw = 17, px = cx.st - pw, py = yy + 2.4;
-            fill(it.done ? [224, 242, 229] : C.paper); stroke(it.done ? [123, 189, 140] : C.line); doc.setLineWidth(.3); doc.roundedRect(px, py, pw, 5.6, 1.4, 1.4, 'FD');
+            fill(it.done ? C.pillFill : C.paper); stroke(it.done ? C.pillLine : C.line); doc.setLineWidth(.3); doc.roundedRect(px, py, pw, 5.6, 1.4, 1.4, 'FD');
             pfont(6.8); color(it.done ? C.green : C.mute); ptext(it.done ? 'ERLEDIGT' : 'OFFEN', px + pw / 2, py + 1.5, { align: 'center' });
           });
         }
