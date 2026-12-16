@@ -35,6 +35,9 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 - Schicht-Listen („🕗 Schichten“): Admins legen Schichten mit Uhrzeit (von–bis) und benötigter Personenzahl an (z. B. „Aufbau 08:00–10:00, 2 Personen“), alle tragen sich per Knopf ein. Sortiert nach Beginn, Fortschrittsbalken „x von y Plätzen besetzt“. Wer schon in einer zeitlich überlappenden Schicht derselben Liste steht, kann sich nicht zusätzlich eintragen (Schichten, die direkt aneinander anschließen, gehen). Admins können Schichten bearbeiten und über „👤 Andere Person eintragen“ Leute eintragen/austragen
 - Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Emoji, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft
 
+## Updates ohne Cache leeren
+Die App prüft beim Öffnen, beim Zurückkehren in die App und alle 10 Minuten, ob eine neuere `index.html` online ist, und lädt sich dann selbst neu (nicht, solange ein Fenster offen ist oder jemand tippt). Dafür muss bei **jeder Änderung an `index.html`** die Nummer `APP_BUILD` (oben im Skript) hochgezählt werden – sonst merken die Geräte nichts. Geräte mit einer Version von vor diesem Mechanismus brauchen einmalig ein Neuladen bzw. warten ca. 10 Minuten (Cache von GitHub Pages).
+
 Passwörter stehen **nicht** im Code – nur als bcrypt-Hash in der Datenbank. Alle Rechte werden in der Datenbank geprüft.
 
 ## Einrichtung (neu)

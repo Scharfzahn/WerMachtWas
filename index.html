@@ -945,6 +945,25 @@ const store = {
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
 
+// ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
+// Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
+const APP_BUILD = '2026-12-16-1';
+async function checkForUpdate() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const res = await fetch(BASE + 'index.html', { cache: 'reload' }); // 'reload' umgeht den Cache und aktualisiert ihn
+    const m = (await res.text()).match(/const APP_BUILD = '([^']+)'/);
+    if (!m || m[1] === APP_BUILD) return;
+    if (document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea')) return; // nicht beim Tippen stören
+    if (store.get('reloadedFor') === m[1]) return; // keine Endlosschleife
+    store.set('reloadedFor', m[1]);
+    location.reload();
+  } catch {}
+}
+checkForUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
+setInterval(checkForUpdate, 10 * 60 * 1000);
+
 // Ruft eine Datenbank-Funktion auf. Alle Rechte werden in der Datenbank geprüft.
 async function rpc(fn, args = {}, { silent = false } = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
