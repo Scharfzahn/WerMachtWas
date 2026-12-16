@@ -1,37 +1,67 @@
 // PDF-Export einer Liste (läuft komplett im Browser, nichts wird hochgeladen).
 // Wird erst beim ersten Klick auf „📄 PDF“ nachgeladen (zusammen mit vendor/jspdf.umd.min.js).
-// Aufruf: window.exportListPdf(list, { server, fmtDate(str), catLabel(item), categories, base, version })
-// Gestaltung: dunkler Grund, eine Akzentfarbe, feine Linien, Schrift Roboto (eingebettet).
+// Aufruf: window.exportListPdf(list, { server, emoji, fmtDate(str), catLabel(item), categories, base, version })
+// Gestaltung: heller Grund, goldener Kopf mit Pixel-Titel, Kennzahlen-Kästchen, Tabelle mit Streifenzeilen.
+// Pixel-Schrift: vendor/fonts/MinecraftTen.ttf oder Minecraftia.ttf, falls dort abgelegt – sonst Pixelify Sans.
 (function () {
-  const W = 210, H = 297, M = 18, FOOT = 18;
+  const W = 210, H = 297, M = 14, FOOT = 20;
   const C = {
-    bg: [17, 17, 20], ink: [238, 236, 230], soft: [190, 188, 196], mute: [132, 130, 142],
-    line: [44, 44, 51], line2: [66, 66, 76], accent: [255, 169, 77], green: [120, 200, 150],
+    gold: [222, 178, 52], goldDark: [122, 88, 16], cream: [253, 247, 226], paper: [255, 255, 255],
+    ink: [44, 38, 30], mute: [128, 120, 106], line: [232, 224, 200], dark: [44, 38, 30],
+    green: [44, 122, 62], red: [178, 56, 52],
   };
-  const LH = (pt) => pt * 0.3528 * 1.32; // Zeilenhöhe in mm
+  const LH = (pt) => pt * 0.3528 * 1.3; // Zeilenhöhe in mm
 
   // Nur Zeichen, die in der eingebetteten Schrift vorhanden sind (Emoji u. Ä. werden weggelassen)
-  const clean = (s) => String(s ?? '')
-    .replace(/[^ -~ -ɏЀ-ӿ‐-‧‰‹›€←-↓−\n]/gu, '')
-    .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+  const SAFE = /[^ -~ -ɏЀ-ӿ‐-‧‰‹›€←-↓−\n]/gu;
+  const clean = (s) => String(s ?? '').replace(SAFE, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+  const emojiOf = (label) => (String(label || '').match(/^\p{Extended_Pictographic}️?/u) || [''])[0];
 
-  async function toBase64(url) {
-    const buf = await (await fetch(url)).arrayBuffer();
-    const bytes = new Uint8Array(buf);
+  async function bytesOf(url) {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  function b64(bytes) {
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(bin);
+  }
+  const isTtf = (b) => b && b.length > 1000 && ((b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0) || String.fromCharCode(b[0], b[1], b[2], b[3]) === 'true');
+
+  const emojiCache = {};
+  function emojiPng(emoji) { // Emoji als Bild (die PDF-Schrift kann keine Emojis)
+    if (!emoji) return null;
+    if (emojiCache[emoji] !== undefined) return emojiCache[emoji];
+    let url = null;
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d');
+      g.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(emoji, 64, 70);
+      url = c.toDataURL('image/png');
+    } catch { /* ohne Bild weiter */ }
+    return (emojiCache[emoji] = url);
   }
 
   async function exportListPdf(list, ctx) {
     const { jsPDF } = window.jspdf;
     const base = (ctx.base || '') + 'vendor/fonts/';
     const v = ctx.version ? '?v=' + encodeURIComponent(ctx.version) : '';
-    const [reg, bold] = await Promise.all([toBase64(base + 'Roboto-Regular.ttf' + v), toBase64(base + 'Roboto-Bold.ttf' + v)]);
+    const [reg, bold] = await Promise.all([bytesOf(base + 'Roboto-Regular.ttf' + v), bytesOf(base + 'Roboto-Bold.ttf' + v)]);
+    // Pixel-Schrift: eigene (falls abgelegt) oder mitgelieferte
+    let pixel = null, customPixel = false;
+    for (const f of ['MinecraftTen.ttf', 'Minecraftia.ttf']) {
+      const b = await bytesOf(base + f + v).catch(() => null);
+      if (isTtf(b)) { pixel = b; customPixel = true; break; }
+    }
+    if (!pixel) pixel = await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-    doc.addFileToVFS('Roboto-Regular.ttf', reg); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
-    doc.addFileToVFS('Roboto-Bold.ttf', bold); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
+    doc.addFileToVFS('Roboto-Regular.ttf', b64(reg)); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
+    doc.addFileToVFS('Roboto-Bold.ttf', b64(bold)); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
+    doc.addFileToVFS('Pixel.ttf', b64(pixel)); doc.addFont('Pixel.ttf', 'Pixel', 'bold');
     const title = clean(list.title) || 'Liste';
     doc.setProperties({ title, creator: 'WerMachtWas' });
 
@@ -39,215 +69,246 @@
     const stroke = (c) => doc.setDrawColor(c[0], c[1], c[2]);
     const color = (c) => doc.setTextColor(c[0], c[1], c[2]);
     const font = (style, size) => { doc.setFont('Roboto', style); doc.setFontSize(size); };
+    const pfont = (size) => { doc.setFont('Pixel', 'bold'); doc.setFontSize(size); };
+    // Pixel-Text: bei fremder Schrift nur Latin-1 (Umlaute ok), sonst fehlen ihr Zeichen
+    const ptxt = (s) => (customPixel ? clean(s).replace(/[^ -~ -ÿ]/g, '') : clean(s));
     const tw = (s) => doc.getTextWidth(s);
     const wrap = (s, w) => doc.splitTextToSize(s, w);
-    const hair = (x1, y1, x2, c = C.line, wd = .25) => { stroke(c); doc.setLineWidth(wd); doc.line(x1, y1, x2, y1); };
-    const caps = (s, x, yy, o = {}) => doc.text(s.toUpperCase(), x, yy, { baseline: 'top', charSpace: .7, ...o });
-    const fit = (s, w) => { // Text auf Breite kürzen
-      if (tw(s) <= w) return s;
-      while (s.length > 1 && tw(s + '…') > w) s = s.slice(0, -1);
-      return s.trimEnd() + '…';
-    };
-
+    const hline = (x1, yy, x2, c = C.line, wd = .25) => { stroke(c); doc.setLineWidth(wd); doc.line(x1, yy, x2, yy); };
+    const fit = (s, w) => { if (tw(s) <= w) return s; while (s.length > 1 && tw(s + '…') > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
+    const alpha = (a) => doc.setGState(new doc.GState({ opacity: a }));
     const innerW = W - 2 * M;
-    let y = 0;
-    const paint = () => { fill(C.bg); doc.rect(0, 0, W, H, 'F'); };
-    paint();
-    function ensure(h) {
-      if (y + h <= H - FOOT) return false;
-      doc.addPage(); paint(); y = M + 2; return true;
-    }
+    const listEmoji = ctx.emoji || '';
 
     // ---------- Kopf ----------
-    const items = list.items || [];
+    const KIND = { normal: 'Mitbring-Liste', groups: 'Mitmach-Liste', shifts: 'Schichtplan', info: 'Infos & Links' };
     const kind = list.kind || 'normal';
-    font('bold', 8); color(C.mute);
-    caps(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), M, 14);
-    fill(C.accent); doc.rect(M, 23, 11, 1.1, 'F');
-    font('bold', 30); color(C.ink);
-    const titleLines = wrap(title, innerW).slice(0, 3);
-    y = 29;
-    for (const ln of titleLines) { doc.text(ln, M, y, { baseline: 'top' }); y += LH(30) - 1.5; }
-    y += 1.5;
-    const dateStr = list.date ? clean(ctx.fmtDate(list.date)) : '';
-    if (dateStr) { font('bold', 12); color(C.accent); doc.text(dateStr, M, y, { baseline: 'top' }); y += LH(12) + .5; }
-    const note = clean(list.note);
-    if (note) { font('normal', 10.5); color(C.soft); for (const ln of wrap(note, innerW).slice(0, 4)) { doc.text(ln, M, y, { baseline: 'top' }); y += LH(10.5); } }
-    y += 6;
-    hair(M, y, W - M, C.line2, .3);
-    y += 7;
+    const items = list.items || [];
+    const BAND = 40;
+    fill(C.gold); doc.rect(0, 0, W, BAND, 'F');
+    // dezentes Pixel-Muster (immer gleich für dieselbe Liste)
+    let seed = 7; for (const ch of title) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const CELL = 7;
+    for (let gx = 0; gx < Math.ceil(W / CELL); gx++) for (let gy = 0; gy < Math.ceil(BAND / CELL); gy++) {
+      const r = rnd(); if (r > .3) continue;
+      alpha(r < .15 ? .10 : .07); fill(r < .15 ? C.goldDark : C.paper); doc.rect(gx * CELL, gy * CELL, CELL, CELL, 'F');
+    }
+    alpha(1);
+    fill(C.goldDark); doc.rect(0, BAND, W, 2.2, 'F');
+    // Symbol-Kachel
+    fill(C.dark); doc.roundedRect(M, 8, 24, 24, 4, 4, 'F');
+    const ep = emojiPng(listEmoji);
+    if (ep) doc.addImage(ep, 'PNG', M + 3.5, 11.5, 17, 17);
+    // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
+    const tx = M + 30, tmax = W - M - tx;
+    const T = ptxt(title).toUpperCase();
+    let tsize = 24, tlines;
+    for (; tsize >= 14; tsize -= 2) { pfont(tsize); tlines = wrap(T, tmax); if (tlines.length <= 2) break; }
+    pfont(tsize); tlines = wrap(T, tmax).slice(0, 2);
+    let ty = 9 + (tlines.length === 1 ? 4 : 0);
+    for (const ln of tlines) {
+      color(C.goldDark); doc.text(ln, tx + .55, ty + .55, { baseline: 'top' });
+      color(C.paper); doc.text(ln, tx, ty, { baseline: 'top' });
+      ty += LH(tsize) - .5;
+    }
+    font('bold', 10); color(C.paper);
+    doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, BAND - 8.5, { baseline: 'top' });
 
-    // ---------- Kennzahlen ----------
-    const pl = (n, one, many) => (n === 1 ? one : many);
-    const stats = []; let ratio = null, ratioText = '';
+    // ---------- Angaben ----------
+    let y = BAND + 11;
+    const who = new Set(items.flatMap((i) => (i.signups && i.signups.length ? i.signups.map((g) => g.name.toLowerCase()) : (i.who ? [i.who.toLowerCase()] : []))));
+    const countLabel = kind === 'shifts' ? `${items.length} ${items.length === 1 ? 'Schicht' : 'Schichten'}`
+      : kind === 'groups' ? `${items.length} ${items.length === 1 ? 'Gruppe' : 'Gruppen'}`
+      : kind === 'info' ? `${items.length} ${items.length === 1 ? 'Beitrag' : 'Beiträge'}` : `${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}`;
+    const stamp = new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const grid = [
+      ['Datum', list.date ? clean(ctx.fmtDate(list.date)) : '–'], ['Art', KIND[kind]], ['Gruppe', clean(ctx.server) || '–'],
+      ['Stand', `${stamp} Uhr`], ['Umfang', countLabel], ['Beteiligte', `${who.size} ${who.size === 1 ? 'Person' : 'Personen'}`],
+    ];
+    const gw = innerW / 3;
+    grid.forEach(([label, val], i) => {
+      const gx = M + (i % 3) * gw, gy = y + Math.floor(i / 3) * 12.5;
+      font('normal', 8); color(C.mute); doc.text(label, gx, gy, { baseline: 'top' });
+      font('bold', 10.5); color(C.ink); doc.text(fit(clean(val), gw - 4), gx, gy + 4.2, { baseline: 'top' });
+    });
+    y += 25;
+    const note = clean(list.note);
+    if (note) {
+      font('normal', 8); color(C.mute); doc.text('Notiz', M, y, { baseline: 'top' });
+      font('normal', 10); color(C.ink); let ny = y + 4.2;
+      for (const ln of wrap(note, innerW).slice(0, 4)) { doc.text(ln, M, ny, { baseline: 'top' }); ny += LH(10); }
+      y = ny + 2;
+    }
+
+    // ---------- Kennzahlen-Kästchen ----------
+    const boxes = []; let ratio = null, ratioText = '';
     if (kind === 'normal') {
       const done = items.filter((i) => i.done).length;
-      stats.push([String(items.length), pl(items.length, 'Eintrag', 'Einträge')], [String(done), 'erledigt']);
-      if (items.length) { ratio = done / items.length; ratioText = `${done} von ${items.length}`; }
+      boxes.push(['Einträge', items.length, C.ink], ['Erledigt', done, C.green], ['Offen', items.length - done, items.length - done ? C.red : C.mute], ['Personen', who.size, C.ink]);
+      if (items.length) { ratio = done / items.length; ratioText = `${done} von ${items.length} erledigt`; }
     } else if (kind === 'shifts' || kind === 'groups') {
       const needed = items.reduce((n, i) => n + (i.capacity || 0), 0);
       const filled = items.reduce((n, i) => n + Math.min((i.signups || []).length, i.capacity || Infinity), 0);
-      const people = new Set(items.flatMap((i) => (i.signups || []).map((g) => g.name.toLowerCase()))).size;
-      stats.push([String(items.length), kind === 'shifts' ? pl(items.length, 'Schicht', 'Schichten') : pl(items.length, 'Gruppe', 'Gruppen')], [String(people), pl(people, 'Person', 'Personen')]);
-      if (needed) { const fr = Math.max(needed - filled, 0); stats.push([String(fr), pl(fr, 'Platz frei', 'Plätze frei')]); ratio = filled / needed; ratioText = `${filled} von ${needed} besetzt`; }
-    } else stats.push([String(items.length), pl(items.length, 'Beitrag', 'Beiträge')]);
-    let sx = M;
-    for (const [val, label] of stats) {
-      font('bold', 22); color(C.ink); doc.text(val, sx, y, { baseline: 'top' });
-      font('normal', 7.5); color(C.mute); caps(label, sx, y + 10.5);
-      font('normal', 7.5); sx += Math.max(tw(label.toUpperCase()) + label.length * .7, 18) + 8;
-    }
+      const signs = items.reduce((n, i) => n + (i.signups || []).length, 0);
+      boxes.push([kind === 'shifts' ? 'Schichten' : 'Gruppen', items.length, C.ink], ['Eintragungen', signs, C.ink]);
+      if (needed) { boxes.push(['Besetzt', filled, C.green], ['Noch frei', Math.max(needed - filled, 0), needed - filled > 0 ? C.red : C.mute]); ratio = filled / needed; ratioText = `${filled} von ${needed} Plätzen besetzt`; }
+      else boxes.push(['Personen', who.size, C.ink]);
+    } else boxes.push(['Beiträge', items.length, C.ink]);
+    const bw = (innerW - 3 * (boxes.length - 1)) / boxes.length;
+    boxes.forEach(([label, val, col], i) => {
+      const bx = M + i * (bw + 3);
+      fill(C.paper); stroke(C.line); doc.setLineWidth(.3); doc.rect(bx, y, bw, 15, 'FD');
+      fill(C.gold); doc.rect(bx, y, 1.3, 15, 'F');
+      font('normal', 8); color(C.mute); doc.text(label, bx + 4, y + 2.4, { baseline: 'top' });
+      pfont(15); color(col); doc.text(String(val), bx + 4, y + 7.4, { baseline: 'top' });
+    });
+    y += 15 + 5;
+    // Fortschritt aus Blöcken
     if (ratio !== null) {
-      font('normal', 9); color(C.soft); doc.text(ratioText, W - M, y + 3, { align: 'right', baseline: 'top' });
-      fill(C.line); doc.rect(M, y + 16.5, innerW, 1.1, 'F');
-      if (ratio > 0) { fill(ratio >= 1 ? C.green : C.accent); doc.rect(M, y + 16.5, Math.max(innerW * Math.min(ratio, 1), .8), 1.1, 'F'); }
-      y += 24;
-    } else y += 18;
-    y += 3;
+      const N = 24, gap = .7, blk = (innerW - gap * (N - 1)) / N, on = Math.round(Math.min(ratio, 1) * N);
+      for (let i = 0; i < N; i++) { fill(i < on ? (ratio >= 1 ? C.green : C.gold) : C.line); doc.rect(M + i * (blk + gap), y, blk, 3.4, 'F'); }
+      font('normal', 8.5); color(C.mute); doc.text(ratioText, W - M, y + 5.2, { align: 'right', baseline: 'top' });
+      y += 12;
+    } else y += 3;
 
-    // ---------- Bausteine ----------
-    function sectionHead(text, count) {
-      ensure(14);
-      y += 3;
-      hair(M, y, W - M, C.line2, .3);
-      font('bold', 8); color(C.mute); caps(clean(text), M, y + 3.4);
-      if (count != null) { font('normal', 8); doc.text(String(count), W - M, y + 3.4, { align: 'right', baseline: 'top' }); }
-      y += 10;
+    // ---------- Tabelle ----------
+    const newPage = (hdr) => { doc.addPage(); y = M + 2; if (hdr) hdr(); };
+    function head(cols) { // dunkle Kopfzeile
+      fill(C.dark); doc.rect(M, y, innerW, 7.4, 'F');
+      pfont(8.5); color(C.paper);
+      for (const c of cols) doc.text(ptxt(c.label).toUpperCase(), c.align === 'right' ? c.x : c.x, y + 2.3, { baseline: 'top', align: c.align || 'left' });
+      y += 7.4;
     }
-    const empty = (text) => { font('normal', 11); color(C.mute); doc.text(text, M, y, { baseline: 'top' }); y += 8; };
-    function checkbox(x, yy, on) {
-      if (on) { fill(C.accent); doc.rect(x, yy, 4, 4, 'F'); stroke(C.bg); doc.setLineWidth(.55); doc.line(x + .9, yy + 2.1, x + 1.7, yy + 3); doc.line(x + 1.7, yy + 3, x + 3.2, yy + 1); }
-      else { stroke(C.mute); doc.setLineWidth(.3); doc.rect(x, yy, 4, 4, 'S'); }
+    let rowN = 0, tableHead = null;
+    function row(h, draw) {
+      if (y + h > H - FOOT) { newPage(); if (tableHead) tableHead(); rowN = 0; }
+      if (rowN % 2 === 0) { fill(C.cream); doc.rect(M, y, innerW, h, 'F'); }
+      hline(M, y + h, W - M);
+      draw(y, h); y += h; rowN++;
     }
+    const icon = (emoji, yy, h) => { const p = emojiPng(emoji); if (p) doc.addImage(p, 'PNG', M + 2.6, yy + (h - 7) / 2, 7, 7); };
+    const empty = (t) => { font('normal', 11); color(C.mute); doc.text(t, M, y + 2, { baseline: 'top' }); y += 12; };
 
     // Nummerierte Plätze: belegt = Name, frei = Linie zum Hineinschreiben
-    const ROW = 7.4;
-    function slotGrid(names, free, x0, w, y0) {
-      const cols = w >= 110 ? 3 : 2, cw = w / cols;
-      const total = names.length + free;
-      font('normal', 10);
-      for (let i = 0; i < total; i++) {
-        const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * ROW;
-        const lw = cw - 5;
-        hair(cx, cy + ROW - 1, cx + lw, i < names.length ? C.line2 : C.line, .25);
-        font('normal', 7.5); color(C.mute); doc.text(String(i + 1), cx, cy + 1.6, { baseline: 'top' });
-        if (i < names.length) { font('normal', 10); color(C.ink); doc.text(fit(names[i], lw - 7), cx + 6, cy + .9, { baseline: 'top' }); }
-      }
-      return Math.ceil(total / cols) * ROW;
-    }
-    const slotInfo = (item) => {
+    const SROW = 6.6;
+    const slotsOf = (item) => {
       const names = (item.signups || []).map((g) => clean(g.name)).filter(Boolean);
       const free = item.capacity != null ? Math.min(Math.max(item.capacity - names.length, 0), 40) : 0;
       return { names, free };
     };
-    function countBlock(item, names, xr, yy) {
+    const slotH = (n, cols) => Math.max(Math.ceil(n / cols), 1) * SROW;
+    function slots(names, free, x0, w, y0, cols) {
+      const cw = w / cols;
+      for (let i = 0; i < names.length + free; i++) {
+        const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * SROW, lw = cw - 3;
+        hline(cx, cy + SROW - .6, cx + lw, i < names.length ? C.mute : [200, 190, 160], .2);
+        font('normal', 7); color(C.mute); doc.text(String(i + 1), cx, cy + 1.8, { baseline: 'top' });
+        if (i < names.length) { font('normal', 9.5); color(C.ink); doc.text(fit(names[i], lw - 6), cx + 5, cy + 1.1, { baseline: 'top' }); }
+      }
+    }
+    function countCell(item, names, xr, yy) {
       const full = item.capacity != null && names.length >= item.capacity;
-      const t = item.capacity != null ? `${names.length} / ${item.capacity}` : `${names.length}`;
-      font('bold', 12); color(C.ink); doc.text(t, xr, yy, { align: 'right', baseline: 'top' });
-      font('normal', 8); color(full ? C.green : C.accent);
-      const sub = item.capacity == null ? '' : full ? 'voll' : `${item.capacity - names.length} frei`;
-      if (sub) doc.text(sub, xr, yy + 5.6, { align: 'right', baseline: 'top' });
+      pfont(12); color(full ? C.green : C.ink);
+      doc.text(item.capacity != null ? `${names.length}/${item.capacity}` : String(names.length), xr, yy, { align: 'right', baseline: 'top' });
+      if (item.capacity != null) { font('bold', 8); color(full ? C.green : C.red); doc.text(full ? 'voll' : `${item.capacity - names.length} frei`, xr, yy + 5.4, { align: 'right', baseline: 'top' }); }
     }
 
-    // ---------- Inhalt je Listenart ----------
     if (kind === 'normal') {
+      const cx = { what: M + 14, who: M + 14 + 92, st: W - M - 3 };
+      tableHead = () => head([{ label: 'Was', x: cx.what }, { label: 'Wer', x: cx.who }, { label: 'Status', x: cx.st, align: 'right' }]);
       if (!items.length) empty('Noch nichts eingetragen.');
-      const order = ctx.categories || [];
-      const known = new Set(order);
-      const groups = order.map((c) => ({ label: c, items: items.filter((i) => ctx.catLabel(i) === c) })).filter((g) => g.items.length);
-      const rest = items.filter((i) => !known.has(ctx.catLabel(i)));
-      if (rest.length) groups.push({ label: 'Sonstiges', items: rest });
-      const heads = groups.length > 1, colW = 58;
-      if (items.length && !heads) { font('bold', 7.5); color(C.mute); caps('Was', M + 9, y); caps('Wer', W - M - colW, y); y += 6; hair(M, y, W - M, C.line2, .3); y += 3; }
-      for (const g of groups) {
-        if (heads) sectionHead(g.label, g.items.length);
-        for (const it of g.items) {
-          font('normal', 11);
-          const lines = wrap(clean(it.what), innerW - 9 - colW - 6).slice(0, 4);
-          font('normal', 10.5);
-          const whoLines = wrap(clean(it.who), colW).slice(0, 3);
-          const h = Math.max(lines.length * LH(11), whoLines.length * LH(10.5), 5) + 3.6;
-          ensure(h);
-          checkbox(M, y + .6, !!it.done);
-          font('normal', 11); color(it.done ? C.mute : C.ink);
-          let ly = y; for (const ln of lines) { doc.text(ln, M + 9, ly, { baseline: 'top' }); if (it.done) { stroke(C.mute); doc.setLineWidth(.25); doc.line(M + 9, ly + 2.1, M + 9 + tw(ln), ly + 2.1); } ly += LH(11); }
-          font('normal', 10.5); color(it.done ? C.mute : C.soft);
-          let wy = y + .2; for (const ln of whoLines) { doc.text(ln, W - M - colW, wy, { baseline: 'top' }); wy += LH(10.5); }
-          y += h; hair(M, y - 1.6, W - M);
+      else {
+        tableHead();
+        const order = ctx.categories || [], known = new Set(order);
+        const sorted = [...order.flatMap((c) => items.filter((i) => ctx.catLabel(i) === c)), ...items.filter((i) => !known.has(ctx.catLabel(i)))];
+        for (const it of sorted) {
+          const label = ctx.catLabel(it) || '';
+          font('bold', 10.5); const lines = wrap(clean(it.what), 90).slice(0, 3);
+          font('normal', 10); const wl = wrap(clean(it.who), 44).slice(0, 2);
+          const h = Math.max(11, lines.length * LH(10.5) + 6.5, wl.length * LH(10) + 4);
+          row(h, (yy) => {
+            icon(emojiOf(label) || '📦', yy, h);
+            font('bold', 10.5); color(C.ink); let ly = yy + 2.2; for (const ln of lines) { doc.text(ln, cx.what, ly, { baseline: 'top' }); ly += LH(10.5); }
+            font('normal', 8); color(C.mute); doc.text(clean(label.replace(/^\p{Extended_Pictographic}️?\s*/u, '')), cx.what, ly + .2, { baseline: 'top' });
+            font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who, wy, { baseline: 'top' }); wy += LH(10); }
+            font('bold', 9); color(it.done ? C.green : C.mute); doc.text(it.done ? 'erledigt' : 'offen', cx.st, yy + 2.8, { align: 'right', baseline: 'top' });
+          });
         }
       }
     } else if (kind === 'groups') {
+      const cx = { name: M + 14, slots: M + 76, cnt: W - M - 3 };
+      tableHead = () => head([{ label: 'Gruppe', x: cx.name }, { label: 'Eingetragen', x: cx.slots }, { label: 'Plätze', x: cx.cnt, align: 'right' }]);
       if (!items.length) empty('Noch keine Gruppen.');
-      for (const it of items) {
-        const { names, free } = slotInfo(it);
-        font('bold', 13);
-        const nameLines = wrap(clean(it.what), innerW - 30).slice(0, 3);
-        const gridH = (names.length + free) ? Math.ceil((names.length + free) / 3) * ROW : 6;
-        const h = 4 + nameLines.length * LH(13) + 3 + gridH + 5;
-        ensure(h);
-        hair(M, y, W - M, C.line2, .3); y += 4;
-        font('bold', 13); color(C.ink);
-        let ny = y; for (const ln of nameLines) { doc.text(ln, M, ny, { baseline: 'top' }); ny += LH(13); }
-        countBlock(it, names, W - M, y);
-        y = ny + 3;
-        if (names.length + free) slotGrid(names, free, M, innerW, y);
-        else { font('normal', 10); color(C.mute); doc.text('Noch niemand eingetragen', M, y, { baseline: 'top' }); }
-        y += gridH + 5;
+      else {
+        tableHead();
+        for (const it of items) {
+          const { names, free } = slotsOf(it);
+          font('bold', 11); const lines = wrap(clean(it.what), 58).slice(0, 3);
+          const sw = cx.cnt - 24 - cx.slots, gh = names.length + free ? slotH(names.length + free, 2) : 6;
+          const h = Math.max(14, lines.length * LH(11) + 5, gh + 5);
+          row(h, (yy) => {
+            icon(listEmoji || '👥', yy, h);
+            font('bold', 11); color(C.ink); let ly = yy + 3; for (const ln of lines) { doc.text(ln, cx.name, ly, { baseline: 'top' }); ly += LH(11); }
+            if (names.length + free) slots(names, free, cx.slots, sw, yy + 2.6, 2); else { font('normal', 9.5); color(C.mute); doc.text('Noch niemand', cx.slots, yy + 3, { baseline: 'top' }); }
+            countCell(it, names, cx.cnt, yy + 3);
+          });
+        }
       }
     } else if (kind === 'shifts') {
+      const cx = { time: M + 3, name: M + 33, slots: M + 86, cnt: W - M - 3 };
+      tableHead = () => head([{ label: 'Zeit', x: cx.time }, { label: 'Schicht', x: cx.name }, { label: 'Eingetragen', x: cx.slots }, { label: 'Plätze', x: cx.cnt, align: 'right' }]);
       if (!items.length) empty('Noch keine Schichten.');
-      const sorted = [...items].sort((a, b) => (a.time_from || '99').localeCompare(b.time_from || '99') || String(a.created_at).localeCompare(String(b.created_at)));
-      const LEFT = 36;
-      for (const it of sorted) {
-        const { names, free } = slotInfo(it);
-        font('bold', 12.5);
-        const nameLines = wrap(clean(it.what), innerW - LEFT - 26).slice(0, 3);
-        const gridH = (names.length + free) ? Math.ceil((names.length + free) / 3) * ROW : 6;
-        const h = 4 + Math.max(14, nameLines.length * LH(12.5) + 2 + gridH) + 5;
-        ensure(h);
-        hair(M, y, W - M, C.line2, .3); y += 4.5;
-        // Zeit links
-        font('bold', 19); color(C.ink); doc.text(it.time_from || '–', M, y - .6, { baseline: 'top' });
-        if (it.time_to) { font('normal', 9); color(C.mute); doc.text(`bis ${it.time_to} Uhr`, M, y + 9, { baseline: 'top' }); }
-        // Name + Zähler
-        font('bold', 12.5); color(C.ink);
-        let ny = y; for (const ln of nameLines) { doc.text(ln, M + LEFT, ny, { baseline: 'top' }); ny += LH(12.5); }
-        countBlock(it, names, W - M, y);
-        const gy = ny + 2;
-        if (names.length + free) slotGrid(names, free, M + LEFT, innerW - LEFT, gy);
-        else { font('normal', 10); color(C.mute); doc.text('Noch niemand eingetragen', M + LEFT, gy, { baseline: 'top' }); }
-        y += Math.max(14, (gy - y) + gridH) + 5;
+      else {
+        tableHead();
+        const sorted = [...items].sort((a, b) => (a.time_from || '99').localeCompare(b.time_from || '99') || String(a.created_at).localeCompare(String(b.created_at)));
+        for (const it of sorted) {
+          const { names, free } = slotsOf(it);
+          font('bold', 10.5); const lines = wrap(clean(it.what), 50).slice(0, 3);
+          const sw = cx.cnt - 24 - cx.slots, gh = names.length + free ? slotH(names.length + free, 2) : 6;
+          const h = Math.max(16, lines.length * LH(10.5) + 6, gh + 5);
+          row(h, (yy) => {
+            pfont(14); color(C.ink); doc.text(it.time_from || '–', cx.time, yy + 2.6, { baseline: 'top' });
+            if (it.time_to) { font('normal', 8); color(C.mute); doc.text(`bis ${it.time_to} Uhr`, cx.time, yy + 9.6, { baseline: 'top' }); }
+            font('bold', 10.5); color(C.ink); let ly = yy + 3; for (const ln of lines) { doc.text(ln, cx.name, ly, { baseline: 'top' }); ly += LH(10.5); }
+            if (names.length + free) slots(names, free, cx.slots, sw, yy + 2.6, 2); else { font('normal', 9.5); color(C.mute); doc.text('Noch niemand', cx.slots, yy + 3, { baseline: 'top' }); }
+            countCell(it, names, cx.cnt, yy + 3);
+          });
+        }
       }
     } else { // Infos
+      const cx = { text: M + 14, from: W - M - 46 };
+      tableHead = () => head([{ label: 'Beitrag', x: cx.text }, { label: 'Von', x: cx.from }]);
       if (!items.length) empty('Noch nichts gepostet.');
-      for (const it of [...items].reverse()) {
-        font('normal', 11);
-        let rem = wrap(clean(it.what), innerW - 8);
-        const when = it.created_at ? new Date(it.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-        const meta = clean([it.who, when].filter(Boolean).join('  ·  '));
-        ensure(Math.min(rem.length * LH(11) + 14, 40));
-        hair(M, y, W - M, C.line2, .3); y += 4;
-        while (rem.length) {
-          const fits = Math.max(1, Math.floor((H - FOOT - y - 2) / LH(11)));
-          const part = rem.splice(0, fits);
-          font('normal', 11); color(C.ink);
-          for (const ln of part) { doc.text(ln, M, y, { baseline: 'top' }); y += LH(11); }
-          if (rem.length) { doc.addPage(); paint(); y = M + 2; }
+      else {
+        tableHead();
+        for (const it of [...items].reverse()) {
+          font('normal', 10.5); const lines = wrap(clean(it.what), cx.from - cx.text - 6);
+          const when = it.created_at ? new Date(it.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+          // sehr lange Beiträge dürfen sich über Zeilen/Seiten verteilen
+          const per = Math.max(1, Math.floor((H - FOOT - M - 30) / LH(10.5)));
+          for (let k = 0; k < lines.length; k += per) {
+            const part = lines.slice(k, k + per), h = Math.max(11, part.length * LH(10.5) + 5);
+            row(h, (yy) => {
+              if (k === 0) icon('📌', yy, h);
+              font('normal', 10.5); color(C.ink); let ly = yy + 2.6; for (const ln of part) { doc.text(ln, cx.text, ly, { baseline: 'top' }); ly += LH(10.5); }
+              if (k === 0) { font('bold', 9.5); color(C.ink); doc.text(fit(clean(it.who) || '–', 44), cx.from, yy + 2.6, { baseline: 'top' }); font('normal', 8.5); color(C.mute); doc.text(when, cx.from, yy + 7.4, { baseline: 'top' }); }
+            });
+          }
         }
-        if (meta) { font('normal', 8.5); color(C.mute); doc.text(meta, M, y + 1, { baseline: 'top' }); y += 6; }
-        y += 5;
       }
     }
 
     // ---------- Fußzeile auf jeder Seite ----------
     const pages = doc.getNumberOfPages();
-    const stamp = new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     for (let p = 1; p <= pages; p++) {
       doc.setPage(p);
-      hair(M, H - 13, W - M, C.line);
+      fill(C.gold); doc.rect(M, H - 15, innerW, .9, 'F');
+      fill(C.dark); doc.roundedRect(M, H - 11.6, 5.4, 5.4, 1.2, 1.2, 'F');
+      const fp = emojiPng(listEmoji); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8);
       font('normal', 8); color(C.mute);
-      doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas  ·  Stand ${stamp} Uhr`), M, H - 10, { baseline: 'top' });
-      doc.text(`${p} / ${pages}`, W - M, H - 10, { align: 'right', baseline: 'top' });
+      doc.text(clean(`WerMachtWas  ·  ${ctx.server ? ctx.server + '  ·  ' : ''}${title}`), M + 8, H - 10.4, { baseline: 'top' });
+      doc.text(`Seite ${p} von ${pages}`, W - M, H - 10.4, { align: 'right', baseline: 'top' });
     }
 
     const slug = title.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'Liste';

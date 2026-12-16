@@ -947,7 +947,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-4';
+const APP_BUILD = '2026-12-16-5';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -2183,7 +2183,7 @@ const loadedScripts = {};
 function loadScript(src) {
   return loadedScripts[src] ||= new Promise((resolve, reject) => {
     const el = document.createElement('script');
-    el.src = `${BASE}${src}?v=${APP_BUILD}`; el.onload = resolve;
+    el.charset = 'utf-8'; el.src = `${BASE}${src}?v=${APP_BUILD}`; el.onload = resolve;
     el.onerror = () => { delete loadedScripts[src]; reject(new Error('PDF-Werkzeug konnte nicht geladen werden – bitte Internet prüfen')); };
     document.head.appendChild(el);
   });
@@ -2195,6 +2195,7 @@ async function exportPdf(list, btn) {
     const plain = (i) => CAT_LABEL[catOf(i)];
     await window.exportListPdf(list, {
       base: BASE, version: APP_BUILD, server: serverInfo?.name || '',
+      emoji: list.emoji || (list.kind === 'info' ? '📌' : list.kind === 'groups' ? '👥' : list.kind === 'shifts' ? '🕗' : emojiFor(list.title)),
       fmtDate, catLabel: plain, categories: CATS.map((c) => c.label),
     });
     toast('📄 PDF gespeichert');

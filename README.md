@@ -36,7 +36,9 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 - Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Emoji, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft
 
 ## PDF-Export
-Jede Liste hat oben den Knopf „📄 PDF“ (für alle sichtbar): erzeugt direkt im Browser ein dunkles, ruhiges A4-PDF (Normale Listen mit Kategorien und Häkchen, Mitmach-Listen und Schichten als Zeitplan mit nummerierten Plätzen – freie Plätze sind Linien zum Hineinschreiben, Infos als Textliste). Es wird nichts hochgeladen. Emojis in Namen und Texten lässt das PDF weg, weil die Schrift sie nicht kann. Die PDF-Bibliothek und die Schrift werden erst beim ersten Klick nachgeladen. Der Code steht in `pdf-export.js`.
+Jede Liste hat oben den Knopf „📄 PDF“ (für alle sichtbar): erzeugt direkt im Browser ein helles A4-PDF im Stil eines Kontoauszugs – goldener Kopf mit Pixel-Titel und Listen-Symbol, Kennzahlen-Kästchen, Fortschrittsbalken aus Blöcken, dunkle Tabellenkopfzeile (wird auf jeder Seite wiederholt) und Streifenzeilen mit Kategorie-Symbolen. Mitmach-Listen und Schichten sind ein Zeitplan mit nummerierten Plätzen; freie Plätze sind Linien zum Hineinschreiben. Es wird nichts hochgeladen. Emojis in Namen und Texten lässt das PDF weg, weil die Schrift sie nicht kann (die Symbole sind Bilder). Die PDF-Bibliothek und die Schriften werden erst beim ersten Klick nachgeladen. Der Code steht in `pdf-export.js`.
+
+**Eigene Pixel-Schrift:** Liegt in `vendor/fonts/` eine Datei `MinecraftTen.ttf` oder `Minecraftia.ttf`, benutzt das PDF diese für Titel und Zahlen, sonst die mitgelieferte Pixelify Sans. Die Minecraft-Schriften liegen bewusst nicht im Repo (Lizenz unklar) – wer sie ablegt, muss deren Lizenz selbst prüfen.
 
 ## Updates ohne Cache leeren
 Die App prüft beim Öffnen, beim Zurückkehren in die App und alle 10 Minuten, ob eine neuere `index.html` online ist, und lädt sich dann selbst neu (nicht, solange ein Fenster offen ist oder jemand tippt). Dafür muss bei **jeder Änderung an `index.html`** die Nummer `APP_BUILD` (oben im Skript) hochgezählt werden – sonst merken die Geräte nichts. Geräte mit einer Version von vor diesem Mechanismus brauchen einmalig ein Neuladen bzw. warten ca. 10 Minuten (Cache von GitHub Pages).
@@ -68,6 +70,7 @@ wenn sie nichts findet.
 ## Eingebundene Software
 - `vendor/jspdf.umd.min.js`: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2, MIT-Lizenz (`vendor/jspdf-LICENSE.txt`)
 - `vendor/fonts/Roboto-*.ttf`: [Roboto](https://github.com/googlefonts/roboto-classic) (auf Latein/Kyrillisch verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-Roboto.txt`)
+- `vendor/fonts/PixelifySans-Bold.ttf`: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-PixelifySans.txt`)
 
 ## Lizenz
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (siehe `LICENSE`):
