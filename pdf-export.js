@@ -465,13 +465,15 @@
 
     // ---------- Abschluss: Linie + Platz für Notizen (zum Ausdrucken) ----------
     if (items.length) hline(M, y, W - M, C.dark, .6);
-    const room = H - FOOT - 4 - (y + 10);
-    if (room >= 21) {
-      y += 10;
-      pfont(9); color(C.goldDark); ptext('NOTIZEN', M, y);
-      doc.setLineDashPattern([.5, 1.3], 0); stroke(C.gold); doc.setLineWidth(.35);
-      for (let ly = y + 12; ly < H - FOOT - 4; ly += 8) doc.line(M, ly, W - M, ly);
-      doc.setLineDashPattern([], 0);
+    const noteEnd = H - 18; // Linien dürfen bis kurz über die Fußzeile reichen
+    if (items.length || true) {
+      const top = y + 7;
+      if (noteEnd - (top + 10 + 8) >= 0) { // Überschrift + mindestens 2 Linien
+        pfont(9); color(C.goldDark); ptext('NOTIZEN', M, top);
+        doc.setLineDashPattern([.5, 1.3], 0); stroke(C.gold); doc.setLineWidth(.35);
+        for (let ly = top + 10; ly <= noteEnd; ly += 8) doc.line(M, ly, W - M, ly);
+        doc.setLineDashPattern([], 0);
+      }
     }
 
     // ---------- Fußzeile auf jeder Seite ----------
