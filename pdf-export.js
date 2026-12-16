@@ -395,7 +395,7 @@
       // Urheberrecht + Schrift-Quellenangabe (CC BY-SA verlangt Namensnennung)
       font('normal', 6.8); color(C.mute);
       const yr = Math.max(2026, new Date().getFullYear());
-      doc.text(clean(`\u00A9 ${yr === 2026 ? 2026 : '2026\u2013' + yr} CraftCode Studios  \u00B7  WerMachtWas  \u00B7  nur f\u00FCr nicht-kommerzielle Nutzung`), M, H - 5.6, { baseline: 'top' });
+      doc.text(clean(`\u00A9 ${yr === 2026 ? 2026 : '2026\u2013' + yr} CraftCode Studios  \u00B7  WerMachtWas  \u00B7  Lizenz: PolyForm Noncommercial 1.0.0`), M, H - 5.6, { baseline: 'top' });
       doc.text(customPixel ? 'Schrift: Minecraftia \u00A9 Andrew Tyler (CC BY-SA)' : 'Schrift: Pixelify Sans (OFL)', W - M, H - 5.6, { align: 'right', baseline: 'top' });
     }
 
