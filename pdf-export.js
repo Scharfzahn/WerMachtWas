@@ -233,7 +233,9 @@
         const strong = (x, yy) => { if (bd) { doc.setLineWidth(.45); } ptext(big, x, yy, bd ? { renderingMode: 'fillThenStroke' } : {}); };
         color(C.onShadow); stroke(C.onShadow); strong(xr - w1 + .55, titleY0 + .55);
         color(C.onAccent); stroke(C.onAccent); strong(xr - w1, titleY0);
-        font(bd ? 'bold' : 'normal', 10); color(C.onAccent); doc.text(pctLabel, xr, subLineY, { align: 'right', baseline: 'top' });
+        color(C.onAccent);
+        if (ctx.statLabel === 'pixel') { pfont(9); ptext(pctLabel, xr, subLineY + .1, { align: 'right' }); }
+        else { font('bold', 10.5); doc.text(pctLabel.charAt(0) + pctLabel.slice(1).toLowerCase(), xr, subLineY - .2, { align: 'right', baseline: 'top' }); }
       } else if (style === 'pill') {
         pfont(13); const w1 = tw(big); pfont(7); const w2 = tw(pctLabel), pw = w1 + w2 + 13, ph = 11.5, px = xr - pw, py = titleY0 + 1;
         fill(C.goldDark); doc.roundedRect(px + .6, py + .6, pw, ph, ph / 2, ph / 2, 'F');
