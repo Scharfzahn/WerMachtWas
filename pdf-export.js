@@ -2,7 +2,7 @@
 // Wird erst beim ersten Klick auf „📄 PDF“ nachgeladen (zusammen mit vendor/jspdf.umd.min.js).
 // Aufruf: window.exportListPdf(list, { server, emoji, fmtDate(str), catLabel(item), categories, base, version })
 // Gestaltung: heller Grund, goldener Kopf mit Pixel-Titel, Kennzahlen-Kästchen, Tabelle mit Streifenzeilen.
-// Pixel-Schrift: vendor/fonts/MinecraftTen.ttf oder Minecraftia.ttf, falls dort abgelegt – sonst Pixelify Sans.
+// Pixel-Schrift: vendor/fonts/Minecraftia.ttf (oder MinecraftTen.ttf), falls vorhanden - sonst Pixelify Sans.
 (function () {
   const W = 210, H = 297, M = 14, FOOT = 20;
   const C = {
@@ -10,12 +10,13 @@
     ink: [44, 38, 30], mute: [128, 120, 106], line: [232, 224, 200], dark: [44, 38, 30],
     green: [44, 122, 62], red: [178, 56, 52],
   };
+  const TEN_CHARS = /^[ -~\u00A0\u00A9\u00AE\u00B0\u00B6\u0192\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u2122]*$/;
   const LH = (pt) => pt * 0.3528 * 1.3; // Zeilenhöhe in mm
 
   // Nur Zeichen, die in der eingebetteten Schrift vorhanden sind (Emoji u. Ä. werden weggelassen)
-  const SAFE = /[^ -~ -ɏЀ-ӿ‐-‧‰‹›€←-↓−\n]/gu;
+  const SAFE = /[^ -~\u00A0-\u024F\u0400-\u04FF\u2010-\u2027\u2030\u2039\u203A\u20AC\u2190-\u2193\u2212\n]/gu;
   const clean = (s) => String(s ?? '').replace(SAFE, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
-  const emojiOf = (label) => (String(label || '').match(/^\p{Extended_Pictographic}️?/u) || [''])[0];
+  const emojiOf = (label) => (String(label || '').match(/^\p{Extended_Pictographic}\uFE0F?/u) || [''])[0];
 
   async function bytesOf(url) {
     const res = await fetch(url);
@@ -50,18 +51,17 @@
     const base = (ctx.base || '') + 'vendor/fonts/';
     const v = ctx.version ? '?v=' + encodeURIComponent(ctx.version) : '';
     const [reg, bold] = await Promise.all([bytesOf(base + 'Roboto-Regular.ttf' + v), bytesOf(base + 'Roboto-Bold.ttf' + v)]);
-    // Pixel-Schrift: eigene (falls abgelegt) oder mitgelieferte
-    let pixel = null, customPixel = false;
-    for (const f of ['MinecraftTen.ttf', 'Minecraftia.ttf']) {
-      const b = await bytesOf(base + f + v).catch(() => null);
-      if (isTtf(b)) { pixel = b; customPixel = true; break; }
-    }
-    if (!pixel) pixel = await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
+    // Pixel-Schriften: Minecraftia (Zahlen, Tabellenkopf) und Minecraft Ten (Titel), falls abgelegt – sonst Pixelify Sans
+    const okFont = async (f) => { const b = await bytesOf(base + f + v).catch(() => null); return isTtf(b) ? b : null; };
+    const [mcia, mten] = await Promise.all([okFont('Minecraftia.ttf'), okFont('MinecraftTen.ttf')]);
+    const customPixel = !!mcia;
+    const pixel = mcia || await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     doc.addFileToVFS('Roboto-Regular.ttf', b64(reg)); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
     doc.addFileToVFS('Roboto-Bold.ttf', b64(bold)); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
     doc.addFileToVFS('Pixel.ttf', b64(pixel)); doc.addFont('Pixel.ttf', 'Pixel', 'bold');
+    if (mten) { doc.addFileToVFS('Ten.ttf', b64(mten)); doc.addFont('Ten.ttf', 'Ten', 'bold'); }
     const title = clean(list.title) || 'Liste';
     doc.setProperties({ title, creator: 'WerMachtWas' });
 
@@ -69,9 +69,18 @@
     const stroke = (c) => doc.setDrawColor(c[0], c[1], c[2]);
     const color = (c) => doc.setTextColor(c[0], c[1], c[2]);
     const font = (style, size) => { doc.setFont('Roboto', style); doc.setFontSize(size); };
-    const pfont = (size) => { doc.setFont('Pixel', 'bold'); doc.setFontSize(size); };
-    // Pixel-Text: bei fremder Schrift nur Latin-1 (Umlaute ok), sonst fehlen ihr Zeichen
-    const ptxt = (s) => (customPixel ? clean(s).replace(/[^ -~ -ÿ]/g, '') : clean(s));
+    // Pixel-Text: jede Schrift hat andere Größe/Lage -> Ausgleich, damit alle gleich sitzen wie Pixelify Sans
+    const PX = { Pixel: customPixel ? { scale: .78, top: -.23 } : { scale: 1, top: .0715 }, Ten: { scale: .9, top: .04625 } };
+    let pdy = 0;
+    const pfont = (size, fam = 'Pixel') => {
+      const k = PX[fam], se = size * k.scale;
+      doc.setFont(fam, 'bold'); doc.setFontSize(se); pdy = size * .0715 - se * k.top;
+    };
+    const ptext = (str, x, yy, o = {}) => doc.text(str, x, yy + pdy, { baseline: 'top', ...o });
+    // Pixel-Text: bei der Minecraft-Schrift nur Zeichen, die sie hat (Umlaute, Latin-Ext. ok; Gedankenstrich -> Bindestrich)
+    const ptxt = (s) => (customPixel
+      ? clean(String(s).replace(/[\u2013\u2014]/g, '-')).replace(/[^ -~\u00A0-\u017F\u0218-\u021B\u20AC\u201C\u201E\u2026]/g, '')
+      : clean(s));
     const tw = (s) => doc.getTextWidth(s);
     const wrap = (s, w) => doc.splitTextToSize(s, w);
     const hline = (x1, yy, x2, c = C.line, wd = .25) => { stroke(c); doc.setLineWidth(wd); doc.line(x1, yy, x2, yy); };
@@ -103,13 +112,14 @@
     // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
     const tx = M + 30, tmax = W - M - tx;
     const T = ptxt(title).toUpperCase();
+    const tfam = mten && TEN_CHARS.test(T) ? 'Ten' : 'Pixel';
     let tsize = 24, tlines;
-    for (; tsize >= 14; tsize -= 2) { pfont(tsize); tlines = wrap(T, tmax); if (tlines.length <= 2) break; }
-    pfont(tsize); tlines = wrap(T, tmax).slice(0, 2);
+    for (; tsize >= 14; tsize -= 2) { pfont(tsize, tfam); tlines = wrap(T, tmax); if (tlines.length <= 2) break; }
+    pfont(tsize, tfam); tlines = wrap(T, tmax).slice(0, 2);
     let ty = 9 + (tlines.length === 1 ? 4 : 0);
     for (const ln of tlines) {
-      color(C.goldDark); doc.text(ln, tx + .55, ty + .55, { baseline: 'top' });
-      color(C.paper); doc.text(ln, tx, ty, { baseline: 'top' });
+      color(C.goldDark); ptext(ln, tx + .55, ty + .55);
+      color(C.paper); ptext(ln, tx, ty);
       ty += LH(tsize) - .5;
     }
     font('bold', 10); color(C.paper);
@@ -161,7 +171,7 @@
       fill(C.paper); stroke(C.line); doc.setLineWidth(.3); doc.rect(bx, y, bw, 15, 'FD');
       fill(C.gold); doc.rect(bx, y, 1.3, 15, 'F');
       font('normal', 8); color(C.mute); doc.text(label, bx + 4, y + 2.4, { baseline: 'top' });
-      pfont(15); color(col); doc.text(String(val), bx + 4, y + 7.4, { baseline: 'top' });
+      pfont(15); color(col); ptext(String(val), bx + 4, y + 7.4);
     });
     y += 15 + 5;
     // Fortschritt aus Blöcken
@@ -176,8 +186,8 @@
     const newPage = (hdr) => { doc.addPage(); y = M + 2; if (hdr) hdr(); };
     function head(cols) { // dunkle Kopfzeile
       fill(C.dark); doc.rect(M, y, innerW, 7.4, 'F');
-      pfont(8.5); color(C.paper);
-      for (const c of cols) doc.text(ptxt(c.label).toUpperCase(), c.align === 'right' ? c.x : c.x, y + 2.3, { baseline: 'top', align: c.align || 'left' });
+      pfont(9.5); color(C.paper);
+      for (const c of cols) ptext(ptxt(c.label).toUpperCase(), c.x, y + 2.3, { align: c.align || 'left' });
       y += 7.4;
     }
     let rowN = 0, tableHead = null;
@@ -210,7 +220,7 @@
     function countCell(item, names, xr, yy) {
       const full = item.capacity != null && names.length >= item.capacity;
       pfont(12); color(full ? C.green : C.ink);
-      doc.text(item.capacity != null ? `${names.length}/${item.capacity}` : String(names.length), xr, yy, { align: 'right', baseline: 'top' });
+      ptext(item.capacity != null ? `${names.length}/${item.capacity}` : String(names.length), xr, yy, { align: 'right' });
       if (item.capacity != null) { font('bold', 8); color(full ? C.green : C.red); doc.text(full ? 'voll' : `${item.capacity - names.length} frei`, xr, yy + 5.4, { align: 'right', baseline: 'top' }); }
     }
 
@@ -230,7 +240,7 @@
           row(h, (yy) => {
             icon(emojiOf(label) || '📦', yy, h);
             font('bold', 10.5); color(C.ink); let ly = yy + 2.2; for (const ln of lines) { doc.text(ln, cx.what, ly, { baseline: 'top' }); ly += LH(10.5); }
-            font('normal', 8); color(C.mute); doc.text(clean(label.replace(/^\p{Extended_Pictographic}️?\s*/u, '')), cx.what, ly + .2, { baseline: 'top' });
+            font('normal', 8); color(C.mute); doc.text(clean(label.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')), cx.what, ly + .2, { baseline: 'top' });
             font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who, wy, { baseline: 'top' }); wy += LH(10); }
             font('bold', 9); color(it.done ? C.green : C.mute); doc.text(it.done ? 'erledigt' : 'offen', cx.st, yy + 2.8, { align: 'right', baseline: 'top' });
           });
@@ -268,7 +278,7 @@
           const sw = cx.cnt - 24 - cx.slots, gh = names.length + free ? slotH(names.length + free, 2) : 6;
           const h = Math.max(16, lines.length * LH(10.5) + 6, gh + 5);
           row(h, (yy) => {
-            pfont(14); color(C.ink); doc.text(it.time_from || '–', cx.time, yy + 2.6, { baseline: 'top' });
+            pfont(14); color(C.ink); ptext(ptxt(it.time_from || '-'), cx.time, yy + 2.6);
             if (it.time_to) { font('normal', 8); color(C.mute); doc.text(`bis ${it.time_to} Uhr`, cx.time, yy + 9.6, { baseline: 'top' }); }
             font('bold', 10.5); color(C.ink); let ly = yy + 3; for (const ln of lines) { doc.text(ln, cx.name, ly, { baseline: 'top' }); ly += LH(10.5); }
             if (names.length + free) slots(names, free, cx.slots, sw, yy + 2.6, 2); else { font('normal', 9.5); color(C.mute); doc.text('Noch niemand', cx.slots, yy + 3, { baseline: 'top' }); }
@@ -311,7 +321,7 @@
       doc.text(`Seite ${p} von ${pages}`, W - M, H - 10.4, { align: 'right', baseline: 'top' });
     }
 
-    const slug = title.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'Liste';
+    const slug = title.normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(/\u00DF/g, 'ss').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'Liste';
     doc.save(`${slug}${list.date ? '-' + list.date : ''}.pdf`);
   }
 

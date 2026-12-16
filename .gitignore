@@ -1,1 +1,3 @@
 .DS_Store
+# Kostenpflichtige Schrift: nicht ins öffentliche Repo, solange die Weitergabe nicht geklärt ist
+vendor/fonts/MinecraftTen.ttf

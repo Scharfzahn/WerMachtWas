@@ -38,7 +38,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 ## PDF-Export
 Jede Liste hat oben den Knopf „📄 PDF“ (für alle sichtbar): erzeugt direkt im Browser ein helles A4-PDF im Stil eines Kontoauszugs – goldener Kopf mit Pixel-Titel und Listen-Symbol, Kennzahlen-Kästchen, Fortschrittsbalken aus Blöcken, dunkle Tabellenkopfzeile (wird auf jeder Seite wiederholt) und Streifenzeilen mit Kategorie-Symbolen. Mitmach-Listen und Schichten sind ein Zeitplan mit nummerierten Plätzen; freie Plätze sind Linien zum Hineinschreiben. Es wird nichts hochgeladen. Emojis in Namen und Texten lässt das PDF weg, weil die Schrift sie nicht kann (die Symbole sind Bilder). Die PDF-Bibliothek und die Schriften werden erst beim ersten Klick nachgeladen. Der Code steht in `pdf-export.js`.
 
-**Eigene Pixel-Schrift:** Liegt in `vendor/fonts/` eine Datei `MinecraftTen.ttf` oder `Minecraftia.ttf`, benutzt das PDF diese für Titel und Zahlen, sonst die mitgelieferte Pixelify Sans. Die Minecraft-Schriften liegen bewusst nicht im Repo (Lizenz unklar) – wer sie ablegt, muss deren Lizenz selbst prüfen.
+**Schriften im PDF:** Zahlen und Tabellenkopf in *Minecraftia* (`vendor/fonts/Minecraftia.ttf`, © Andrew Tyler, CC BY-SA – siehe `vendor/fonts/Minecraftia-LICENSE.txt`). Fehlt sie, nimmt das PDF die mitgelieferte Pixelify Sans. Der Titel nutzt *Minecraft Ten*, **wenn** die Datei `vendor/fonts/MinecraftTen.ttf` vorhanden ist und alle Zeichen des Titels kann (die Schrift hat keine Umlaute/ß/ş …); sonst Minecraftia. Minecraft Ten ist eine kostenpflichtige Schrift (NubeFonts) und liegt deshalb **nicht im Repo** (`.gitignore`) – wer sie ablegt, muss deren Lizenz selbst prüfen.
 
 ## Updates ohne Cache leeren
 Die App prüft beim Öffnen, beim Zurückkehren in die App und alle 10 Minuten, ob eine neuere `index.html` online ist, und lädt sich dann selbst neu (nicht, solange ein Fenster offen ist oder jemand tippt). Dafür muss bei **jeder Änderung an `index.html`** die Nummer `APP_BUILD` (oben im Skript) hochgezählt werden – sonst merken die Geräte nichts. Geräte mit einer Version von vor diesem Mechanismus brauchen einmalig ein Neuladen bzw. warten ca. 10 Minuten (Cache von GitHub Pages).
@@ -70,6 +70,7 @@ wenn sie nichts findet.
 ## Eingebundene Software
 - `vendor/jspdf.umd.min.js`: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2, MIT-Lizenz (`vendor/jspdf-LICENSE.txt`)
 - `vendor/fonts/Roboto-*.ttf`: [Roboto](https://github.com/googlefonts/roboto-classic) (auf Latein/Kyrillisch verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-Roboto.txt`)
+- `vendor/fonts/Minecraftia.ttf`: [Minecraftia](http://www.andrewtyler.net) von Andrew Tyler, Creative Commons Attribution Share Alike
 - `vendor/fonts/PixelifySans-Bold.ttf`: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-PixelifySans.txt`)
 
 ## Lizenz

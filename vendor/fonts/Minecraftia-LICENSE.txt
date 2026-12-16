@@ -1,0 +1,10 @@
+Minecraftia 2.0
+Copyright Andrew Tyler 2014 (www.AndrewTyler.net, font@andrewtyler.net)
+
+Lizenz laut Eintrag in der Schriftdatei: Creative Commons Attribution Share Alike
+(Namensnennung, Weitergabe unter gleichen Bedingungen; die Version der Lizenz ist in der
+Datei nicht angegeben, siehe https://creativecommons.org/licenses/by-sa/4.0/deed.de).
+Die Datei Minecraftia.ttf ist unverändert aus dem Archiv des Autors übernommen.
+
+Hinweis des Autors (readme.txt aus dem Archiv):
+"Use at 12 or 24 px size with anti-alising off for best results."
