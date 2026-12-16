@@ -222,18 +222,21 @@
     }
     font('bold', 10); color(C.onAccent);
     doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, Math.min(subY ?? BAND - 8.5, BAND - 8.5), { baseline: 'top' });
-    if (pct !== null) { // gedrehter „Stempel“ mit Prozentzahl
-      const cxs = W - M - 15, cys = 19, ang = 7 * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang), hw = 14, hh = 9.5;
-      const P = (u, v) => [cxs + u * cs + v * sn, cys - u * sn + v * cs]; // lokal (u rechts, v unten) -> Seite (gegen den Uhrzeigersinn gedreht)
-      const poly = (d, c, lw) => { stroke(c); doc.setLineWidth(lw); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i, arr) => { const n = arr[(i + 1) % 4], p0 = P((hw + d) * a, (hh + d) * b), p1 = P((hw + d) * n[0], (hh + d) * n[1]); doc.line(p0[0], p0[1], p1[0], p1[1]); }); };
-      fill(C.cream); const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => P(hw * a, hh * b));
-      doc.lines([[q[1][0] - q[0][0], q[1][1] - q[0][1]], [q[2][0] - q[1][0], q[2][1] - q[1][1]], [q[3][0] - q[2][0], q[3][1] - q[2][1]]], q[0][0], q[0][1], [1, 1], 'F', true);
-      poly(0, C.dark, .7); poly(-1.3, C.goldDark, .3);
-      const big = `${Math.round(pct * 100)}%`;
-      pfont(17); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -4.6);
-      doc.text(big, pb[0], pb[1] + pdy, { baseline: 'top', angle: 7 });
-      pfont(7.5); color(C.goldDark); const lw2 = tw(pctLabel), pl = P(-lw2 / 2, 1.9);
-      doc.text(pctLabel, pl[0], pl[1] + pdy, { baseline: 'top', angle: 7 });
+    if (pct !== null) { // Siegel: gezackter Rand, heller Kreis, Prozentzahl (leicht gedreht)
+      const cxs = W - M - 15.5, cys = 20, ang = -7 * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang);
+      const rosette = (r1, r2, n, ox, oy) => {
+        const pts = []; for (let k = 0; k < n * 2; k++) { const a = Math.PI * k / n, rr = k % 2 ? r2 : r1; pts.push([cxs + ox + rr * Math.cos(a), cys + oy + rr * Math.sin(a)]); }
+        doc.lines(pts.slice(1).map((q, k) => [q[0] - pts[k][0], q[1] - pts[k][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true);
+      };
+      fill(C.goldDark); rosette(14, 12.6, 18, .9, .9); // Schatten
+      fill(C.dark); rosette(14, 12.6, 18, 0, 0);
+      fill(C.cream); doc.circle(cxs, cys, 10.6, 'F');
+      stroke(C.gold); doc.setLineWidth(.5); doc.circle(cxs, cys, 9.4, 'S');
+      const big = `${Math.round(pct * 100)}%`, P = (u, v) => [cxs + u * cs + v * sn, cys - u * sn + v * cs], ad = ang * 180 / Math.PI;
+      pfont(15.5); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -5.8);
+      doc.text(big, pb[0], pb[1] + pdy, { baseline: 'top', angle: -ad });
+      pfont(7); color(C.goldDark); const lw2 = tw(pctLabel), pl = P(-lw2 / 2, 1.6);
+      doc.text(pctLabel, pl[0], pl[1] + pdy, { baseline: 'top', angle: -ad });
     }
 
     // ---------- Angaben ----------
