@@ -276,21 +276,24 @@
       if (needed) { boxes.push(['Besetzt', filled, C.green], ['Noch frei', Math.max(needed - filled, 0), needed - filled > 0 ? C.red : C.mute]); ratio = filled / needed; ratioText = `${filled} von ${needed} Plätzen besetzt`; }
       else boxes.push(['Personen', who.size, C.ink]);
     } else boxes.push(['Beiträge', items.length, C.ink]);
-    const bw = (innerW - 3 * (boxes.length - 1)) / boxes.length;
+    const BOX_ICON = { 'Einträge': '🧾', Erledigt: '✅', Offen: '⏳', Personen: '👥', Schichten: '🕗', Eintragungen: '✍️', Besetzt: '✅', 'Noch frei': '⏳', Gruppen: '👥', 'Beiträge': '📌' };
+    const bw = (innerW - 3 * (boxes.length - 1)) / boxes.length, BH = 18;
     boxes.forEach(([label, val, col], i) => {
       const bx = M + i * (bw + 3);
-      fill(C.paper); stroke(C.line); doc.setLineWidth(.3); doc.rect(bx, y, bw, 15, 'FD');
-      fill(C.gold); doc.rect(bx, y, 1.3, 15, 'F');
-      font('normal', 8); color(C.mute); doc.text(label, bx + 4, y + 2.4, { baseline: 'top' });
-      pfont(15); color(col); ptext(String(val), bx + 4, y + 7.4);
+      fill(C.cream); doc.roundedRect(bx, y, bw, BH, 2.2, 2.2, 'F');
+      font('bold', 7.5); color(C.mute); doc.text(label.toUpperCase(), bx + 4, y + 3.6, { baseline: 'top' });
+      pfont(19); color(col); ptext(String(val), bx + 4, y + 8.4);
+      const ip = emojiPng(BOX_ICON[label]); if (ip) doc.addImage(ip, 'PNG', bx + bw - 9.5, y + 8.2, 5.8, 5.8);
     });
-    y += 15 + 5;
-    // Fortschritt aus Blöcken
+    y += BH + 6;
+    // Fortschritt: Beschriftung oben, darunter die Blockleiste
     if (ratio !== null) {
-      const N = 24, gap = .7, blk = (innerW - gap * (N - 1)) / N, on = Math.round(Math.min(ratio, 1) * N);
-      for (let i = 0; i < N; i++) { fill(i < on ? (ratio >= 1 ? C.green : C.gold) : C.line); doc.rect(M + i * (blk + gap), y, blk, 3.4, 'F'); }
-      font('normal', 8.5); color(C.mute); doc.text(ratioText, W - M, y + 5.2, { align: 'right', baseline: 'top' });
-      y += 12;
+      font('bold', 9); color(C.ink); doc.text(ratioText, M, y, { baseline: 'top' });
+      pfont(11); color(ratio >= 1 ? C.green : C.goldDark); ptext(`${Math.round(ratio * 100)}%`, W - M, y - .4, { align: 'right' });
+      y += 6.2;
+      const N = 24, gap = .9, blk = (innerW - gap * (N - 1)) / N, on = Math.round(Math.min(ratio, 1) * N);
+      for (let k = 0; k < N; k++) { fill(k < on ? (ratio >= 1 ? C.green : C.gold) : C.line); doc.roundedRect(M + k * (blk + gap), y, blk, 4.4, .7, .7, 'F'); }
+      y += 4.4 + 6.5;
     } else y += 3;
 
     // ---------- Tabelle ----------
