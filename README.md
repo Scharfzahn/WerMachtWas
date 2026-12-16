@@ -84,7 +84,7 @@ wenn sie nichts findet.
 
 ## Eingebundene Software
 - `vendor/jspdf.umd.min.js`: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2, MIT-Lizenz (`vendor/jspdf-LICENSE.txt`)
-- `vendor/fonts/Roboto-*.ttf`: [Roboto](https://github.com/googlefonts/roboto-classic) (auf Latein/Kyrillisch verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-Roboto.txt`)
+- `vendor/fonts/PlusJakartaSans-*.ttf`: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (Text im PDF; passt zur Schrift des Logos; auf Latein verkleinert), SIL Open Font License 1.1, siehe `vendor/fonts/OFL-PlusJakartaSans.txt`
 - `vendor/fonts/Minecraftia.ttf`: [Minecraftia](http://www.andrewtyler.net) von Andrew Tyler, Creative Commons Attribution Share Alike
 - `vendor/fonts/PixelifySans-Bold.ttf`: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-PixelifySans.txt`)
 
@@ -94,3 +94,9 @@ Der Code ist öffentlich einsehbar und darf für **nicht-kommerzielle** Zwecke g
 werden (z. B. privat, für Schulen, Vereine, gemeinnützige Zwecke) – für kommerzielle Nutzung ist eine Erlaubnis nötig.
 Der Lizenztext (oder sein Link) und die Zeile „Required Notice“ müssen bei jeder Weitergabe mitgehen.
 Ausnahmen: Die Wortliste in `kategorien.js` stammt von Open Food Facts und steht weiter unter der ODbL (siehe „Quellen“); die Dateien in `vendor/` haben ihre eigenen Lizenzen (siehe „Eingebundene Software“).
+
+## Startbildschirm-Icon
+
+`apple-touch-icon.png` (iPhone/iPad), `icon-192.png` / `icon-512.png` und `manifest.webmanifest` (Android/Chrome) enthalten das WerMachtWas-Logo (`logo.svg`, Entwurf aus dem Logo-Board). Wer die App schon auf dem Home-Bildschirm hat, muss das Icon einmal entfernen und neu hinzufügen (Safari → Teilen → „Zum Home-Bildschirm“), damit das neue Icon erscheint.
+
+Beim ersten Öffnen fragt die App einmal, welches Design (Bunt/Papier) gewünscht ist (`localStorage`: `themeAsked`).

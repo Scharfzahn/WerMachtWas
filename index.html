@@ -36,6 +36,8 @@
 })();
 </script>
 <title>WerMachtWas</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
 <style>
   :root {
@@ -543,41 +545,36 @@
     --text: #2c261e; --muted: #6f6757;
     --pink: var(--acc); --orange: var(--acc-d); --violet: var(--acc); --green: #2c7a3e; --red: #b23834;
     --grad: linear-gradient(var(--acc), var(--acc));
-    --radius: 12px;
+    --radius: 14px;
     --dim-25: #fffdf6; --dim-18: var(--acc-l); --dim-22: var(--acc-l); --dim-28: var(--acc-l); --dim-30: var(--acc-m);
     --pix: 'WMW Pixel', var(--font);
     background-color: var(--edge);
-    background-image: radial-gradient(rgba(44,38,30,.10) 1px, transparent 1.6px); background-size: 18px 18px;
   }
   html[data-theme=papier] .blobs { display: none; }
   html[data-theme=papier] .glass {
-    background: var(--glass); border: 2px solid var(--border); box-shadow: 4px 4px 0 var(--acc-m);
+    background: var(--glass); border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(44,38,30,.06);
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
-  html[data-theme=papier] dialog { background: var(--glass); border: 2px solid var(--text); box-shadow: 6px 6px 0 var(--acc); }
+  html[data-theme=papier] dialog { background: var(--glass); border: 1px solid var(--border); box-shadow: 0 16px 48px rgba(44,38,30,.22); }
   html[data-theme=papier] dialog::backdrop { background: rgba(44,38,30,.45); backdrop-filter: none; }
-  html[data-theme=papier] .list { border-left: 8px solid var(--acc); }
-  html[data-theme=papier] input, html[data-theme=papier] .info-form textarea { border: 2px solid var(--border); }
+  html[data-theme=papier] .list { border-left: 4px solid var(--acc); }
+  html[data-theme=papier] input, html[data-theme=papier] .info-form textarea { border: 1px solid var(--border); }
   html[data-theme=papier] input[type=date], html[data-theme=papier] input[type=time], html[data-theme=papier] .sort-select,
   html[data-theme=papier] .show-row input { color-scheme: light; }
   html[data-theme=papier] input:focus, html[data-theme=papier] .info-form textarea:focus { border-color: var(--acc); }
   html[data-theme=papier] .search input, html[data-theme=papier] .slug-row input { border: 0; }
   html[data-theme=papier] .slug-row { border: 2px solid var(--border); background: #fffdf6; }
   html[data-theme=papier] dialog h2 { font-family: var(--font); font-weight: 800; font-size: 1.25rem; }
-  html[data-theme=papier] .btn {
-    background: var(--acc); color: var(--on-acc); border: 2px solid #2c261e; border-radius: 10px;
-    box-shadow: 0 4px 0 #2c261e; font-family: var(--pix); font-size: .78rem; font-weight: 400; letter-spacing: .01em;
-  }
-  html[data-theme=papier] .btn:hover { box-shadow: 0 5px 0 #2c261e; transform: translateY(-1px); }
-  html[data-theme=papier] .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2c261e; }
-  html[data-theme=papier] .sp-btn { color: #fff; border-color: #2c261e; background: #7866f0; }
-  html[data-theme=papier] .chip-btn { background: var(--acc-l); border: 2px solid var(--border); color: var(--text); font-weight: 700; }
+  html[data-theme=papier] .btn { background: var(--acc); color: var(--on-acc); border: 0; border-radius: 12px; box-shadow: none; font-weight: 800; }
+  html[data-theme=papier] .btn:hover { box-shadow: 0 4px 12px rgba(44,38,30,.18); transform: translateY(-1px); }
+  html[data-theme=papier] .btn:active { transform: scale(.98); box-shadow: none; }
+  html[data-theme=papier] .sp-btn { color: #fff; background: #7866f0; }
+  html[data-theme=papier] .chip-btn { background: var(--acc-l); border: 1px solid var(--border); color: var(--text); font-weight: 700; }
   html[data-theme=papier] .chip-btn:hover { background: var(--acc-m); color: var(--text); }
   html[data-theme=papier] .chip-btn.danger:hover { background: var(--red); border-color: var(--red); color: #fff; }
   html[data-theme=papier] .badge.admin, html[data-theme=papier] .new-btn .plus, html[data-theme=papier] #toast button { color: var(--on-acc); }
-  html[data-theme=papier] .badge { font-family: var(--pix); font-weight: 400; font-size: .62rem; }
-  html[data-theme=papier] .new-btn { border: 2px dashed var(--acc); background: var(--glass); }
-  html[data-theme=papier] .new-btn .plus { border-radius: 8px; font-family: var(--pix); }
+    html[data-theme=papier] .new-btn { border: 1px dashed var(--acc); background: var(--glass); }
+  html[data-theme=papier] .new-btn .plus { border-radius: 10px; color: var(--on-acc); }
   html[data-theme=papier] h1, html[data-theme=papier] h2, html[data-theme=papier] .list-info h3, html[data-theme=papier] .srv-section h3,
   html[data-theme=papier] .server-card b, html[data-theme=papier] .rank-card b {
     font-family: var(--pix); font-weight: 400; letter-spacing: 0; line-height: 1.35;
@@ -589,19 +586,17 @@
   html[data-theme=papier] .srv-section h3, html[data-theme=papier] .server-card b, html[data-theme=papier] .rank-card b { font-size: .9rem; }
   @media (max-width: 480px) { html[data-theme=papier] .brand h1 { font-size: .85rem; } html[data-theme=papier] .start-hero h1 { font-size: 1.2rem; } }
   html[data-theme=papier] .grad-text { background: none; color: var(--acc-d); -webkit-text-fill-color: currentColor; }
-  html[data-theme=papier] .list-emoji, html[data-theme=papier] .server-card .se, html[data-theme=papier] .rank-emoji { border-radius: 8px; background: var(--acc-l); border: 2px solid var(--acc-m); }
-  html[data-theme=papier] li { border-radius: 8px; }
-  html[data-theme=papier] li:nth-child(even) { background: var(--acc-l); }
-  html[data-theme=papier] li:nth-child(odd) { background: #fffdf6; border-color: var(--acc-l); }
-  html[data-theme=papier] li.cat-head, html[data-theme=papier] li.cat-head:nth-child(n) { background: none; border: 0; }
+  html[data-theme=papier] .list-emoji, html[data-theme=papier] .server-card .se, html[data-theme=papier] .rank-emoji { border-radius: 12px; background: var(--acc-l); border: 0; }
+  html[data-theme=papier] li { border-radius: 10px; background: #fffdf6; border-color: var(--acc-l); }
+  html[data-theme=papier] li.cat-head { background: none; border: 0; }
   html[data-theme=papier] li.is-blocked { background: rgba(178,56,52,.1); }
-  html[data-theme=papier] .check { border-radius: 4px; border-color: #2c261e; background: #fff; }
+  html[data-theme=papier] .check { border-radius: 7px; border-color: var(--acc-m); background: #fff; }
   html[data-theme=papier] li.done .check { color: #fff; }
-  html[data-theme=papier] .progress, html[data-theme=papier] .shift-bar { border-radius: 3px; border: 2px solid var(--acc-m); background: #fffdf6; }
+  html[data-theme=papier] .progress, html[data-theme=papier] .shift-bar { border-radius: 4px; border: 0; background: var(--acc-l); }
   html[data-theme=papier] .progress div, html[data-theme=papier] .shift-bar div {
     border-radius: 0; background: linear-gradient(90deg, var(--acc) 0 10px, transparent 10px 12px) 0 0 / 12px 100% repeat-x;
   }
-  html[data-theme=papier] .tag, html[data-theme=papier] .shift-time { border: 1px solid var(--acc-m); border-radius: 6px; }
+  html[data-theme=papier] .tag, html[data-theme=papier] .shift-time { border-radius: 8px; }
   html[data-theme=papier] .tag.over { background: var(--acc-l); color: var(--acc-d); }
   html[data-theme=papier] .tag.hid { background: rgba(178,56,52,.12); color: var(--red); }
   html[data-theme=papier] .tag.main, html[data-theme=papier] .tag.sched { background: #ece6fb; color: #5a45b5; }
@@ -611,9 +606,9 @@
   html[data-theme=papier] .tag.locked, html[data-theme=papier] .tag.group-tag { background: #e0f2e5; color: #1f6a35; }
   html[data-theme=papier] .chip-btn.join-btn.joined { color: #1f6a35; border-color: #7bbd8c; background: #e0f2e5; }
   html[data-theme=papier] .shift-time, html[data-theme=papier] .tag.shift-tag { background: var(--acc-l); color: var(--acc-d); }
-  html[data-theme=papier] .person { background: var(--acc-l); border: 1px solid var(--acc-m); }
+  html[data-theme=papier] .person { background: var(--acc-l); }
   html[data-theme=papier] .person.me { background: var(--acc-m); outline: 1px solid var(--acc); }
-  html[data-theme=papier] .tier-chip { background: #fffdf6; border: 2px solid var(--acc-m); }
+  html[data-theme=papier] .tier-chip { background: #fffdf6; border: 1px solid var(--acc-m); }
   html[data-theme=papier] .tier-zone.over, html[data-theme=papier] .tier-row.target .tier-zone { background: var(--acc-m); }
   html[data-theme=papier] .tier-bar { background: var(--acc-l); border-color: var(--acc); }
   html[data-theme=papier] .tier-float { box-shadow: 0 8px 18px rgba(44,38,30,.3); }
@@ -621,7 +616,7 @@
   html[data-theme=papier] .swatch { box-shadow: 0 0 0 1px rgba(44,38,30,.25) inset; }
   html[data-theme=papier] .swatch-custom::-webkit-color-swatch { border-color: rgba(44,38,30,.35); }
   html[data-theme=papier] .swatch-custom::-moz-color-swatch { border-color: rgba(44,38,30,.35); }
-  html[data-theme=papier] #toast { background: #2c261e; color: #fdf7e2; border-color: #2c261e; box-shadow: 4px 4px 0 var(--acc); }
+  html[data-theme=papier] #toast { background: #2c261e; color: #fdf7e2; border-color: #2c261e; box-shadow: 0 8px 24px rgba(44,38,30,.3); }
   html[data-theme=papier] .server-link a { color: var(--acc-d); }
   html[data-theme=papier] .or-line::before, html[data-theme=papier] .or-line::after { background: var(--acc-m); }
   html[data-theme=papier] .edge-fade { background: linear-gradient(to bottom, transparent 0%, var(--edge) 100%); }
@@ -635,10 +630,10 @@
   .theme-opt.sel { border-color: var(--pink); background: var(--sel); }
   .theme-prev { width: 100%; height: 54px; border-radius: 8px; border: 2px solid rgba(255,255,255,.2); }
   .theme-prev.bunt { background: radial-gradient(circle at 20% 30%, #7c3aed, transparent 60%), radial-gradient(circle at 80% 70%, #db2777, transparent 55%), radial-gradient(circle at 60% 20%, #f97316, transparent 45%), #1b1236; }
-  .theme-prev.papier { background: linear-gradient(#deb234 0 30%, #fffcf2 30%); border-color: #2c261e; box-shadow: 3px 3px 0 #deb234; }
-  html[data-theme=papier] .theme-opt { background: #fffdf6; border-color: var(--acc-m); }
-  html[data-theme=papier] .theme-opt.sel { border-color: #2c261e; background: var(--acc-l); }
-  html[data-theme=papier] .theme-prev.papier { background: linear-gradient(var(--acc) 0 30%, #fffcf2 30%); box-shadow: 3px 3px 0 var(--acc); }
+  .theme-prev.papier { background: linear-gradient(#deb234 0 30%, #fffcf2 30%); border-color: #e6dcc0; }
+  html[data-theme=papier] .theme-opt { background: #fffdf6; border-color: var(--acc-l); }
+  html[data-theme=papier] .theme-opt.sel { border-color: var(--acc); background: var(--acc-l); }
+  html[data-theme=papier] .theme-prev.papier { background: linear-gradient(var(--acc) 0 30%, #fffcf2 30%); }
 </style>
 </head>
 <body>
@@ -966,7 +961,8 @@
 </dialog>
 
 <dialog id="themeDialog" class="glass">
-  <h2>🎨 Design</h2>
+  <h2 id="themeTitle">🎨 Design</h2>
+  <p class="hint hidden" id="themeIntro" style="margin:0 0 12px">Such dir aus, wie die App aussehen soll. Das kannst du später jederzeit ändern: 👤 Mein Konto → 🎨 Design (oder auf der Startseite unten).</p>
   <div class="theme-opts" id="themeOpts">
     <button type="button" class="theme-opt" data-theme-pick="bunt"><span class="theme-prev bunt"></span>🌈 Bunt<small>Dunkel mit Farbverlauf</small></button>
     <button type="button" class="theme-opt" data-theme-pick="papier"><span class="theme-prev papier"></span>📜 Papier<small>Hell, wie die PDF-Exporte</small></button>
@@ -1127,7 +1123,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-16';
+const APP_BUILD = '2026-12-16-17';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -2389,7 +2385,7 @@ function renderThemeDialog() {
   $('#themeSwatches').innerHTML = PDF_COLORS.map(([c, n]) => `<button type="button" class="swatch ${c === cur ? 'sel' : ''}" data-color="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')
     + `<input type="color" class="swatch-custom" id="themeCustom" value="${cur}" title="Eigene Farbe" aria-label="Eigene Farbe" ${preset ? '' : 'style="outline:3px solid currentColor;outline-offset:2px"'}>`;
 }
-function openThemeDialog() { $('#acctDialog').close(); renderThemeDialog(); $('#themeDialog').showModal(); }
+function openThemeDialog() { $('#acctDialog').close(); $('#themeIntro').classList.add('hidden'); $('#themeTitle').textContent = '🎨 Design'; renderThemeDialog(); $('#themeDialog').showModal(); }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-action=theme]'); if (!t) return;
   e.preventDefault(); openThemeDialog();
@@ -2401,6 +2397,16 @@ $('#themeOpts').addEventListener('click', (e) => {
 $('#themeSwatches').addEventListener('click', (e) => { const b = e.target.closest('.swatch'); if (!b) return; store.set('pdfAccent', b.dataset.color); applyTheme(); renderThemeDialog(); });
 $('#themeSwatches').addEventListener('input', (e) => { if (e.target.id === 'themeCustom') { store.set('pdfAccent', e.target.value); applyTheme(); document.querySelectorAll('#themeSwatches .swatch').forEach((b) => b.classList.remove('sel')); } });
 $('#themeClose').addEventListener('click', () => $('#themeDialog').close());
+$('#themeDialog').addEventListener('close', () => { store.set('themeAsked', '1'); $('#themeIntro').classList.add('hidden'); $('#themeTitle').textContent = '🎨 Design'; });
+// Beim ersten Öffnen einmal fragen (danach nur noch über Mein Konto / Startseite)
+if (store.get('themeAsked') !== '1') {
+  setTimeout(() => {
+    const open = document.querySelector('dialog[open]');
+    if (open || store.get('themeAsked') === '1') return;
+    $('#themeTitle').textContent = '🎨 Welches Design?'; $('#themeIntro').classList.remove('hidden');
+    renderThemeDialog(); $('#themeDialog').showModal();
+  }, 900);
+}
 $('#pdfCancel').addEventListener('click', () => $('#pdfDialog').close());
 $('#pdfFontClear').addEventListener('click', () => { store.set('pdfFont', null); store.set('pdfFontName', null); renderPdfDialog(); });
 $('#pdfFontFile').addEventListener('change', async (e) => {

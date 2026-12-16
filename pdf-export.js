@@ -23,7 +23,7 @@
   const LH = (pt) => pt * 0.3528 * 1.3; // Zeilenhöhe in mm
 
   // Nur Zeichen, die in der eingebetteten Schrift vorhanden sind (Emoji u. Ä. werden weggelassen)
-  const SAFE = /[^ -~\u00A0-\u024F\u0400-\u04FF\u2010-\u2027\u2030\u2039\u203A\u20AC\u2190-\u2193\u2212\n]/gu;
+  const SAFE = /[^ -~\u00A0-\u024F\u2010-\u2027\u2030\u2039\u203A\u20AC\u2190-\u2193\u2212\n]/gu;
   const clean = (s) => String(s ?? '').replace(SAFE, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
   const emojiOf = (label) => (String(label || '').match(/^\p{Extended_Pictographic}\uFE0F?/u) || [''])[0];
 
@@ -127,7 +127,7 @@
     const { jsPDF } = window.jspdf;
     const base = (ctx.base || '') + 'vendor/fonts/';
     const v = ctx.version ? '?v=' + encodeURIComponent(ctx.version) : '';
-    const [reg, bold] = await Promise.all([bytesOf(base + 'Roboto-Regular.ttf' + v), bytesOf(base + 'Roboto-Bold.ttf' + v)]);
+    const [reg, bold] = await Promise.all([bytesOf(base + 'PlusJakartaSans-Regular.ttf' + v), bytesOf(base + 'PlusJakartaSans-Bold.ttf' + v)]);
     // Pixel-Schrift: Minecraftia (liegt im Repo, CC BY-SA) – sonst Pixelify Sans
     const okFont = async (f) => { const b = await bytesOf(base + f + v).catch(() => null); return isTtf(b) ? b : null; };
     const mcia = await okFont('Minecraftia.ttf');
@@ -136,8 +136,8 @@
 
     const logo = await logoPng(ctx.base || '', v);
     const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
-    doc.addFileToVFS('Roboto-Regular.ttf', b64(reg)); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
-    doc.addFileToVFS('Roboto-Bold.ttf', b64(bold)); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
+    doc.addFileToVFS('PlusJakartaSans-Regular.ttf', b64(reg)); doc.addFont('PlusJakartaSans-Regular.ttf', 'Jakarta', 'normal');
+    doc.addFileToVFS('PlusJakartaSans-Bold.ttf', b64(bold)); doc.addFont('PlusJakartaSans-Bold.ttf', 'Jakarta', 'bold');
     doc.addFileToVFS('Pixel.ttf', b64(pixel)); doc.addFont('Pixel.ttf', 'Pixel', 'bold');
     const title = clean(list.title) || 'Liste';
     doc.setProperties({ title, creator: 'WerMachtWas' });
@@ -145,7 +145,7 @@
     const fill = (c) => doc.setFillColor(c[0], c[1], c[2]);
     const stroke = (c) => doc.setDrawColor(c[0], c[1], c[2]);
     const color = (c) => doc.setTextColor(c[0], c[1], c[2]);
-    const font = (style, size) => { doc.setFont('Roboto', style); doc.setFontSize(size); };
+    const font = (style, size) => { doc.setFont('Jakarta', style); doc.setFontSize(size); };
     // Pixel-Text: jede Schrift hat andere Größe/Lage -> Ausgleich, damit alle gleich sitzen wie Pixelify Sans
     const PX = { Pixel: customPixel ? { scale: .78, top: -.23 } : { scale: 1, top: .0715 } };
     let pdy = 0;
