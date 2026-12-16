@@ -84,6 +84,7 @@ wenn sie nichts findet.
 
 ## Eingebundene Software
 - `vendor/jspdf.umd.min.js`: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2, MIT-Lizenz (`vendor/jspdf-LICENSE.txt`)
+- `vendor/fonts/Caveat-SemiBold.ttf`: [Caveat](https://github.com/googlefonts/caveat) (Handschrift für die Namen in den Plätzen der Schicht-/Mitmach-PDFs, auf Latein verkleinert), SIL Open Font License 1.1, siehe `vendor/fonts/OFL-Caveat.txt`
 - `vendor/fonts/PlusJakartaSans-*.ttf`: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (Text im PDF; passt zur Schrift des Logos; auf Latein verkleinert), SIL Open Font License 1.1, siehe `vendor/fonts/OFL-PlusJakartaSans.txt`
 - `vendor/fonts/Minecraftia.ttf`: [Minecraftia](http://www.andrewtyler.net) von Andrew Tyler, Creative Commons Attribution Share Alike
 - `vendor/fonts/PixelifySans-Bold.ttf`: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-PixelifySans.txt`)

@@ -132,6 +132,8 @@
     const okFont = async (f) => { const b = await bytesOf(base + f + v).catch(() => null); return isTtf(b) ? b : null; };
     const mcia = await okFont('Minecraftia.ttf');
     const customPixel = !!mcia;
+    const handB = await okFont('Caveat-SemiBold.ttf'); // Handschrift für die Namen in den Plätzen (optional)
+    const handSet = handB ? cmapSet(handB) : null;
     const pixel = mcia || await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
 
     const logo = await logoPng(ctx.base || '', v);
@@ -139,6 +141,7 @@
     doc.addFileToVFS('PlusJakartaSans-Regular.ttf', b64(reg)); doc.addFont('PlusJakartaSans-Regular.ttf', 'Jakarta', 'normal');
     doc.addFileToVFS('PlusJakartaSans-Bold.ttf', b64(bold)); doc.addFont('PlusJakartaSans-Bold.ttf', 'Jakarta', 'bold');
     doc.addFileToVFS('Pixel.ttf', b64(pixel)); doc.addFont('Pixel.ttf', 'Pixel', 'bold');
+    if (handB && handSet) { doc.addFileToVFS('Caveat-SemiBold.ttf', b64(handB)); doc.addFont('Caveat-SemiBold.ttf', 'Hand', 'normal'); }
     const title = clean(list.title) || 'Liste';
     doc.setProperties({ title, creator: 'WerMachtWas' });
 
@@ -322,7 +325,11 @@
         const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * SROW, lw = cw - 3;
         hline(cx, cy + SROW - .6, cx + lw, i < names.length ? C.mute : [200, 190, 160], .2);
         font('normal', 7); color(C.mute); doc.text(String(i + 1), cx, cy + 1.8, { baseline: 'top' });
-        if (i < names.length) { font('normal', 9.5); color(C.ink); doc.text(fit(names[i], lw - 6), cx + 5, cy + 1.1, { baseline: 'top' }); }
+        if (i < names.length) {
+          const nm = names[i], hand = handSet && [...nm].every((ch) => ch === ' ' || handSet.has(ch.codePointAt(0)));
+          if (hand) { doc.setFont('Hand', 'normal'); doc.setFontSize(13); color([36, 52, 110]); doc.text(fit(nm, lw - 6), cx + 5, cy + .1, { baseline: 'top' }); }
+          else { font('normal', 9.5); color(C.ink); doc.text(fit(nm, lw - 6), cx + 5, cy + 1.1, { baseline: 'top' }); }
+        }
       }
     }
     function countCell(item, names, xr, yy) {
