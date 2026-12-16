@@ -200,11 +200,12 @@
     // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
     const tx = M + 30, tmax = W - M - tx - STAMP_W;
     // eigene Titel-Schrift des Nutzers (als Bild gezeichnet) – sonst Pixel-Schrift aus dem Repo
-    let timg = null, subY = null;
+    let timg = null, subY = null, titleY0 = 13;
     if (ctx.titleFont) { try { timg = await titleImage(clean(title), ctx.titleFont, tmax, { text: C.onAccent, shadow: C.onShadow }); } catch { timg = null; } }
     if (timg) {
       // Oberkante der Großbuchstaben liegt wie bei der Pixel-Schrift (ca. 1,7 mm unter dem Titelanfang)
-      const capTop = 9 + (timg.lines === 1 ? 4 : 0) + 1.7;
+      titleY0 = 9 + (timg.lines === 1 ? 4 : 0);
+      const capTop = titleY0 + 1.7;
       doc.addImage(timg.png, 'PNG', tx - timg.pad, capTop - timg.pad, timg.w, timg.h);
       subY = capTop - timg.pad + timg.h - timg.pad + 1.6;
     } else {
@@ -212,7 +213,7 @@
       let tsize = 24, tlines;
       for (; tsize >= 14; tsize -= 2) { pfont(tsize); tlines = wrap(T, tmax); if (tlines.length <= 2) break; }
       pfont(tsize); tlines = wrap(T, tmax).slice(0, 2);
-      let ty = 9 + (tlines.length === 1 ? 4 : 0);
+      let ty = 9 + (tlines.length === 1 ? 4 : 0); titleY0 = ty;
       for (const ln of tlines) {
         color(C.onShadow); ptext(ln, tx + .55, ty + .55);
         color(C.onAccent); ptext(ln, tx, ty);
@@ -220,16 +221,18 @@
       }
       subY = ty + .6;
     }
+    const subLineY = Math.min(subY ?? BAND - 8.5, BAND - 8.5);
     font('bold', 10); color(C.onAccent);
-    doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, Math.min(subY ?? BAND - 8.5, BAND - 8.5), { baseline: 'top' });
+    doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, subLineY, { baseline: 'top' });
     if (pct !== null) { // Fortschritts-Anzeige rechts im Kopf (Stil wählbar: ctx.stamp = 'text' | 'pill')
       const big = `${Math.round(pct * 100)}%`, style = ctx.stamp === 'pill' ? 'pill' : 'text', xr = W - M;
       if (style === 'text') {
-        pfont(26); const w1 = tw(big);
-        color(C.onShadow); ptext(big, xr - w1 + .5, 11.5 + .5); color(C.onAccent); ptext(big, xr - w1, 11.5);
-        pfont(8); color(C.onAccent); ptext(pctLabel, xr, 25, { align: 'right' });
+        // Zahl auf Höhe des Titels, Beschriftung auf Höhe des Untertitels
+        pfont(24); const w1 = tw(big);
+        color(C.onShadow); ptext(big, xr - w1 + .55, titleY0 + .55); color(C.onAccent); ptext(big, xr - w1, titleY0);
+        font('bold', 10); color(C.onAccent); doc.text(pctLabel, xr, subLineY, { align: 'right', baseline: 'top' });
       } else if (style === 'pill') {
-        pfont(13); const w1 = tw(big); pfont(7); const w2 = tw(pctLabel), pw = w1 + w2 + 13, ph = 11.5, px = xr - pw, py = 14.5;
+        pfont(13); const w1 = tw(big); pfont(7); const w2 = tw(pctLabel), pw = w1 + w2 + 13, ph = 11.5, px = xr - pw, py = titleY0 + 1;
         fill(C.goldDark); doc.roundedRect(px + .6, py + .6, pw, ph, ph / 2, ph / 2, 'F');
         fill(C.dark); doc.roundedRect(px, py, pw, ph, ph / 2, ph / 2, 'F');
         pfont(13); color(C.gold); ptext(big, px + 5, py + 3.3); pfont(7); color(C.cream); ptext(pctLabel, px + 8 + w1, py + 4.6);
