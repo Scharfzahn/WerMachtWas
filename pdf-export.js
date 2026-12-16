@@ -392,6 +392,11 @@
       font('normal', 8); color(C.mute);
       doc.text(clean(`WerMachtWas  ·  ${ctx.server ? ctx.server + '  ·  ' : ''}${title}`), M + 8, H - 10.4, { baseline: 'top' });
       doc.text(`Seite ${p} von ${pages}`, W - M, H - 10.4, { align: 'right', baseline: 'top' });
+      // Urheberrecht + Schrift-Quellenangabe (CC BY-SA verlangt Namensnennung)
+      font('normal', 6.8); color(C.mute);
+      const yr = Math.max(2026, new Date().getFullYear());
+      doc.text(clean(`\u00A9 ${yr === 2026 ? 2026 : '2026\u2013' + yr} CraftCode Studios  \u00B7  WerMachtWas  \u00B7  nur f\u00FCr nicht-kommerzielle Nutzung`), M, H - 5.6, { baseline: 'top' });
+      doc.text(customPixel ? 'Schrift: Minecraftia \u00A9 Andrew Tyler (CC BY-SA)' : 'Schrift: Pixelify Sans (OFL)', W - M, H - 5.6, { align: 'right', baseline: 'top' });
     }
 
     const slug = title.normalize('NFD').replace(/[\u0300-\u036F]/g, '').replace(/\u00DF/g, 'ss').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'Liste';
