@@ -229,8 +229,11 @@
       if (style === 'text') {
         // Zahl auf Höhe des Titels, Beschriftung auf Höhe des Untertitels
         pfont(24); const w1 = tw(big);
-        color(C.onShadow); ptext(big, xr - w1 + .55, titleY0 + .55); color(C.onAccent); ptext(big, xr - w1, titleY0);
-        font('bold', 10); color(C.onAccent); doc.text(pctLabel, xr, subLineY, { align: 'right', baseline: 'top' });
+        const bd = ctx.statBold !== false; // fett: Pixelzahl mit Kontur verdickt, Beschriftung fett
+        const strong = (x, yy) => { if (bd) { doc.setLineWidth(.45); } ptext(big, x, yy, bd ? { renderingMode: 'fillThenStroke' } : {}); };
+        color(C.onShadow); stroke(C.onShadow); strong(xr - w1 + .55, titleY0 + .55);
+        color(C.onAccent); stroke(C.onAccent); strong(xr - w1, titleY0);
+        font(bd ? 'bold' : 'normal', 10); color(C.onAccent); doc.text(pctLabel, xr, subLineY, { align: 'right', baseline: 'top' });
       } else if (style === 'pill') {
         pfont(13); const w1 = tw(big); pfont(7); const w2 = tw(pctLabel), pw = w1 + w2 + 13, ph = 11.5, px = xr - pw, py = titleY0 + 1;
         fill(C.goldDark); doc.roundedRect(px + .6, py + .6, pw, ph, ph / 2, ph / 2, 'F');
