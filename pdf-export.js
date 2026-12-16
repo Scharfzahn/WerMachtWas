@@ -197,12 +197,13 @@
     // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
     const tx = M + 30, tmax = W - M - tx - STAMP_W;
     // eigene Titel-Schrift des Nutzers (als Bild gezeichnet) – sonst Pixel-Schrift aus dem Repo
-    let timg = null;
+    let timg = null, subY = null;
     if (ctx.titleFont) { try { timg = await titleImage(clean(title), ctx.titleFont, tmax, { text: C.onAccent, shadow: C.onShadow }); } catch { timg = null; } }
     if (timg) {
       // Oberkante der Großbuchstaben liegt wie bei der Pixel-Schrift (ca. 1,7 mm unter dem Titelanfang)
       const capTop = 9 + (timg.lines === 1 ? 4 : 0) + 1.7;
       doc.addImage(timg.png, 'PNG', tx - timg.pad, capTop - timg.pad, timg.w, timg.h);
+      subY = capTop - timg.pad + timg.h - timg.pad + 1.6;
     } else {
       const T = ptxt(title).toUpperCase();
       let tsize = 24, tlines;
@@ -214,9 +215,10 @@
         color(C.onAccent); ptext(ln, tx, ty);
         ty += LH(tsize) - .5;
       }
+      subY = ty + .6;
     }
     font('bold', 10); color(C.onAccent);
-    doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, BAND - 8.5, { baseline: 'top' });
+    doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, Math.min(subY ?? BAND - 8.5, BAND - 8.5), { baseline: 'top' });
     if (pct !== null) { // gedrehter „Stempel“ mit Prozentzahl
       const cxs = W - M - 15, cys = 19, ang = 7 * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang), hw = 14, hh = 9.5;
       const P = (u, v) => [cxs + u * cs + v * sn, cys - u * sn + v * cs]; // lokal (u rechts, v unten) -> Seite (gegen den Uhrzeigersinn gedreht)
@@ -225,9 +227,9 @@
       doc.lines([[q[1][0] - q[0][0], q[1][1] - q[0][1]], [q[2][0] - q[1][0], q[2][1] - q[1][1]], [q[3][0] - q[2][0], q[3][1] - q[2][1]]], q[0][0], q[0][1], [1, 1], 'F', true);
       poly(0, C.dark, .7); poly(-1.3, C.goldDark, .3);
       const big = `${Math.round(pct * 100)}%`;
-      pfont(17); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -6.4);
+      pfont(17); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -4.6);
       doc.text(big, pb[0], pb[1] + pdy, { baseline: 'top', angle: 7 });
-      pfont(7.5); color(C.goldDark); const lw2 = tw(pctLabel), pl = P(-lw2 / 2, 3.6);
+      pfont(7.5); color(C.goldDark); const lw2 = tw(pctLabel), pl = P(-lw2 / 2, 1.9);
       doc.text(pctLabel, pl[0], pl[1] + pdy, { baseline: 'top', angle: 7 });
     }
 

@@ -565,9 +565,12 @@
   html[data-theme=papier] .search input, html[data-theme=papier] .slug-row input { border: 0; }
   html[data-theme=papier] .slug-row { border: 2px solid var(--border); background: #fffdf6; }
   html[data-theme=papier] dialog h2 { font-family: var(--font); font-weight: 800; font-size: 1.25rem; }
-  html[data-theme=papier] .btn { background: var(--acc); color: var(--on-acc); border: 0; border-radius: 12px; box-shadow: none; font-weight: 800; }
-  html[data-theme=papier] .btn:hover { box-shadow: 0 4px 12px rgba(44,38,30,.18); transform: translateY(-1px); }
-  html[data-theme=papier] .btn:active { transform: scale(.98); box-shadow: none; }
+  html[data-theme=papier] .btn {
+    background: var(--acc); color: var(--on-acc); border: 2px solid #2c261e; border-radius: 10px;
+    box-shadow: 0 4px 0 #2c261e; font-family: var(--pix); font-size: .78rem; font-weight: 400; letter-spacing: .01em;
+  }
+  html[data-theme=papier] .btn:hover { box-shadow: 0 5px 0 #2c261e; transform: translateY(-1px); }
+  html[data-theme=papier] .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2c261e; }
   html[data-theme=papier] .sp-btn { color: #fff; background: #7866f0; }
   html[data-theme=papier] .chip-btn { background: var(--acc-l); border: 1px solid var(--border); color: var(--text); font-weight: 700; }
   html[data-theme=papier] .chip-btn:hover { background: var(--acc-m); color: var(--text); }
@@ -1123,7 +1126,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-17';
+const APP_BUILD = '2026-12-16-18';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
