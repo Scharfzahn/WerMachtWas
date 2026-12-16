@@ -446,7 +446,9 @@
   li.group.joined { border-color: rgba(52,211,153,.4); }
   .shift-time { font-size: .85rem; font-weight: 800; color: #fbbf24; background: rgba(251,191,36,.14); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
   .tag.shift-tag { background: rgba(251,191,36,.14); color: #fcd34d; margin-top: 4px; }
-  li.group.shift .group-name { font-size: 1rem; }
+  .shift-head { flex-wrap: wrap; gap: 6px; }
+  .shift-head .group-count { margin-left: auto; }
+  .shift-name { display: block; margin-top: 10px; font-size: 1.1rem; overflow-wrap: anywhere; }
   .shift-bar { height: 6px; border-radius: 99px; background: rgba(0,0,0,.3); margin: 10px 0 0; overflow: hidden; }
   .shift-bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fbbf24, #34d399); transition: width .4s; }
   .shift-form { display: grid; grid-template-columns: 1fr 1fr 74px; gap: 8px; }
@@ -1237,7 +1239,7 @@ function groupsBodyHtml(l, items, admin) {
       </form>` : ''}`;
 }
 
-const fmtShift = (i) => `🕗 ${i.time_from}–${i.time_to}`;
+const fmtShift = (i) => `${i.time_from}–${i.time_to}`;
 const lastShiftTo = {};
 function shiftsBodyHtml(l, items, admin) {
   const sorted = [...items].sort((a, b) => (a.time_from || '99').localeCompare(b.time_from || '99') || a.created_at.localeCompare(b.created_at));
@@ -1246,16 +1248,16 @@ function shiftsBodyHtml(l, items, admin) {
     const mineIn = su.some((g) => g.mine);
     const full = i.capacity != null && su.length >= i.capacity;
     const open = i.capacity != null ? Math.max(i.capacity - su.length, 0) : null;
-    const count = i.capacity != null ? `${su.length}/${i.capacity}` : `${su.length} dabei`;
+    const count = i.capacity != null ? `${su.length}/${i.capacity}` : `👤 ${su.length}`;
     return `
       <li class="group shift ${mineIn ? 'joined' : ''} ${full ? 'full' : ''}" data-item="${i.id}">
-        <div class="group-head">
+        <div class="group-head shift-head">
           <span class="shift-time">${fmtShift(i)}</span>
-          <b class="group-name">${esc(i.what)}</b>
           <span class="group-count">${count}</span>
           ${admin ? `<button class="cat-chip" data-action="editShift" title="Schicht bearbeiten">✏️</button>
             <button class="del" data-action="delItem" title="Schicht löschen">✕</button>` : ''}
         </div>
+        <b class="shift-name">${esc(i.what)}</b>
         ${i.capacity != null ? `<div class="shift-bar"><div style="width:${Math.min(100, Math.round(su.length / i.capacity * 100))}%"></div></div>` : ''}
         <div class="group-people">${su.map((g) => `<span class="person ${g.mine ? 'me' : ''}"><span class="avatar" style="background:${colorFor(g.name)}">${esc(initials(g.name))}</span>${esc(g.name)}${g.verified ? `<span class="vchk" title="Echter Name aus dem Schulplaner">✓</span>` : ''}${admin ? `<button class="kick" data-action="kick" data-signup="${g.id}" title="Austragen">×</button>` : ''}</span>`).join('')
           || `<span class="hint">Noch niemand${open != null ? ` – ${open} ${open === 1 ? 'Platz' : 'Plätze'} frei` : ''}</span>`}
