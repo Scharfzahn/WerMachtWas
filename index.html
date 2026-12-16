@@ -444,6 +444,16 @@
   .join-btn { width: 100%; padding: 11px; }
   .chip-btn.join-btn.joined { color: #6ee7b7; border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
   li.group.joined { border-color: rgba(52,211,153,.4); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset; padding: 0; }
+  .swatch.sel { border-color: #fff; transform: scale(1.12); }
+  .swatch-custom { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .swatch-custom { -webkit-appearance: none; appearance: none; overflow: hidden; }
+  .swatch-custom::-webkit-color-swatch-wrapper { padding: 0; }
+  .swatch-custom::-webkit-color-swatch { border: 3px solid rgba(255,255,255,.5); border-radius: 50%; }
+  .swatch-custom::-moz-color-swatch { border: 3px solid rgba(255,255,255,.5); border-radius: 50%; }
+  .font-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .font-row .name { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; font-size: .85rem; color: var(--muted); }
   .shift-time { font-size: .85rem; font-weight: 800; color: #fbbf24; background: rgba(251,191,36,.14); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
   .tag.shift-tag { background: rgba(251,191,36,.14); color: #fcd34d; margin-top: 4px; }
   .shift-head { flex-wrap: wrap; gap: 6px; }
@@ -754,6 +764,26 @@
   </form>
 </dialog>
 
+<dialog id="pdfDialog" class="glass">
+  <form id="pdfForm" method="dialog">
+    <h2>📄 PDF erstellen</h2>
+    <div class="field-label">Akzentfarbe</div>
+    <div class="swatches" id="pdfSwatches"></div>
+    <div class="field-label">Titel-Schrift <span class="hint">(optional)</span></div>
+    <div class="font-row">
+      <label class="chip-btn" style="cursor:pointer">Datei wählen …<input type="file" id="pdfFontFile" accept=".ttf,.otf,font/ttf,font/otf" hidden></label>
+      <span class="name" id="pdfFontName"></span>
+      <button type="button" class="chip-btn" id="pdfFontClear">Entfernen</button>
+    </div>
+    <div class="hint">Eigene .ttf/.otf-Schrift nur für den Titel (z. B. eine Pixel-Schrift). Sie bleibt in diesem Browser, wird nirgends hochgeladen und steckt nicht im PDF – der Titel wird als Bild gesetzt. Bitte nur Schriften nehmen, deren Lizenz das erlaubt. Fehlende Umlaute werden zu AE/OE/UE.</div>
+    <div class="error" id="pdfError"></div>
+    <div class="dialog-actions">
+      <button type="button" class="chip-btn" id="pdfCancel">Abbrechen</button>
+      <button type="submit" class="btn" id="pdfGo">PDF speichern</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="shiftDialog" class="glass">
   <form id="shiftForm">
     <h2>✏️ Schicht bearbeiten</h2>
@@ -947,7 +977,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-6';
+const APP_BUILD = '2026-12-16-8';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -2188,13 +2218,46 @@ function loadScript(src) {
     document.head.appendChild(el);
   });
 }
+const PDF_COLORS = [['#deb234', 'Gold'], ['#e8863a', 'Orange'], ['#d2574f', 'Rot'], ['#d9738f', 'Rosa'], ['#8b6bd0', 'Violett'], ['#4c86c8', 'Blau'], ['#3aa0a0', 'Türkis'], ['#5ba05b', 'Grün'], ['#6b6b73', 'Grau']];
+let pdfList = null;
+const pdfAccent = () => store.get('pdfAccent') || PDF_COLORS[0][0];
+function renderPdfDialog() {
+  const cur = pdfAccent().toLowerCase(), preset = PDF_COLORS.some(([c]) => c === cur);
+  $('#pdfSwatches').innerHTML = PDF_COLORS.map(([c, n]) => `<button type="button" class="swatch ${c === cur ? 'sel' : ''}" data-color="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')
+    + `<input type="color" class="swatch-custom" id="pdfCustom" value="${cur}" title="Eigene Farbe" aria-label="Eigene Farbe" ${preset ? '' : 'style="outline:3px solid #fff;outline-offset:2px"'}>`;
+  $('#pdfFontName').textContent = store.get('pdfFont') ? `✓ ${store.get('pdfFontName') || 'Eigene Schrift'}` : 'Keine – Standard-Pixelschrift';
+  $('#pdfFontClear').classList.toggle('hidden', !store.get('pdfFont'));
+}
+function openPdfDialog(list) { pdfList = list; $('#pdfError').textContent = ''; renderPdfDialog(); $('#pdfDialog').showModal(); }
+$('#pdfSwatches').addEventListener('click', (e) => { const b = e.target.closest('.swatch'); if (!b) return; store.set('pdfAccent', b.dataset.color); renderPdfDialog(); });
+$('#pdfSwatches').addEventListener('input', (e) => { if (e.target.id === 'pdfCustom') { store.set('pdfAccent', e.target.value); document.querySelectorAll('#pdfSwatches .swatch').forEach((b) => b.classList.remove('sel')); } });
+$('#pdfCancel').addEventListener('click', () => $('#pdfDialog').close());
+$('#pdfFontClear').addEventListener('click', () => { store.set('pdfFont', null); store.set('pdfFontName', null); renderPdfDialog(); });
+$('#pdfFontFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  $('#pdfError').textContent = '';
+  if (f.size > 1024 * 1024) return void ($('#pdfError').textContent = 'Die Schriftdatei ist zu groß (max. 1 MB).');
+  const b = new Uint8Array(await f.arrayBuffer());
+  const magic = String.fromCharCode(b[0], b[1], b[2], b[3]);
+  if (!(magic === '\u0000\u0001\u0000\u0000' || magic === 'true' || magic === 'OTTO')) return void ($('#pdfError').textContent = 'Das ist keine .ttf- oder .otf-Schrift.');
+  let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  try { localStorage.setItem('pdfFont', btoa(bin)); store.set('pdfFontName', f.name.replace(/\.[^.]+$/, '')); }
+  catch { return void ($('#pdfError').textContent = 'Die Schrift konnte nicht gespeichert werden (Speicher voll).'); }
+  renderPdfDialog();
+});
+$('#pdfForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#pdfGo'); $('#pdfDialog').close();
+  await exportPdf(pdfList, btn);
+});
+
 async function exportPdf(list, btn) {
   const label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ PDF …';
   try {
     await loadScript('vendor/jspdf.umd.min.js'); await loadScript('pdf-export.js');
     const plain = (i) => CAT_LABEL[catOf(i)];
     await window.exportListPdf(list, {
-      base: BASE, version: APP_BUILD, server: serverInfo?.name || '',
+      base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), titleFont: store.get('pdfFont') || '',
       emoji: list.emoji || (list.kind === 'info' ? '📌' : list.kind === 'groups' ? '👥' : list.kind === 'shifts' ? '🕗' : emojiFor(list.title)),
       fmtDate, catLabel: plain, categories: CATS.map((c) => c.label),
     });
@@ -2338,7 +2401,7 @@ $('#lists').addEventListener('click', async (e) => {
   const itemId = el.closest('[data-item]')?.dataset.item;
   try {
     if (action === 'exportPdf') {
-      return exportPdf(list, el);
+      return openPdfDialog(list);
     } else if (action === 'editList') {
       return openListDialog(list);
     } else if (action === 'delList') {

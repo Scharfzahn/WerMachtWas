@@ -1,8 +1,9 @@
 // PDF-Export einer Liste (läuft komplett im Browser, nichts wird hochgeladen).
 // Wird erst beim ersten Klick auf „📄 PDF“ nachgeladen (zusammen mit vendor/jspdf.umd.min.js).
-// Aufruf: window.exportListPdf(list, { server, emoji, fmtDate(str), catLabel(item), categories, base, version })
+// Aufruf: window.exportListPdf(list, { server, emoji, fmtDate(str), catLabel(item), categories, base, version, accent: '#rrggbb', titleFont: base64 (optional) })
 // Gestaltung: heller Grund, goldener Kopf mit Pixel-Titel, Kennzahlen-Kästchen, Tabelle mit Streifenzeilen.
-// Pixel-Schrift: vendor/fonts/Minecraftia.ttf (oder MinecraftTen.ttf), falls vorhanden - sonst Pixelify Sans.
+// Pixel-Schrift: vendor/fonts/Minecraftia.ttf, sonst Pixelify Sans. Optional: eigene Titel-Schrift des Nutzers (bleibt im Browser,
+// wird nur zum Zeichnen des Titels als Bild benutzt und steckt nicht im PDF).
 (function () {
   const W = 210, H = 297, M = 14, FOOT = 20;
   const C = {
@@ -10,7 +11,15 @@
     ink: [44, 38, 30], mute: [128, 120, 106], line: [232, 224, 200], dark: [44, 38, 30],
     green: [44, 122, 62], red: [178, 56, 52],
   };
-  const TEN_CHARS = /^[ -~\u00A0\u00A9\u00AE\u00B0\u00B6\u0192\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u2122]*$/;
+  const DEFAULT_ACCENT = [222, 178, 52];
+  const mixc = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  function applyAccent(hex) { // Akzentfarbe -> Kopf, Rahmen, Streifen, Linien
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    const a = m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : DEFAULT_ACCENT;
+    C.gold = a; C.goldDark = a.map((v) => Math.round(v * .55)); C.cream = mixc(a, [255, 255, 255], .9); C.line = mixc(a, [255, 255, 255], .72);
+    const light = (.299 * a[0] + .587 * a[1] + .114 * a[2]) / 255 > .72; // sehr helle Farbe -> dunkle Schrift im Kopf
+    C.onAccent = light ? C.ink : C.paper; C.onShadow = light ? mixc(a, [255, 255, 255], .55) : C.goldDark;
+  }
   const LH = (pt) => pt * 0.3528 * 1.3; // Zeilenhöhe in mm
 
   // Nur Zeichen, die in der eingebetteten Schrift vorhanden sind (Emoji u. Ä. werden weggelassen)
@@ -46,14 +55,71 @@
     return (emojiCache[emoji] = url);
   }
 
+  // Zeichen, die eine TTF/OTF-Schrift enthält (cmap-Tabelle, Formate 4 und 12)
+  function cmapSet(b) {
+    try {
+      const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), n = dv.getUint16(4); let off = 0;
+      for (let i = 0; i < n; i++) { const o = 12 + i * 16; if (String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]) === 'cmap') { off = dv.getUint32(o + 8); break; } }
+      if (!off) return null;
+      const set = new Set(), nt = dv.getUint16(off + 2);
+      for (let i = 0; i < nt; i++) {
+        const so = off + dv.getUint32(off + 4 + i * 8 + 4), fmt = dv.getUint16(so);
+        if (fmt === 4) {
+          const x2 = dv.getUint16(so + 6), endO = so + 14, startO = endO + x2 + 2;
+          for (let k = 0; k < x2 / 2; k++) { const e = dv.getUint16(endO + k * 2), st = dv.getUint16(startO + k * 2); if (st !== 0xFFFF) for (let c = st; c <= e; c++) set.add(c); }
+        } else if (fmt === 12) {
+          const ng = dv.getUint32(so + 12);
+          for (let k = 0; k < ng; k++) { const st = dv.getUint32(so + 16 + k * 12), e = dv.getUint32(so + 20 + k * 12); for (let c = st; c <= Math.min(e, st + 0x3000); c++) set.add(c); }
+        }
+      }
+      return set;
+    } catch { return null; }
+  }
+  // Titel mit der eigenen Schrift als Bild zeichnen (so steckt die Schrift nicht im PDF). Fehlende Umlaute -> AE/OE/UE.
+  async function titleImage(text, fontB64, maxMm, colors) {
+    const bytes = Uint8Array.from(atob(fontB64), (ch) => ch.charCodeAt(0));
+    const sup = cmapSet(bytes);
+    let t = text.toUpperCase();
+    if (sup) {
+      const alt = { 'Ä': 'AE', 'Ö': 'OE', 'Ü': 'UE' };
+      t = [...t].map((ch) => (sup.has(ch.codePointAt(0)) ? ch : (alt[ch] && [...alt[ch]].every((q) => sup.has(q.codePointAt(0))) ? alt[ch] : ''))).join('');
+    }
+    t = t.replace(/ +/g, ' ').trim();
+    if (!t) return null;
+    const fam = 'PdfTitle' + Date.now();
+    const face = new FontFace(fam, bytes.buffer); await face.load(); document.fonts.add(face);
+    const PPM = 16, g = document.createElement('canvas').getContext('2d');
+    g.font = `100px "${fam}"`; const ratio = g.measureText('H').actualBoundingBoxAscent / 100;
+    if (!(ratio > 0)) return null;
+    for (let size = 24; size >= 14; size -= 2) {
+      const cap = size / 24 * 5.8 * PPM, px = cap / ratio, lh = cap * 1.6, pad = Math.ceil(1.2 * PPM);
+      g.font = `${px}px "${fam}"`;
+      const lines = []; let cur = '';
+      for (const wd of t.split(' ')) { const tryL = cur ? cur + ' ' + wd : wd; if (cur && g.measureText(tryL).width > maxMm * PPM) { lines.push(cur); cur = wd; } else cur = tryL; }
+      if (cur) lines.push(cur);
+      if (lines.length > 2 && size > 14) continue;
+      const use = lines.slice(0, 2), wpx = Math.min(Math.ceil(Math.max(...use.map((l) => g.measureText(l).width))), Math.ceil(maxMm * PPM)) + 2 * pad;
+      const c = document.createElement('canvas'); c.width = wpx; c.height = Math.ceil(pad * 2 + cap + (use.length - 1) * lh);
+      const q = c.getContext('2d'); q.font = `${px}px "${fam}"`; q.textBaseline = 'alphabetic';
+      use.forEach((l, i) => {
+        const by = pad + cap + i * lh;
+        q.fillStyle = `rgb(${colors.shadow.join(',')})`; q.fillText(l, pad + .55 * PPM, by + .55 * PPM);
+        q.fillStyle = `rgb(${colors.text.join(',')})`; q.fillText(l, pad, by);
+      });
+      return { png: c.toDataURL('image/png'), w: c.width / PPM, h: c.height / PPM, pad: pad / PPM, cap: cap / PPM, lines: use.length };
+    }
+    return null;
+  }
+
   async function exportListPdf(list, ctx) {
+    applyAccent(ctx.accent);
     const { jsPDF } = window.jspdf;
     const base = (ctx.base || '') + 'vendor/fonts/';
     const v = ctx.version ? '?v=' + encodeURIComponent(ctx.version) : '';
     const [reg, bold] = await Promise.all([bytesOf(base + 'Roboto-Regular.ttf' + v), bytesOf(base + 'Roboto-Bold.ttf' + v)]);
-    // Pixel-Schriften: Minecraftia (Zahlen, Tabellenkopf) und Minecraft Ten (Titel), falls abgelegt – sonst Pixelify Sans
+    // Pixel-Schrift: Minecraftia (liegt im Repo, CC BY-SA) – sonst Pixelify Sans
     const okFont = async (f) => { const b = await bytesOf(base + f + v).catch(() => null); return isTtf(b) ? b : null; };
-    const [mcia, mten] = await Promise.all([okFont('Minecraftia.ttf'), okFont('MinecraftTen.ttf')]);
+    const mcia = await okFont('Minecraftia.ttf');
     const customPixel = !!mcia;
     const pixel = mcia || await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
 
@@ -61,7 +127,6 @@
     doc.addFileToVFS('Roboto-Regular.ttf', b64(reg)); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
     doc.addFileToVFS('Roboto-Bold.ttf', b64(bold)); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
     doc.addFileToVFS('Pixel.ttf', b64(pixel)); doc.addFont('Pixel.ttf', 'Pixel', 'bold');
-    if (mten) { doc.addFileToVFS('Ten.ttf', b64(mten)); doc.addFont('Ten.ttf', 'Ten', 'bold'); }
     const title = clean(list.title) || 'Liste';
     doc.setProperties({ title, creator: 'WerMachtWas' });
 
@@ -70,7 +135,7 @@
     const color = (c) => doc.setTextColor(c[0], c[1], c[2]);
     const font = (style, size) => { doc.setFont('Roboto', style); doc.setFontSize(size); };
     // Pixel-Text: jede Schrift hat andere Größe/Lage -> Ausgleich, damit alle gleich sitzen wie Pixelify Sans
-    const PX = { Pixel: customPixel ? { scale: .78, top: -.23 } : { scale: 1, top: .0715 }, Ten: { scale: .9, top: .04625 } };
+    const PX = { Pixel: customPixel ? { scale: .78, top: -.23 } : { scale: 1, top: .0715 } };
     let pdy = 0;
     const pfont = (size, fam = 'Pixel') => {
       const k = PX[fam], se = size * k.scale;
@@ -111,18 +176,26 @@
     if (ep) doc.addImage(ep, 'PNG', M + 3.5, 11.5, 17, 17);
     // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
     const tx = M + 30, tmax = W - M - tx;
-    const T = ptxt(title).toUpperCase();
-    const tfam = mten && TEN_CHARS.test(T) ? 'Ten' : 'Pixel';
-    let tsize = 24, tlines;
-    for (; tsize >= 14; tsize -= 2) { pfont(tsize, tfam); tlines = wrap(T, tmax); if (tlines.length <= 2) break; }
-    pfont(tsize, tfam); tlines = wrap(T, tmax).slice(0, 2);
-    let ty = 9 + (tlines.length === 1 ? 4 : 0);
-    for (const ln of tlines) {
-      color(C.goldDark); ptext(ln, tx + .55, ty + .55);
-      color(C.paper); ptext(ln, tx, ty);
-      ty += LH(tsize) - .5;
+    // eigene Titel-Schrift des Nutzers (als Bild gezeichnet) – sonst Pixel-Schrift aus dem Repo
+    let timg = null;
+    if (ctx.titleFont) { try { timg = await titleImage(clean(title), ctx.titleFont, tmax, { text: C.onAccent, shadow: C.onShadow }); } catch { timg = null; } }
+    if (timg) {
+      // Oberkante der Großbuchstaben liegt wie bei der Pixel-Schrift (ca. 1,7 mm unter dem Titelanfang)
+      const capTop = 9 + (timg.lines === 1 ? 4 : 0) + 1.7;
+      doc.addImage(timg.png, 'PNG', tx - timg.pad, capTop - timg.pad, timg.w, timg.h);
+    } else {
+      const T = ptxt(title).toUpperCase();
+      let tsize = 24, tlines;
+      for (; tsize >= 14; tsize -= 2) { pfont(tsize); tlines = wrap(T, tmax); if (tlines.length <= 2) break; }
+      pfont(tsize); tlines = wrap(T, tmax).slice(0, 2);
+      let ty = 9 + (tlines.length === 1 ? 4 : 0);
+      for (const ln of tlines) {
+        color(C.onShadow); ptext(ln, tx + .55, ty + .55);
+        color(C.onAccent); ptext(ln, tx, ty);
+        ty += LH(tsize) - .5;
+      }
     }
-    font('bold', 10); color(C.paper);
+    font('bold', 10); color(C.onAccent);
     doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, BAND - 8.5, { baseline: 'top' });
 
     // ---------- Angaben ----------
