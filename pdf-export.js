@@ -423,7 +423,7 @@
       doc.setPage(p);
       fill(C.gold); doc.rect(M, H - 15, innerW, .9, 'F');
       fill(C.dark); doc.roundedRect(M, H - 11.6, 5.4, 5.4, 1.2, 1.2, 'F');
-      const fp = emojiPng(listEmoji); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8);
+      const fp = emojiPng('\uD83E\uDD50'); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8);
       font('normal', 8); color(C.mute);
       doc.text(clean(`WerMachtWas  ·  ${ctx.server ? ctx.server + '  ·  ' : ''}${title}`), M + 8, H - 10.4, { baseline: 'top' });
       doc.text(`Seite ${p} von ${pages}`, W - M, H - 10.4, { align: 'right', baseline: 'top' });
