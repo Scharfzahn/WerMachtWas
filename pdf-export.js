@@ -122,6 +122,26 @@
     } catch { return null; }
   }
 
+  // Kurzer Text (z. B. „82%“) in der eigenen Titel-Schrift als Bild, mit Schatten – Höhe der Großbuchstaben = capMm
+  async function wordImage(text, fontB64, capMm, colors) {
+    const bytes = Uint8Array.from(atob(fontB64), (ch) => ch.charCodeAt(0));
+    const sup = cmapSet(bytes);
+    if (sup && ![...text].every((ch) => sup.has(ch.codePointAt(0)))) return null;
+    const fam = 'PdfWord' + Date.now();
+    const face = new FontFace(fam, bytes.buffer); await face.load(); document.fonts.add(face);
+    const PPM = 16, g = document.createElement('canvas').getContext('2d');
+    g.font = `100px "${fam}"`; const ratio = g.measureText('H').actualBoundingBoxAscent / 100;
+    if (!(ratio > 0)) return null;
+    const cap = capMm * PPM, px = cap / ratio, pad = Math.ceil(1.2 * PPM);
+    g.font = `${px}px "${fam}"`; const tw0 = Math.ceil(g.measureText(text).width);
+    const c = document.createElement('canvas'); c.width = tw0 + 2 * pad; c.height = Math.ceil(2 * pad + cap);
+    const q = c.getContext('2d'); q.font = `${px}px "${fam}"`; q.textBaseline = 'alphabetic';
+    const by = pad + cap;
+    q.fillStyle = `rgb(${colors.shadow.join(',')})`; q.fillText(text, pad + .55 * PPM, by + .55 * PPM);
+    q.fillStyle = `rgb(${colors.text.join(',')})`; q.fillText(text, pad, by);
+    return { png: c.toDataURL('image/png'), w: c.width / PPM, h: c.height / PPM, pad: pad / PPM, tw: tw0 / PPM };
+  }
+
   async function exportListPdf(list, ctx) {
     applyAccent(ctx.accent);
     const { jsPDF } = window.jspdf;
@@ -228,11 +248,16 @@
       const big = `${Math.round(pct * 100)}%`, style = ctx.stamp === 'pill' ? 'pill' : 'text', xr = W - M;
       if (style === 'text') {
         // Zahl auf Höhe des Titels, Beschriftung auf Höhe des Untertitels
+        let wimg = null;
+        if (ctx.titleFont) { try { wimg = await wordImage(big, ctx.titleFont, 5.8, { text: C.onAccent, shadow: C.onShadow }); } catch { wimg = null; } }
         pfont(24); const w1 = tw(big);
         const bd = ctx.statBold !== false; // fett: Pixelzahl mit Kontur verdickt, Beschriftung fett
         const strong = (x, yy) => { if (bd) { doc.setLineWidth(.45); } ptext(big, x, yy, bd ? { renderingMode: 'fillThenStroke' } : {}); };
-        color(C.onShadow); stroke(C.onShadow); strong(xr - w1 + .55, titleY0 + .55);
-        color(C.onAccent); stroke(C.onAccent); strong(xr - w1, titleY0);
+        if (wimg) doc.addImage(wimg.png, 'PNG', xr - wimg.tw - wimg.pad, titleY0 + 1.7 - wimg.pad, wimg.w, wimg.h);
+        else {
+          color(C.onShadow); stroke(C.onShadow); strong(xr - w1 + .55, titleY0 + .55);
+          color(C.onAccent); stroke(C.onAccent); strong(xr - w1, titleY0);
+        }
         color(C.onAccent);
         if (ctx.statLabel === 'pixel') { pfont(9); ptext(pctLabel, xr, subLineY + .1, { align: 'right' }); }
         else { font('bold', 10.5); doc.text(pctLabel.charAt(0) + pctLabel.slice(1).toLowerCase(), xr, subLineY - .2, { align: 'right', baseline: 'top' }); }
