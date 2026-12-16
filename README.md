@@ -89,7 +89,7 @@ wenn sie nichts findet.
 - `vendor/fonts/Minecraftia.ttf`: [Minecraftia](http://www.andrewtyler.net) von Andrew Tyler, Creative Commons Attribution Share Alike
 - `vendor/fonts/PixelifySans-Bold.ttf`: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-PixelifySans.txt`)
 
-- `icons.js`: eigenes Icon-Set (Linien-Icons, `currentColor`, wird in die Seite und ins PDF gezeichnet statt Emojis). Gespeichert werden Symbole von Listen/Servern/Tierlists als `i:name` (z. B. `i:croissant`); alte Emoji-Werte werden automatisch auf passende Icons abgebildet. Einzelne Icons stammen von [Lucide](https://lucide.dev) (ISC: croissant, donut, cheese, gamepad) und [Tabler Icons](https://tabler.io/icons) (MIT: bread, paw), Lizenztexte in `vendor/icons-LICENSE.txt`
+- `icons.js`: eigenes Icon-Set (Linien-Icons, `currentColor`, wird in die Seite und ins PDF gezeichnet statt Emojis). Gespeichert werden Symbole von Listen/Servern/Tierlists als `i:name` (z. B. `i:croissant`); alte Emoji-Werte werden automatisch auf passende Icons abgebildet. Die Listen-Symbole stammen von [Lucide](https://lucide.dev) (ISC) und [Tabler Icons](https://tabler.io/icons) (MIT: Brot, Pfote, Fußball, Schuh), Lizenztexte in `vendor/icons-LICENSE.txt`
 
 ## Lizenz
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (siehe `LICENSE`):

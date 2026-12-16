@@ -1,7 +1,7 @@
 /* WerMachtWas-Icons: eigenes Set (24×24, Linien 1,8 px, runde Enden, leicht getönte Flächen). Farbe = currentColor.
    UI = Oberfläche, LIST = Symbole für Listen/Server/Tierlists (gespeichert als „i:name“).
-   Einige Symbole stammen aus Lucide (ISC-Lizenz, © Lucide Icons and Contributors: croissant, donut, cheese, gamepad-2)
-   und Tabler Icons (MIT-Lizenz, © Paweł Kuna: bread, paw) – siehe README und vendor/icons-LICENSE.txt. */
+   Die Listen-Symbole stammen von Lucide (ISC-Lizenz, © Lucide Icons and Contributors)
+   und Tabler Icons (MIT-Lizenz, © Paweł Kuna: bread, paw, ball, shoe) – siehe README und vendor/icons-LICENSE.txt. */
 const WMW_T = ' fill="currentColor" fill-opacity=".16"';
 const WMW_UI = {
   user: `<circle cx="12" cy="8" r="3.6" fill="currentColor" fill-opacity=".16"/><path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6"/>`,
@@ -49,56 +49,61 @@ const WMW_UI = {
   calendar: `<rect x="4" y="5.5" width="16" height="14.5" rx="2.2" fill="currentColor" fill-opacity=".16"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>`,
 };
 const WMW_LIST = {
+  pushpin: `<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>`,
+  bookmark: `<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>`,
+  calendar2: `<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>`,
+  palette2: `<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>`,
+  clipboard2: `<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>`,
   croissant: `<path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/>`,
-  bread: `<path fill="currentColor" fill-opacity=".16" d="M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005"/><path d="M9 13.5v3M12.5 13.5v3M16 13.5v3"/>`,
-  cheese: `<path d="M14 11a3 3 0 0 1-6 0 5 5 0 0 1 6 0"/><path fill="currentColor" fill-opacity=".16" d="M14.292 2.436a1.55 1.55 0 0 1 1.463-.088l.278.13A10.33 10.33 0 0 1 22 11v8a2 2 0 0 1-2 2h-1.75a.28.28 0 0 1-.265-.25 2 2 0 0 0-3.97 0 .28.28 0 0 1-.265.25H4a2 2 0 0 1-2-2v-.75a.28.28 0 0 1 .25-.265 2 2 0 0 0-.046-3.975.21.21 0 0 1-.204-.214v-2.678a2 2 0 0 1 .952-1.703l6.062-3.732a.3.3 0 0 1 .27-.002A2.5 2.5 0 0 0 13 3.5l-.002-.104a.3.3 0 0 1 .122-.24z"/><path d="M22 11h-8"/><path d="M8 11H2"/>`,
-  apple: `<path d="M12 8.2c-1.6-1.2-5.5-1-5.5 3.3 0 3.6 2.4 8 5.5 8s5.5-4.4 5.5-8c0-4.3-3.9-4.5-5.5-3.3z" fill="currentColor" fill-opacity=".16"/><path d="M12 8.2c0-1.8.7-3.2 2.2-4"/>`,
-  pizza: `<path d="M3.5 6.5C9 3.5 15 3.5 20.5 6.5L12 21 3.5 6.5z" fill="currentColor" fill-opacity=".16"/><circle cx="9.5" cy="9" r="1.1"/><circle cx="14.5" cy="9.6" r="1.1"/><circle cx="12" cy="14" r="1.1"/>`,
-  burger: `<path d="M4.5 11a7.5 6 0 0115 0H4.5z" fill="currentColor" fill-opacity=".16"/><path d="M4 14h16"/><path d="M5.5 17h13c0 2-1.5 3-3 3h-7c-1.5 0-3-1-3-3z" fill="currentColor" fill-opacity=".16"/>`,
-  cake: `<path d="M4.5 12h15v8h-15z" fill="currentColor" fill-opacity=".16"/><path d="M4.5 15.5c2 1.5 3 1.5 4.5 0s3-1.5 4.5 0 3 1.5 4.5 0"/><path d="M12 12V9M12 5.2c.9.9.9 2 0 2.6-.9-.6-.9-1.7 0-2.6z"/>`,
-  cookie: `<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity=".16"/><circle cx="9" cy="10" r=".9"/><circle cx="14.5" cy="9" r=".9"/><circle cx="10" cy="15" r=".9"/><circle cx="15" cy="14.5" r=".9"/>`,
-  cup: `<path d="M6 8.5h12l-1.4 11.5H7.4L6 8.5z" fill="currentColor" fill-opacity=".16"/><path d="M5 8.5h14M13.5 8.5L15 3.5l2 .5"/>`,
-  icecream: `<path d="M7.5 11.5a4.5 4.5 0 119 0h-9z" fill="currentColor" fill-opacity=".16"/><path d="M7.5 11.5L12 21l4.5-9.5"/>`,
-  chocolate: `<rect x="4.5" y="6" width="15" height="12" rx="2" fill="currentColor" fill-opacity=".16"/><path d="M4.5 10h15M4.5 14h15M9.5 6v12M14.5 6v12"/>`,
+  bread: `<path d="M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005"/>`,
+  cheese: `<path d="M14 11a3 3 0 0 1-6 0 5 5 0 0 1 6 0"/><path d="M14.292 2.436a1.55 1.55 0 0 1 1.463-.088l.278.13A10.33 10.33 0 0 1 22 11v8a2 2 0 0 1-2 2h-1.75a.28.28 0 0 1-.265-.25 2 2 0 0 0-3.97 0 .28.28 0 0 1-.265.25H4a2 2 0 0 1-2-2v-.75a.28.28 0 0 1 .25-.265 2 2 0 0 0-.046-3.975.21.21 0 0 1-.204-.214v-2.678a2 2 0 0 1 .952-1.703l6.062-3.732a.3.3 0 0 1 .27-.002A2.5 2.5 0 0 0 13 3.5l-.002-.104a.3.3 0 0 1 .122-.24z"/><path d="M22 11h-8"/><path d="M8 11H2"/>`,
+  apple: `<path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>`,
+  pizza: `<path d="m12 14-1 1"/><path d="m13.75 18.25-1.25 1.42"/><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"/><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"/><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"/>`,
+  burger: `<path d="M12 16H4a2 2 0 1 1 0-4h16a2 2 0 1 1 0 4h-4.25"/><path d="M5 12a2 2 0 0 1-2-2 9 7 0 0 1 18 0 2 2 0 0 1-2 2"/><path d="M5 16a2 2 0 0 0-2 2 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 2 2 0 0 0-2-2"/><path d="m6.67 12 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2"/>`,
+  cake: `<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/>`,
+  cookie: `<path d="M11 17h.01"/><path d="M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2"/><path d="M12 12h.01"/><path d="M16 16h.01"/><path d="M16 3h.01"/><path d="M21 4h.01"/><path d="M21 8h.01"/><path d="M7 14h.01"/><path d="M9 8h.01"/>`,
+  cup: `<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/>`,
+  icecream: `<path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11"/><path d="M17 7A5 5 0 0 0 7 7"/><path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4"/>`,
+  chocolate: `<path d="M10 7v10.9"/><path d="M14 6.1V17"/><path d="M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4"/><path d="M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07"/><path d="M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4"/>`,
   donut: `<path d="M20.5 10a2.5 2.5 0 0 1-2.4-3H18a2.95 2.95 0 0 1-2.6-4.4 10 10 0 1 0 6.3 7.1c-.3.2-.8.3-1.2.3"/><circle cx="12" cy="12" r="3"/>`,
-  party: `<path d="M4.5 19.5l3.8-11 6.6 6.6-10.4 4.4z" fill="currentColor" fill-opacity=".16"/><path d="M11.5 10.5c1.5-1.8 1.6-3.6.6-5M14.8 12.2c1.8-1.4 3.6-1.2 4.8-.2"/><circle cx="16" cy="6" r=".7"/><circle cx="19" cy="8.5" r=".7"/><circle cx="18.5" cy="4.5" r=".7"/>`,
-  balloon: `<path d="M12 3.5c3.6 0 5.5 2.8 5.5 5.8 0 3.5-2.4 5.7-5.5 5.7s-5.5-2.2-5.5-5.7c0-3 1.9-5.8 5.5-5.8z" fill="currentColor" fill-opacity=".16"/><path d="M12 15l-.8 1.6h1.6L12 15zM12 16.6c-1 1.5 1 2.5 0 4"/>`,
-  gift: `<rect x="4" y="9.5" width="16" height="10.5" rx="1.5" fill="currentColor" fill-opacity=".16"/><path d="M3.5 9.5h17V7h-17zM12 7v13M12 7c-1-3.2-4.5-3.4-4.5-1.3S10 7 12 7zM12 7c1-3.2 4.5-3.4 4.5-1.3S14 7 12 7z"/>`,
-  tree: `<path d="M12 3.5l5 6h-3l4 5.5H6l4-5.5H7l5-6z" fill="currentColor" fill-opacity=".16"/><path d="M12 15v5"/>`,
-  bus: `<rect x="4" y="4.5" width="16" height="13" rx="2.8" fill="currentColor" fill-opacity=".16"/><path d="M4 11h16M8 17.5V20M16 17.5V20"/><circle cx="8" cy="14.2" r=".8"/><circle cx="16" cy="14.2" r=".8"/>`,
-  tent: `<path d="M3 19.5l9-15 9 15H3z" fill="currentColor" fill-opacity=".16"/><path d="M12 4.5v15M9.5 19.5L12 14l2.5 5.5"/>`,
-  plane: `<path d="M21 4L3.5 11l6 2.2L12 20l2.4-5.6L21 4z" fill="currentColor" fill-opacity=".16"/><path d="M9.5 13.2L21 4"/>`,
-  globe: `<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".16"/><path d="M3.5 12h17M12 3.5c-3 3-3 14 0 17M12 3.5c3 3 3 14 0 17"/>`,
-  ball: `<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".16"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4L12 8zM12 8V3.7M15.5 10.5l4-1.2M14.2 14.5l2.4 3.3M9.8 14.5l-2.4 3.3M8.5 10.5l-4-1.2"/>`,
-  gamepad: `<path fill="currentColor" fill-opacity=".16" d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/>`,
-  film: `<rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor" fill-opacity=".16"/><path d="M8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4"/>`,
-  book: `<path d="M4.5 5.5c2.7-1 5.3-1 7.5 1v13c-2.2-2-4.8-2-7.5-1v-13zM19.5 5.5c-2.7-1-5.3-1-7.5 1v13c2.2-2 4.8-2 7.5-1v-13z" fill="currentColor" fill-opacity=".16"/>`,
-  music: `<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" fill-opacity=".16"/><circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" fill-opacity=".16"/>`,
-  megaphone: `<path d="M4 10v4h3l8 4.5V5.5L7 10H4z" fill="currentColor" fill-opacity=".16"/><path d="M18.5 9.5a3.5 3.5 0 010 5M7 14l1.2 5h2.3L9.7 15"/>`,
-  star: `<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8L12 3.5z" fill="currentColor" fill-opacity=".16"/>`,
-  rocket: `<path d="M12 3c3.5 2.2 5 6 4.5 10.5h-9C7 9 8.5 5.2 12 3z" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="9.5" r="1.6"/><path d="M7.5 13.5L5 17l3 .5M16.5 13.5L19 17l-3 .5M10 16.5c.5 2 .8 3 2 4.5 1.2-1.5 1.5-2.5 2-4.5"/>`,
-  school: `<path d="M3 10l9-5.5 9 5.5v1H3v-1z" fill="currentColor" fill-opacity=".16"/><path d="M5.5 11v7.5M10 11v7.5M14 11v7.5M18.5 11v7.5M3.5 20h17"/>`,
-  paw: `<path fill="currentColor" fill-opacity=".16" d="M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538"/><path fill="currentColor" fill-opacity=".16" d="M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0"/><path fill="currentColor" fill-opacity=".16" d="M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267"/><path fill="currentColor" fill-opacity=".16" d="M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267"/><path fill="currentColor" fill-opacity=".16" d="M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082"/>`,
-  rainbow: `<path d="M3.5 18.5a8.5 8.5 0 0117 0M7 18.5a5 5 0 0110 0M10 18.5a2 2 0 014 0"/>`,
-  flame: `<path d="M12 3.5c.8 3 4.8 5 4.8 10a4.8 4.8 0 01-9.6 0c0-2 1-3.2 2-4.2.2 1.4.8 2 1.5 2.2C10.5 8.8 10.8 6 12 3.5z" fill="currentColor" fill-opacity=".16"/>`,
-  bolt: `<path d="M13 3L5.5 13.5H11L10 21l8-11h-5.5L13 3z" fill="currentColor" fill-opacity=".16"/>`,
-  flower: `<circle cx="12" cy="12" r="2.2" fill="currentColor" fill-opacity=".16"/><path d="M12 9.8c-1.8-3-.8-5.8 0-6.3.8.5 1.8 3.3 0 6.3zM12 14.2c1.8 3 .8 5.8 0 6.3-.8-.5-1.8-3.3 0-6.3zM9.8 12c-3 1.8-5.8.8-6.3 0 .5-.8 3.3-1.8 6.3 0zM14.2 12c3-1.8 5.8-.8 6.3 0-.5.8-3.3 1.8-6.3 0z" fill="currentColor" fill-opacity=".16"/>`,
-  clover: `<circle cx="9" cy="9" r="3.2" fill="currentColor" fill-opacity=".16"/><circle cx="15" cy="9" r="3.2" fill="currentColor" fill-opacity=".16"/><circle cx="9" cy="15" r="3.2" fill="currentColor" fill-opacity=".16"/><circle cx="15" cy="15" r="3.2" fill="currentColor" fill-opacity=".16"/><path d="M12 12l5 7"/>`,
-  flask: `<path d="M10.5 3.5v5.5L5 18.5a1.8 1.8 0 001.6 2.5h10.8a1.8 1.8 0 001.6-2.5L13.5 9V3.5" fill="currentColor" fill-opacity=".16"/><path d="M9.5 3.5h5M8 14h8"/>`,
-  gem: `<path d="M6.5 4.5h11l4 5L12 20.5 2.5 9.5l4-5z" fill="currentColor" fill-opacity=".16"/><path d="M2.5 9.5h19M9.5 4.5L8 9.5l4 11 4-11-1.5-5"/>`,
-  heart: `<path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0112 7.5 4.2 4.2 0 0119.5 10C19.5 15.5 12 20 12 20z" fill="currentColor" fill-opacity=".16"/>`,
-  trophy: `<path d="M7.5 4h9v5a4.5 4.5 0 01-9 0V4z" fill="currentColor" fill-opacity=".16"/><path d="M7.5 6h-3v1.5a3 3 0 003 3M16.5 6h3v1.5a3 3 0 01-3 3M12 13.5V17M8.5 20.5h7M10 17h4"/>`,
-  shoe: `<path d="M3 16.5V11l4 1.5 2-2.5 3 2.5h4c3 0 5 1.5 5 4v1.5H3z" fill="currentColor" fill-opacity=".16"/><path d="M3 18h18"/>`,
-  phone: `<rect x="7" y="3" width="10" height="18" rx="2.4" fill="currentColor" fill-opacity=".16"/><path d="M11 18h2"/>`,
+  party: `<path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/>`,
+  balloon: `<path d="M12 16v1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v1"/><path d="M12 6a2 2 0 0 1 2 2"/><path d="M18 8c0 4-3.5 8-6 8s-6-4-6-8a6 6 0 0 1 12 0"/>`,
+  gift: `<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>`,
+  tree: `<path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z"/><path d="M12 22v-3"/>`,
+  bus: `<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>`,
+  tent: `<path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/>`,
+  plane: `<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/>`,
+  globe: `<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>`,
+  ball: `<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55l4.76 -3.45"/><path d="M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45"/>`,
+  gamepad: `<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/>`,
+  film: `<path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/>`,
+  book: `<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>`,
+  music: `<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>`,
+  megaphone: `<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>`,
+  star: `<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>`,
+  rocket: `<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>`,
+  school: `<path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 4.933V21"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 4.933V21"/><circle cx="12" cy="9" r="2"/>`,
+  paw: `<path d="M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538"/><path d="M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052l-.001 0"/><path d="M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267"/><path d="M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267"/><path d="M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082"/>`,
+  rainbow: `<path d="M22 17a10 10 0 0 0-20 0"/><path d="M6 17a6 6 0 0 1 12 0"/><path d="M10 17a2 2 0 0 1 4 0"/>`,
+  flame: `<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>`,
+  bolt: `<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>`,
+  flower: `<circle cx="12" cy="12" r="3"/><path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/><path d="M12 7.5V9"/><path d="M7.5 12H9"/><path d="M16.5 12H15"/><path d="M12 16.5V15"/><path d="m8 8 1.88 1.88"/><path d="M14.12 9.88 16 8"/><path d="m8 16 1.88-1.88"/><path d="M14.12 14.12 16 16"/>`,
+  clover: `<path d="M16.17 7.83 2 22"/><path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12"/><path d="m7.83 7.83 8.34 8.34"/>`,
+  flask: `<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>`,
+  gem: `<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>`,
+  heart: `<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>`,
+  trophy: `<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>`,
+  shoe: `<path d="M4 6h5.426a1 1 0 0 1 .863 .496l1.064 1.823a3 3 0 0 0 1.896 1.407l4.677 1.114a4 4 0 0 1 3.074 3.89v2.27a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1"/><path d="M14 13l1 -2"/><path d="M8 18v-1a4 4 0 0 0 -4 -4h-1"/><path d="M10 12l1.5 -3"/>`,
+  phone: `<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>`,
 };
 
 const WMW_ALL = Object.assign({}, WMW_UI, WMW_LIST);
 
 /* Auswahl in den Symbol-Pickern (gespeichert als „i:name“) */
 const WMW_PICK = {
-  list: ['pin','megaphone','link','calendar','croissant','bread','cheese','apple','pizza','burger','cake','cookie','cup','party','balloon','gift','tree','flower','bus','tent','ball','film','book','palette','music','clipboard'],
-  server: ['croissant','school','star','rocket','paw','rainbow','flame','bolt','flower','clover','pizza','donut','ball','gamepad','palette','music','book','flask','globe','party','gem','heart'],
-  rank: ['star','trophy','film','music','pizza','chocolate','book','gamepad','ball','paw','plane','shoe','phone','icecream','palette','heart'],
+  list: ['pushpin','megaphone','bookmark','calendar2','croissant','bread','cheese','apple','pizza','burger','cake','cookie','cup','party','balloon','gift','tree','flower','bus','tent','ball','film','book','palette2','music','clipboard2'],
+  server: ['croissant','school','star','rocket','paw','rainbow','flame','bolt','flower','clover','pizza','donut','ball','gamepad','palette2','music','book','flask','globe','party','gem','heart'],
+  rank: ['star','trophy','film','music','pizza','chocolate','book','gamepad','ball','paw','plane','shoe','phone','icecream','palette2','heart'],
 };
 
 /* Emoji → Icon: für alte Daten und für Emojis in der Oberfläche */
@@ -124,10 +129,11 @@ function wmwSvgFile(name, color, sw) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="' + color
     + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
 }
+const WMW_LA = { pin: 'pushpin', calendar: 'calendar2', palette: 'palette2', clipboard: 'clipboard2', link: 'bookmark' }; // Listen-Symbole: Bibliotheks-Variante
 function wmwNorm(v) { // gespeicherter Wert → Icon-Name oder null
   if (!v) return null;
-  if (v.startsWith('i:')) return WMW_ALL[v.slice(2)] ? v.slice(2) : null;
-  return WMW_EMO[v.replace(/️/g, '')] || null;
+  const n = v.startsWith('i:') ? (WMW_ALL[v.slice(2)] ? v.slice(2) : null) : (WMW_EMO[v.replace(/\uFE0F/g, '')] || null);
+  return n ? (WMW_LA[n] || n) : null;
 }
 function wmwKey(v) { const n = wmwNorm(v); return n ? 'i:' + n : v; }
 function licon(v, fallback, cls) {
