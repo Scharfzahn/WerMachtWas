@@ -1127,7 +1127,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-12';
+const APP_BUILD = '2026-12-16-13';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -2429,7 +2429,7 @@ async function exportPdf(list, btn) {
     await window.exportListPdf(list, {
       base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), titleFont: store.get('pdfFont') || '',
       emoji: list.emoji || (list.kind === 'info' ? '📌' : list.kind === 'groups' ? '👥' : list.kind === 'shifts' ? '🕗' : emojiFor(list.title)),
-      fmtDate, colorFor, catLabel: plain, categories: CATS.map((c) => c.label),
+      fmtDate, catLabel: plain, categories: CATS.map((c) => c.label),
     });
     toast('📄 PDF gespeichert');
   } catch (err) { reportError(err); }

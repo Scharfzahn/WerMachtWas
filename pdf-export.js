@@ -152,19 +152,6 @@
     const fit = (s, w) => { if (tw(s) <= w) return s; while (s.length > 1 && tw(s + '…') > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
     const alpha = (a) => doc.setGState(new doc.GState({ opacity: a }));
     const innerW = W - 2 * M;
-    // Avatar-Kreise wie in der App (gleiche Farbe pro Name)
-    const hsl = (str) => { // "hsl(210 85% 72%)" -> [r,g,b]
-      const m = /hsl\(\s*([\d.]+)[ ,]+([\d.]+)%[ ,]+([\d.]+)%/.exec(str || ''); if (!m) return [200, 190, 160];
-      const h = +m[1], sa = m[2] / 100, l = m[3] / 100, k = (n) => (n + h / 30) % 12, a = sa * Math.min(l, 1 - l);
-      return [0, 8, 4].map((n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
-    };
-    const initialsOf = (n) => clean(n).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
-    function avatar(name, cx0, cy0, d) { // cx0/cy0 = linke obere Ecke
-      fill(ctx.colorFor ? hsl(ctx.colorFor(name)) : [200, 190, 160]);
-      doc.circle(cx0 + d / 2, cy0 + d / 2, d / 2, 'F');
-      font('bold', d * 1.45); color([44, 38, 30]);
-      doc.text(initialsOf(name), cx0 + d / 2, cy0 + d / 2 + d * .05, { align: 'center', baseline: 'middle' });
-    }
     const listEmoji = ctx.emoji || '';
 
     // ---------- Kopf ----------
@@ -321,7 +308,7 @@
         const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * SROW, lw = cw - 3;
         hline(cx, cy + SROW - .6, cx + lw, i < names.length ? C.mute : [200, 190, 160], .2);
         font('normal', 7); color(C.mute); doc.text(String(i + 1), cx, cy + 1.8, { baseline: 'top' });
-        if (i < names.length) { avatar(names[i], cx + 4.6, cy + .9, 3.8); font('normal', 9); color(C.ink); doc.text(fit(names[i], lw - 9.6), cx + 9.2, cy + 1.1, { baseline: 'top' }); }
+        if (i < names.length) { font('normal', 9.5); color(C.ink); doc.text(fit(names[i], lw - 6), cx + 5, cy + 1.1, { baseline: 'top' }); }
       }
     }
     function countCell(item, names, xr, yy) {
@@ -342,14 +329,13 @@
         for (const it of sorted) {
           const label = ctx.catLabel(it) || '';
           font('bold', 10.5); const lines = wrap(clean(it.what), 90).slice(0, 3);
-          font('normal', 10); const wl = wrap(clean(it.who), 37).slice(0, 2);
+          font('normal', 10); const wl = wrap(clean(it.who), 44).slice(0, 2);
           const h = Math.max(11, lines.length * LH(10.5) + 6.5, wl.length * LH(10) + 4);
           row(h, (yy) => {
             icon(emojiOf(label) || '📦', yy, h);
             font('bold', 10.5); color(C.ink); let ly = yy + 2.2; for (const ln of lines) { doc.text(ln, cx.what, ly, { baseline: 'top' }); ly += LH(10.5); }
             font('normal', 8); color(C.mute); doc.text(clean(label.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')), cx.what, ly + .2, { baseline: 'top' });
-            if (it.who) avatar(it.who, cx.who, yy + 2.2, 5);
-            font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who + 7, wy, { baseline: 'top' }); wy += LH(10); }
+            font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who, wy, { baseline: 'top' }); wy += LH(10); }
             // Status-Pille
             const pw = 17, px = cx.st - pw, py = yy + 2.4;
             fill(it.done ? [224, 242, 229] : C.paper); stroke(it.done ? [123, 189, 140] : C.line); doc.setLineWidth(.3); doc.roundedRect(px, py, pw, 5.6, 1.4, 1.4, 'FD');
