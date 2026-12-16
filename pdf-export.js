@@ -222,21 +222,18 @@
     }
     font('bold', 10); color(C.onAccent);
     doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, Math.min(subY ?? BAND - 8.5, BAND - 8.5), { baseline: 'top' });
-    if (pct !== null) { // Siegel: gezackter Rand, heller Kreis, Prozentzahl (leicht gedreht)
-      const cxs = W - M - 15.5, cys = 20, ang = -7 * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang);
-      const rosette = (r1, r2, n, ox, oy) => {
-        const pts = []; for (let k = 0; k < n * 2; k++) { const a = Math.PI * k / n, rr = k % 2 ? r2 : r1; pts.push([cxs + ox + rr * Math.cos(a), cys + oy + rr * Math.sin(a)]); }
-        doc.lines(pts.slice(1).map((q, k) => [q[0] - pts[k][0], q[1] - pts[k][1]]), pts[0][0], pts[0][1], [1, 1], 'F', true);
-      };
-      fill(C.goldDark); rosette(14, 12.6, 18, .9, .9); // Schatten
-      fill(C.dark); rosette(14, 12.6, 18, 0, 0);
-      fill(C.cream); doc.circle(cxs, cys, 10.6, 'F');
-      stroke(C.gold); doc.setLineWidth(.5); doc.circle(cxs, cys, 9.4, 'S');
-      const big = `${Math.round(pct * 100)}%`, P = (u, v) => [cxs + u * cs + v * sn, cys - u * sn + v * cs], ad = ang * 180 / Math.PI;
-      pfont(15.5); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -5.8);
-      doc.text(big, pb[0], pb[1] + pdy, { baseline: 'top', angle: -ad });
-      pfont(7); color(C.goldDark); const lw2 = tw(pctLabel), pl = P(-lw2 / 2, 1.6);
-      doc.text(pctLabel, pl[0], pl[1] + pdy, { baseline: 'top', angle: -ad });
+    if (pct !== null) { // Fortschritts-Anzeige rechts im Kopf (Stil wählbar: ctx.stamp = 'text' | 'pill')
+      const big = `${Math.round(pct * 100)}%`, style = ctx.stamp === 'pill' ? 'pill' : 'text', xr = W - M;
+      if (style === 'text') {
+        pfont(26); const w1 = tw(big);
+        color(C.onShadow); ptext(big, xr - w1 + .5, 11.5 + .5); color(C.onAccent); ptext(big, xr - w1, 11.5);
+        pfont(8); color(C.onAccent); ptext(pctLabel, xr, 25, { align: 'right' });
+      } else if (style === 'pill') {
+        pfont(13); const w1 = tw(big); pfont(7); const w2 = tw(pctLabel), pw = w1 + w2 + 13, ph = 11.5, px = xr - pw, py = 14.5;
+        fill(C.goldDark); doc.roundedRect(px + .6, py + .6, pw, ph, ph / 2, ph / 2, 'F');
+        fill(C.dark); doc.roundedRect(px, py, pw, ph, ph / 2, ph / 2, 'F');
+        pfont(13); color(C.gold); ptext(big, px + 5, py + 3.3); pfont(7); color(C.cream); ptext(pctLabel, px + 8 + w1, py + 4.6);
+      }
     }
 
     // ---------- Angaben ----------

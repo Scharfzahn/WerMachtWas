@@ -144,6 +144,7 @@
     font-size: .85rem; color: var(--muted); transition: color .2s, background .2s;
   }
   .chip-btn:hover { color: var(--text); background: rgba(255,255,255,.18); }
+  .chip-btn.sel { border-color: var(--pink); background: var(--sel); color: var(--text); }
   .chip-btn.danger:hover { color: #fff; background: var(--red); border-color: var(--red); }
 
   /* Login */
@@ -902,6 +903,11 @@
     <h2>📄 PDF erstellen</h2>
     <div class="field-label">Akzentfarbe</div>
     <div class="swatches" id="pdfSwatches"></div>
+    <div class="field-label">Fortschritt im Kopf</div>
+    <div class="font-row" id="pdfStampOpts">
+      <button type="button" class="chip-btn" data-stamp="text">Große Schrift</button>
+      <button type="button" class="chip-btn" data-stamp="pill">Dunkle Pille</button>
+    </div>
     <div class="field-label">Titel-Schrift <span class="hint">(optional)</span></div>
     <div class="font-row">
       <label class="chip-btn" style="cursor:pointer">Datei wählen …<input type="file" id="pdfFontFile" accept=".ttf,.otf,font/ttf,font/otf" hidden></label>
@@ -1126,7 +1132,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-21';
+const APP_BUILD = '2026-12-16-22';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -2369,11 +2375,13 @@ function loadScript(src) {
 }
 const PDF_COLORS = [['#deb234', 'Gold'], ['#e8863a', 'Orange'], ['#d2574f', 'Rot'], ['#d9738f', 'Rosa'], ['#8b6bd0', 'Violett'], ['#4c86c8', 'Blau'], ['#3aa0a0', 'Türkis'], ['#5ba05b', 'Grün'], ['#6b6b73', 'Grau']];
 let pdfList = null;
+const pdfStamp = () => (store.get('pdfStamp') === 'pill' ? 'pill' : 'text');
 const pdfAccent = () => store.get('pdfAccent') || PDF_COLORS[0][0];
 function renderPdfDialog() {
   const cur = pdfAccent().toLowerCase(), preset = PDF_COLORS.some(([c]) => c === cur);
   $('#pdfSwatches').innerHTML = PDF_COLORS.map(([c, n]) => `<button type="button" class="swatch ${c === cur ? 'sel' : ''}" data-color="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')
     + `<input type="color" class="swatch-custom" id="pdfCustom" value="${cur}" title="Eigene Farbe" aria-label="Eigene Farbe" ${preset ? '' : 'style="outline:3px solid #fff;outline-offset:2px"'}>`;
+  document.querySelectorAll('#pdfStampOpts .chip-btn').forEach((b) => b.classList.toggle('sel', b.dataset.stamp === pdfStamp()));
   $('#pdfFontName').textContent = store.get('pdfFont') ? `✓ ${store.get('pdfFontName') || 'Eigene Schrift'}` : 'Keine – Standard-Pixelschrift';
   $('#pdfFontClear').classList.toggle('hidden', !store.get('pdfFont'));
 }
@@ -2410,6 +2418,7 @@ if (store.get('themeAsked') !== '1') {
     renderThemeDialog(); $('#themeDialog').showModal();
   }, 900);
 }
+$('#pdfStampOpts').addEventListener('click', (e) => { const b = e.target.closest('[data-stamp]'); if (!b) return; store.set('pdfStamp', b.dataset.stamp); renderPdfDialog(); });
 $('#pdfCancel').addEventListener('click', () => $('#pdfDialog').close());
 $('#pdfFontClear').addEventListener('click', () => { store.set('pdfFont', null); store.set('pdfFontName', null); renderPdfDialog(); });
 $('#pdfFontFile').addEventListener('change', async (e) => {
@@ -2436,7 +2445,7 @@ async function exportPdf(list, btn) {
     await loadScript('vendor/jspdf.umd.min.js'); await loadScript('pdf-export.js');
     const plain = (i) => CAT_LABEL[catOf(i)];
     await window.exportListPdf(list, {
-      base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), titleFont: store.get('pdfFont') || '',
+      base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), stamp: pdfStamp(), titleFont: store.get('pdfFont') || '',
       emoji: list.emoji || (list.kind === 'info' ? '📌' : list.kind === 'groups' ? '👥' : list.kind === 'shifts' ? '🕗' : emojiFor(list.title)),
       fmtDate, catLabel: plain, categories: CATS.map((c) => c.label),
     });
