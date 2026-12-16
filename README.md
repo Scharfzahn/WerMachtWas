@@ -18,7 +18,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 
 ## Rollen pro Server
 - **Mitglieder**: Einträge hinzufügen, **eigene** Einträge abhaken und löschen
-- **Admins**: zusätzlich Listen erstellen, **bearbeiten** (Name, Datum, Notiz, Emoji) und löschen, alle Einträge abhaken und löschen
+- **Admins**: zusätzlich Listen erstellen, **bearbeiten** (Name, Datum, Notiz, Symbol) und löschen, alle Einträge abhaken und löschen
 - **Für andere eintragen**: Admins wählen unter dem Eintragen-Feld „Für wen?“ – eine Person, die schon einen Namen hat, oder „➕ Neue Person“ (dann wird der Name nur **vorgemerkt**). Meldet sich später jemand mit genau diesem Namen an (Name eingeben oder Schulplaner), bekommt er den Namen samt allen Einträgen; in der Namens-Abfrage stehen vorgemerkte Namen zum Antippen. Vorgemerkte Namen können Admins unter 🗑️ → Namen wieder entfernen
 - Nach dem Datum bleibt eine Liste noch 5 Tage stehen, danach sehen sie nur noch Admins
 - Papierkorb: Nach dem Löschen kurz „Rückgängig“, Admins können Gelöschtes 7 Tage lang wiederherstellen
@@ -33,7 +33,7 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 - Feste Namen: Beim ersten Öffnen gibt jede Person einmal ihren Namen an (pro Server eindeutig); er steht automatisch bei allen Einträgen. Admins können Namen in der Moderation zurücksetzen
 - Mitmach-Listen („👥 Mitmachen“): Admins legen Unterlisten an (optional mit Höchstzahl), alle tragen sich per Knopf ein. Admins können über „👤 Andere Person eintragen“ (Fenster) auch andere eintragen – bekannte Namen oder neue Person (vorgemerkter Name wie oben)
 - Schicht-Listen („🕗 Schichten“): Admins legen Schichten mit Uhrzeit (von–bis) und benötigter Personenzahl an (z. B. „Aufbau 08:00–10:00, 2 Personen“), alle tragen sich per Knopf ein. Sortiert nach Beginn, Fortschrittsbalken „x von y Plätzen besetzt“. Wer schon in einer zeitlich überlappenden Schicht derselben Liste steht, kann sich nicht zusätzlich eintragen (Schichten, die direkt aneinander anschließen, gehen). Admins können Schichten bearbeiten und über „👤 Andere Person eintragen“ Leute eintragen/austragen
-- Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Emoji, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft
+- Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Symbol, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft
 
 ## PDF-Export
 Jede Liste hat oben den Knopf „📄 PDF“ (für alle sichtbar): erzeugt direkt im Browser ein helles A4-PDF im Stil eines Kontoauszugs – goldener Kopf mit Pixel-Titel und Listen-Symbol, Kennzahlen-Kästchen, Fortschrittsbalken aus Blöcken, dunkle Tabellenkopfzeile (wird auf jeder Seite wiederholt) und Streifenzeilen mit Kategorie-Symbolen. Mitmach-Listen und Schichten sind ein Zeitplan mit nummerierten Plätzen; freie Plätze sind Linien zum Hineinschreiben. Es wird nichts hochgeladen. Emojis in Namen und Texten lässt das PDF weg, weil die Schrift sie nicht kann (die Symbole sind Bilder). Die PDF-Bibliothek und die Schriften werden erst beim ersten Klick nachgeladen. Der Code steht in `pdf-export.js`.
@@ -88,6 +88,8 @@ wenn sie nichts findet.
 - `vendor/fonts/PlusJakartaSans-*.ttf`: [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (Text im PDF; passt zur Schrift des Logos; auf Latein verkleinert), SIL Open Font License 1.1, siehe `vendor/fonts/OFL-PlusJakartaSans.txt`
 - `vendor/fonts/Minecraftia.ttf`: [Minecraftia](http://www.andrewtyler.net) von Andrew Tyler, Creative Commons Attribution Share Alike
 - `vendor/fonts/PixelifySans-Bold.ttf`: [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-PixelifySans.txt`)
+
+- `icons.js`: eigenes Icon-Set (Linien-Icons, `currentColor`, wird in die Seite und ins PDF gezeichnet statt Emojis). Gespeichert werden Symbole von Listen/Servern/Tierlists als `i:name` (z. B. `i:croissant`); alte Emoji-Werte werden automatisch auf passende Icons abgebildet. Einzelne Icons stammen von [Lucide](https://lucide.dev) (ISC: croissant, donut, cheese, gamepad) und [Tabler Icons](https://tabler.io/icons) (MIT: bread, paw), Lizenztexte in `vendor/icons-LICENSE.txt`
 
 ## Lizenz
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (siehe `LICENSE`):

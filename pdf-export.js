@@ -25,7 +25,6 @@
   // Nur Zeichen, die in der eingebetteten Schrift vorhanden sind (Emoji u. Ä. werden weggelassen)
   const SAFE = /[^ -~\u00A0-\u024F\u2010-\u2027\u2030\u2039\u203A\u20AC\u2190-\u2193\u2212\n]/gu;
   const clean = (s) => String(s ?? '').replace(SAFE, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
-  const emojiOf = (label) => (String(label || '').match(/^\p{Extended_Pictographic}\uFE0F?/u) || [''])[0];
 
   async function bytesOf(url) {
     const res = await fetch(url);
@@ -39,21 +38,21 @@
   }
   const isTtf = (b) => b && b.length > 1000 && ((b[0] === 0 && b[1] === 1 && b[2] === 0 && b[3] === 0) || String.fromCharCode(b[0], b[1], b[2], b[3]) === 'true');
 
-  const emojiCache = {};
-  function emojiPng(emoji) { // Emoji als Bild (die PDF-Schrift kann keine Emojis)
-    if (!emoji) return null;
-    if (emojiCache[emoji] !== undefined) return emojiCache[emoji];
-    let url = null;
+  // Icons (aus icons.js, window.wmwSvgFile) als PNG – vorher laden, danach synchron nutzbar
+  const iconCache = {};
+  const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  async function loadIcon(name, col) {
+    const key = name + hex(col);
+    if (iconCache[key] !== undefined) return;
+    iconCache[key] = null;
     try {
-      const c = document.createElement('canvas'); c.width = c.height = 128;
-      const g = c.getContext('2d');
-      g.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(emoji, 64, 70);
-      url = c.toDataURL('image/png');
-    } catch { /* ohne Bild weiter */ }
-    return (emojiCache[emoji] = url);
+      const url = URL.createObjectURL(new Blob([window.wmwSvgFile(name, hex(col), 1.8)], { type: 'image/svg+xml' }));
+      const img = new Image(); img.src = url; await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 192; c.getContext('2d').drawImage(img, 0, 0, 192, 192);
+      URL.revokeObjectURL(url); iconCache[key] = c.toDataURL('image/png');
+    } catch { /* ohne Icon weiter */ }
   }
+  const iconPng = (name, col) => iconCache[name + hex(col)] || null;
 
   // Zeichen, die eine TTF/OTF-Schrift enthält (cmap-Tabelle, Formate 4 und 12)
   function cmapSet(b) {
@@ -142,6 +141,7 @@
     return { png: c.toDataURL('image/png'), w: c.width / PPM, h: c.height / PPM, pad: pad / PPM, tw: tw0 / PPM };
   }
 
+  const listIcon0 = (ctx) => ctx.icon || 'clipboard';
   async function exportListPdf(list, ctx) {
     applyAccent(ctx.accent);
     const { jsPDF } = window.jspdf;
@@ -157,6 +157,13 @@
     const pixel = mcia || await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
 
     const logo = await logoPng(ctx.base || '', v);
+    {
+      const need = [[listIcon0(ctx), C.paper], ['croissant', C.paper]];
+      for (const n of ['list', 'checkc', 'hourglass', 'users', 'clock', 'edit', 'pin', 'box']) need.push([n, C.goldDark]);
+      if (ctx.icon) need.push([ctx.icon, C.goldDark]);
+      for (const it of list.items || []) if (ctx.catIcon) need.push([ctx.catIcon(it), C.goldDark]);
+      await Promise.all(need.filter(([n]) => n).map(([n, c]) => loadIcon(n, c)));
+    }
     const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     doc.addFileToVFS('PlusJakartaSans-Regular.ttf', b64(reg)); doc.addFont('PlusJakartaSans-Regular.ttf', 'Jakarta', 'normal');
     doc.addFileToVFS('PlusJakartaSans-Bold.ttf', b64(bold)); doc.addFont('PlusJakartaSans-Bold.ttf', 'Jakarta', 'bold');
@@ -187,7 +194,7 @@
     const fit = (s, w) => { if (tw(s) <= w) return s; while (s.length > 1 && tw(s + '…') > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
     const alpha = (a) => doc.setGState(new doc.GState({ opacity: a }));
     const innerW = W - 2 * M;
-    const listEmoji = ctx.emoji || '';
+    const listIcon = ctx.icon || 'clipboard';
 
     // ---------- Kopf ----------
     const KIND = { normal: 'Mitbring-Liste', groups: 'Mitmach-Liste', shifts: 'Schichtplan', info: 'Infos & Links' };
@@ -215,8 +222,8 @@
     fill(C.goldDark); doc.rect(0, BAND, W, 2.2, 'F');
     // Symbol-Kachel
     fill(C.dark); doc.roundedRect(M, 8, 24, 24, 4, 4, 'F');
-    const ep = emojiPng(listEmoji);
-    if (ep) doc.addImage(ep, 'PNG', M + 3.5, 11.5, 17, 17);
+    const ep = iconPng(listIcon, C.paper);
+    if (ep) doc.addImage(ep, 'PNG', M + 4, 12, 16, 16);
     // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
     const tx = M + 30, tmax = W - M - tx - STAMP_W;
     // eigene Titel-Schrift des Nutzers (als Bild gezeichnet) – sonst Pixel-Schrift aus dem Repo
@@ -309,14 +316,14 @@
       if (needed) { boxes.push(['Besetzt', filled, C.green], ['Noch frei', Math.max(needed - filled, 0), needed - filled > 0 ? C.red : C.mute]); ratio = filled / needed; ratioText = `${filled} von ${needed} Plätzen besetzt`; }
       else boxes.push(['Personen', who.size, C.ink]);
     } else boxes.push(['Beiträge', items.length, C.ink]);
-    const BOX_ICON = { 'Einträge': '🧾', Erledigt: '✅', Offen: '⏳', Personen: '👥', Schichten: '🕗', Eintragungen: '✍️', Besetzt: '✅', 'Noch frei': '⏳', Gruppen: '👥', 'Beiträge': '📌' };
+    const BOX_ICON = { 'Einträge': 'list', Erledigt: 'checkc', Offen: 'hourglass', Personen: 'users', Schichten: 'clock', Eintragungen: 'edit', Besetzt: 'checkc', 'Noch frei': 'hourglass', Gruppen: 'users', 'Beiträge': 'pin' };
     const bw = (innerW - 3 * (boxes.length - 1)) / boxes.length, BH = 18;
     boxes.forEach(([label, val, col], i) => {
       const bx = M + i * (bw + 3);
       fill(C.cream); doc.roundedRect(bx, y, bw, BH, 2.2, 2.2, 'F');
       font('bold', 7.5); color(C.mute); doc.text(label.toUpperCase(), bx + 4, y + 3.6, { baseline: 'top' });
       pfont(19); color(col); ptext(String(val), bx + 4, y + 8.4);
-      const ip = emojiPng(BOX_ICON[label]); if (ip) doc.addImage(ip, 'PNG', bx + bw - 9.5, y + 8.2, 5.8, 5.8);
+      const ip = iconPng(BOX_ICON[label] || 'box', C.goldDark); if (ip) doc.addImage(ip, 'PNG', bx + bw - 9.5, y + 8.2, 5.8, 5.8);
     });
     y += BH + 6;
     // Fortschritt: Beschriftung oben, darunter die Blockleiste
@@ -344,7 +351,7 @@
       hline(M, y + h, W - M);
       draw(y, h); y += h; rowN++;
     }
-    const icon = (emoji, yy, h) => { const p = emojiPng(emoji); if (p) doc.addImage(p, 'PNG', M + 2.6, yy + (h - 7) / 2, 7, 7); };
+    const icon = (name, yy, h) => { const p = iconPng(name, C.goldDark); if (p) doc.addImage(p, 'PNG', M + 2.6, yy + (h - 7) / 2, 7, 7); };
     const empty = (t) => { font('normal', 11); color(C.mute); doc.text(t, M, y + 2, { baseline: 'top' }); y += 12; };
 
     // Nummerierte Plätze: belegt = Name, frei = Linie zum Hineinschreiben
@@ -389,7 +396,7 @@
           font('normal', 10); const wl = wrap(clean(it.who), 44).slice(0, 2);
           const h = Math.max(11, lines.length * LH(10.5) + 6.5, wl.length * LH(10) + 4);
           row(h, (yy) => {
-            icon(emojiOf(label) || '📦', yy, h);
+            icon((ctx.catIcon && ctx.catIcon(it)) || 'box', yy, h);
             font('bold', 10.5); color(C.ink); let ly = yy + 2.2; for (const ln of lines) { doc.text(ln, cx.what, ly, { baseline: 'top' }); ly += LH(10.5); }
             font('normal', 8); color(C.mute); doc.text(clean(label.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')), cx.what, ly + .2, { baseline: 'top' });
             font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who, wy, { baseline: 'top' }); wy += LH(10); }
@@ -412,7 +419,7 @@
           const sw = cx.cnt - 24 - cx.slots, gh = names.length + free ? slotH(names.length + free, 2) : 6;
           const h = Math.max(14, lines.length * LH(11) + 5, gh + 5);
           row(h, (yy) => {
-            icon(listEmoji || '👥', yy, h);
+            icon(listIcon === 'clipboard' ? 'users' : listIcon, yy, h);
             font('bold', 11); color(C.ink); let ly = yy + 3; for (const ln of lines) { doc.text(ln, cx.name, ly, { baseline: 'top' }); ly += LH(11); }
             if (names.length + free) slots(names, free, cx.slots, sw, yy + 2.6, 2); else { font('normal', 9.5); color(C.mute); doc.text('Noch niemand', cx.slots, yy + 3, { baseline: 'top' }); }
             countCell(it, names, cx.cnt, yy + 3);
@@ -454,7 +461,7 @@
           for (let k = 0; k < lines.length; k += per) {
             const part = lines.slice(k, k + per), h = Math.max(11, part.length * LH(10.5) + 5);
             row(h, (yy) => {
-              if (k === 0) icon('📌', yy, h);
+              if (k === 0) icon('pin', yy, h);
               font('normal', 10.5); color(C.ink); let ly = yy + 2.6; for (const ln of part) { doc.text(ln, cx.text, ly, { baseline: 'top' }); ly += LH(10.5); }
               if (k === 0) { font('bold', 9.5); color(C.ink); doc.text(fit(clean(it.who) || '–', 44), cx.from, yy + 2.6, { baseline: 'top' }); font('normal', 8.5); color(C.mute); doc.text(when, cx.from, yy + 7.4, { baseline: 'top' }); }
             });
@@ -482,7 +489,7 @@
       doc.setPage(p);
       fill(C.gold); doc.rect(M, H - 15, innerW, .9, 'F');
       if (logo) doc.addImage(logo, 'PNG', M, H - 11.6, 5.4, 5.4);
-      else { fill(C.dark); doc.roundedRect(M, H - 11.6, 5.4, 5.4, 1.2, 1.2, 'F'); const fp = emojiPng('\uD83E\uDD50'); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8); }
+      else { fill(C.dark); doc.roundedRect(M, H - 11.6, 5.4, 5.4, 1.2, 1.2, 'F'); const fp = iconPng('croissant', C.paper); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8); }
       font('normal', 8); color(C.mute);
       doc.text(clean(`WerMachtWas  ·  ${ctx.server ? ctx.server + '  ·  ' : ''}${title}`), M + 8, H - 10.4, { baseline: 'top' });
       doc.text(`Seite ${p} von ${pages}`, W - M, H - 10.4, { align: 'right', baseline: 'top' });

@@ -38,7 +38,8 @@
 <title>WerMachtWas</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
+<link id="favicon" rel="icon" type="image/png" href="icon-192.png">
+<script src="icons.js?v=2026-12-16-28"></script>
 <style>
   :root {
     --bg: #120b24;
@@ -511,6 +512,25 @@
 
   .empty-state { text-align: center; padding: 50px 20px; }
   .empty-state .big { font-size: 56px; }
+
+  /* Icons (eigenes Set, siehe icons.js) */
+  .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .ico-txt { font-size: .9em; }
+  button > .ico:only-child, .chip-btn.acct-btn .ico, .del .ico, .block .ico, .cat-chip .ico { margin: 0; }
+  .list-emoji .ico, .server-card .se .ico, .rank-emoji .ico { width: 30px; height: 30px; vertical-align: 0; color: var(--pink); }
+  .login-emoji .ico, .empty-state .big .ico { width: 1em; height: 1em; vertical-align: 0; color: var(--pink); stroke-width: 1.5; }
+  .brand .logo .ico { width: 1em; height: 1em; vertical-align: 0; color: var(--pink); }
+  .start-emoji { width: 104px; height: 104px; border-radius: 24px; animation: wobble 3s ease-in-out infinite; }
+  .emoji-picker button .ico { width: 26px; height: 26px; vertical-align: 0; color: var(--text); }
+  .emoji-picker button.sel .ico { color: var(--pink); }
+  .cat-grid button .ico { color: var(--pink); }
+  li.cat-head .ico { color: var(--pink); margin-right: 2px; }
+  .tag .ico, .meta .ico { width: 1.05em; height: 1.05em; }
+  .tier-pool-head .ico { vertical-align: -.25em; }
+  .toast .ico, #toast .ico { width: 1.2em; height: 1.2em; vertical-align: -.25em; margin-right: 2px; }
+  html[data-theme=papier] .list-emoji .ico, html[data-theme=papier] .server-card .se .ico, html[data-theme=papier] .rank-emoji .ico,
+  html[data-theme=papier] .login-emoji .ico, html[data-theme=papier] .brand .logo .ico, html[data-theme=papier] .empty-state .big .ico,
+  html[data-theme=papier] li.cat-head .ico, html[data-theme=papier] .cat-grid button .ico, html[data-theme=papier] .emoji-picker button.sel .ico { color: var(--acc-d); }
   .empty-state p { color: var(--muted); }
 
   /* Toast */
@@ -667,7 +687,7 @@
   <!-- Login -->
   <section id="login" class="hidden">
     <div class="login-card glass">
-      <div class="login-emoji" data-server-emoji>🥐</div>
+      <div class="login-emoji" data-server-emoji><svg class="ico"><use href="#i-croissant"/></svg></div>
       <h1>Wer<span class="grad-text">Macht</span>Was</h1>
       <div class="server-chip" data-server-name></div>
       <p>Wer bringt was mit? Hier steht's.</p>
@@ -692,7 +712,7 @@
   <section id="app" class="hidden">
     <header>
       <a class="brand" data-base-link title="Zur Startseite">
-        <div class="logo" data-server-emoji>🥐</div>
+        <div class="logo" data-server-emoji><svg class="ico"><use href="#i-croissant"/></svg></div>
         <div>
           <h1>Wer<span class="grad-text">Macht</span>Was</h1>
           <small><span data-server-name></span> · <span id="subtitle">Listen</span></small>
@@ -753,7 +773,7 @@
   <!-- Startseite: Server auswählen -->
   <section id="start" class="hidden">
     <div class="start-hero">
-      <div class="start-emoji">🥐</div>
+      <img class="start-emoji" src="logo.svg" alt="WerMachtWas">
       <h1>Wer<span class="grad-text">Macht</span>Was</h1>
       <p>Wer bringt was mit? Listen, Infos und Mitmachen – für eure Klasse oder Gruppe.</p>
     </div>
@@ -854,7 +874,7 @@
       <div class="slug-row"><span id="slugPrefix"></span><input name="slug" placeholder="klasse8t" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <span class="hint" id="slugHint">Nur a–z, 0–9 und -</span>
     </label>
-    <div class="field-label">Emoji</div>
+    <div class="field-label">Symbol</div>
     <div id="serverEmojiPicker" class="emoji-picker"></div>
     <label class="check-row"><input type="checkbox" name="listed" checked> Auf der Startseite anzeigen</label>
     <label class="check-row"><input type="checkbox" name="open" checked> Ohne Passwort betreten (jeder mit dem Link)</label>
@@ -880,7 +900,7 @@
       <button type="button" data-kind="shifts"><b>🕗 Schichten</b><small>Zeiten mit Plätzen, in die sich alle eintragen</small></button>
     </div>
     <label>Name<input name="title" placeholder="z. B. Klassenfrühstück" required maxlength="100"></label>
-    <div class="field-label">Emoji</div>
+    <div class="field-label">Symbol</div>
     <div id="emojiPicker" class="emoji-picker"></div>
     <div class="grid">
       <label>Datum<input name="date" type="date"></label>
@@ -1015,7 +1035,7 @@
       <div class="slug-row"><span>/</span><input name="slug" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" required></div>
       <span class="hint" id="srvSlugHint"></span>
     </label>
-    <div class="field-label">Emoji</div>
+    <div class="field-label">Symbol</div>
     <div id="srvEmojiPicker" class="emoji-picker"></div>
     <label class="check-row"><input type="checkbox" name="listed"> Auf der Startseite anzeigen</label>
     <div class="srv-actions"><button type="submit" class="btn">Speichern</button></div>
@@ -1060,7 +1080,7 @@
 
 <dialog id="rankDialog" class="glass tier-dialog">
   <div class="rank-top">
-    <button type="button" id="rankEmojiBtn" class="rank-emoji" title="Emoji ändern">⭐</button>
+    <button type="button" id="rankEmojiBtn" class="rank-emoji" title="Symbol ändern">⭐</button>
     <input id="rankTitle" maxlength="60" placeholder="Name, z. B. Beste Snacks" aria-label="Name der Tierlist">
   </div>
   <div id="rankEmojiPicker" class="emoji-picker hidden"></div>
@@ -1132,7 +1152,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-27';
+const APP_BUILD = '2026-12-16-28';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -1238,8 +1258,10 @@ function showApp() {
   loadPeople().then((changed) => { if (changed) render(); });
 }
 
-function esc(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
-function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
+function escPure(s) { const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
+// Nutzer-Texte: Emojis bekommen eine unsichtbare Markierung, damit sie nicht durch Icons ersetzt werden
+function esc(s) { return escPure(s).replace(/\p{Extended_Pictographic}\uFE0F?/gu, '$&\u2060'); }
+function escAttr(s) { return escPure(s).replace(/"/g, '&quot;'); }
 
 // Admins: Namen auf diesem Server (für „Eintragen für …“). Gibt true zurück, wenn sich die Liste geändert hat
 async function loadPeople() {
@@ -1254,8 +1276,8 @@ function forWhoHtml() {
   if (addFor && addFor !== '__new__' && !people.some((p) => p.name === addFor)) addFor = '';
   const opts = people.filter((p) => !p.me).map((p) => `<option value="${escAttr(p.name)}" ${addFor === p.name ? 'selected' : ''}>${esc(p.name)}${p.verified ? ' ✓' : ''}${p.placeholder ? ' · noch nicht angemeldet' : ''}</option>`).join('');
   return `<select name="forWho" class="sort-select for-pick" aria-label="Für wen eintragen?">
-      <option value="">👤 Für mich${me?.name ? ` (${esc(me.name)})` : ''}</option>${opts}
-      <option value="__new__" ${addFor === '__new__' ? 'selected' : ''}>➕ Neue Person …</option></select>
+      <option value="">Für mich${me?.name ? ` (${esc(me.name)})` : ''}</option>${opts}
+      <option value="__new__" ${addFor === '__new__' ? 'selected' : ''}>+ Neue Person …</option></select>
     <input name="forNew" class="for-new ${addFor === '__new__' ? '' : 'hidden'}" placeholder="Name der Person, z. B. Anna M." maxlength="40" value="${escAttr(addForNew)}" autocomplete="off" autocapitalize="words" aria-label="Name der neuen Person">`;
 }
 function fmtDate(d) {
@@ -1266,12 +1288,13 @@ function fmtDate(d) {
 function emojiFor(title) {
   const t = title.toLowerCase();
   const map = [
-    [/frühstück|fruehstueck|brunch/, '🥐'], [/grill|bbq/, '🌭'], [/party|feier|fest/, '🎉'],
-    [/ausflug|fahrt|reise|trip/, '🚌'], [/kuchen|back|geburtstag/, '🎂'], [/weihnacht|wichtel/, '🎄'],
-    [/sport|fußball|turnier/, '⚽'], [/pizza/, '🍕'], [/film|kino/, '🎬'], [/buch|lesen/, '📚'],
+    [/frühstück|fruehstueck|brunch/, 'croissant'], [/grill|bbq/, 'burger'], [/party|feier|fest/, 'party'],
+    [/ausflug|fahrt|reise|trip/, 'bus'], [/kuchen|back|geburtstag/, 'cake'], [/weihnacht|wichtel/, 'tree'],
+    [/sport|fußball|turnier/, 'ball'], [/pizza/, 'pizza'], [/film|kino/, 'film'], [/buch|lesen/, 'book'],
   ];
-  return (map.find(([re]) => re.test(t)) || [, '📋'])[1];
+  return 'i:' + (map.find(([re]) => re.test(t)) || [, 'clipboard'])[1];
 }
+const KIND_ICON = { info: 'i:pin', groups: 'i:users', shifts: 'i:clock' };
 function colorFor(name) {
   let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return `hsl(${h} 85% 72%)`;
@@ -1293,13 +1316,14 @@ function statusTag(l, admin) {
 
 // ---- Kategorien (automatisch nach Stichwörtern, Admins können korrigieren) ----
 const CATS = [
-  { key: 'brot', label: '🥐 Brot & Gebäck' },
-  { key: 'herzhaft', label: '🧀 Herzhaft' },
-  { key: 'suess', label: '🍫 Süßes' },
-  { key: 'obst', label: '🍎 Obst & Gemüse' },
-  { key: 'getraenke', label: '🥤 Getränke' },
-  { key: 'sonstiges', label: '📦 Sonstiges' },
+  { key: 'brot', icon: 'croissant', label: 'Brot & Gebäck' },
+  { key: 'herzhaft', icon: 'cheese', label: 'Herzhaft' },
+  { key: 'suess', icon: 'chocolate', label: 'Süßes' },
+  { key: 'obst', icon: 'apple', label: 'Obst & Gemüse' },
+  { key: 'getraenke', icon: 'cup', label: 'Getränke' },
+  { key: 'sonstiges', icon: 'box', label: 'Sonstiges' },
 ];
+const CAT_ICON = Object.fromEntries(CATS.map((c) => [c.key, c.icon]));
 const CAT_LABEL = Object.fromEntries(CATS.map((c) => [c.key, c.label]));
 // Reihenfolge der Prüfung ist wichtig: „Apfelsaft“ = Getränk, „Erdbeermarmelade“ = Süßes
 const CAT_WORDS = [
@@ -1356,7 +1380,7 @@ function findSimilar(list, what) {
 }
 
 // ---- Sortieren ----
-const SORTS = { cat: '🏷️ Kategorie', az: '🔤 A–Z', who: '👤 Person', new: '🕒 Neueste' };
+const SORTS = { cat: 'Kategorie', az: 'A–Z', who: 'Person', new: 'Neueste' };
 const sortOf = (id) => store.get('sort:' + id) || 'cat';
 function sortItems(items, mode) {
   const a = items.map((i, idx) => ({ i, idx }));
@@ -1423,7 +1447,7 @@ function itemsHtml(l, items, admin) {
   if (mode !== 'cat') return sortItems(items, mode).map((i) => itemHtml(i, admin)).join('');
   const groups = CATS.map((c) => ({ c, items: items.filter((i) => catOf(i) === c.key) })).filter((g) => g.items.length);
   if (groups.length <= 1) return items.map((i) => itemHtml(i, admin)).join('');
-  return groups.map((g) => `<li class="cat-head"><span>${g.c.label}</span><span>${g.items.length}</span></li>`
+  return groups.map((g) => `<li class="cat-head"><span>${ic(g.c.icon)} ${g.c.label}</span><span>${g.items.length}</span></li>`
     + g.items.map((i) => itemHtml(i, admin)).join('')).join('');
 }
 
@@ -1523,7 +1547,7 @@ function render() {
     return `
     <article class="list glass ${l.hidden || l.scheduled ? 'is-hidden' : ''}" data-list="${l.id}">
       <div class="list-head">
-        <div class="list-emoji">${l.emoji || (l.kind === 'info' ? '📌' : l.kind === 'groups' ? '👥' : l.kind === 'shifts' ? '🕗' : emojiFor(l.title))}</div>
+        <div class="list-emoji">${licon(l.emoji || KIND_ICON[l.kind] || emojiFor(l.title))}</div>
         <div class="list-info">
           <h3>${esc(l.title)}</h3>
           <div class="meta">
@@ -1571,8 +1595,7 @@ function render() {
 
 function setServerEmoji(emoji) {
   if (!emoji) return;
-  document.querySelectorAll('[data-server-emoji]').forEach((el) => { el.textContent = emoji; });
-  $('#favicon').href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>${emoji}</text></svg>`;
+  document.querySelectorAll('[data-server-emoji]').forEach((el) => { el.innerHTML = licon(emoji, 'croissant'); });
 }
 function setServerName(name) {
   document.querySelectorAll('[data-server-name]').forEach((el) => { el.textContent = name; });
@@ -1590,7 +1613,7 @@ function migrateLegacyLogin() {
 }
 
 // ================= Meine Tierlists (nur im Browser gespeichert) =================
-const RANK_EMOJIS = ['⭐','🏆','🎬','🎵','🍕','🍫','📚','🎮','⚽','🐶','✈️','👟','📱','🍦','🎨','❤️'];
+const RANK_EMOJIS = WMW_PICK.rank.map((n) => 'i:' + n);
 const TIER_DEFAULT = [['S', '#ff7f7f'], ['A', '#ffbf7f'], ['B', '#ffdf7f'], ['C', '#bfff7f'], ['D', '#7fbfff']];
 let ranks = [], rankCur = null, tierSel = null, cardSel = null; // cardSel = { rank, id } beim Antippen auf Meine Seite
 const rid = () => Math.random().toString(36).slice(2, 10);
@@ -1612,7 +1635,7 @@ function renderRankCards() {
     return `
     <article class="list glass tier-card" data-rank="${r.id}">
       <div class="list-head">
-        <div class="list-emoji">${esc(r.emoji || '⭐')}</div>
+        <div class="list-emoji">${licon(r.emoji, 'star')}</div>
         <div class="list-info">
           <h3>${esc(r.title || 'Ohne Namen')}</h3>
           <div class="meta"><span>🏆 ${r.items.length} ${r.items.length === 1 ? 'Eintrag' : 'Einträge'}</span>${open ? `<span>📦 ${open} noch offen</span>` : ''}</div>
@@ -1644,7 +1667,7 @@ function initMine() {
 const chip = (it) => `<button type="button" class="tier-chip ${tierSel === it.id ? 'sel' : ''}" data-chip="${it.id}">${esc(it.text)}</button>`;
 function renderTiers() {
   const r = rankCur;
-  $('#rankEmojiBtn').textContent = r.emoji || '⭐';
+  $('#rankEmojiBtn').innerHTML = licon(r.emoji, 'star');
   $('#tierBoard').innerHTML = r.tiers.map((t) => `
     <div class="tier-row ${tierSel ? 'target' : ''}" data-row="${t.id}">
       <button type="button" class="tier-label ${t.label.length > 2 ? 'long' : ''}" style="background:${t.color}" data-label="${t.id}">${esc(t.label)}</button>
@@ -1686,7 +1709,7 @@ function moveItem(id, tier, beforeId) {
 // Direkt auf "Meine Seite" verschieben: die betroffene Tierlist zum Bearbeiten laden
 function useCardRank(id) { loadRanks(); rankCur = JSON.parse(JSON.stringify(ranks.find((x) => x.id === id))); }
 
-$('#newRankBtn').addEventListener('click', () => { loadRanks(); openRank({ id: rid(), title: '', emoji: '⭐', tiers: newTiers(), items: [] }); });
+$('#newRankBtn').addEventListener('click', () => { loadRanks(); openRank({ id: rid(), title: '', emoji: 'i:star', tiers: newTiers(), items: [] }); });
 $('#rankCards').addEventListener('click', (e) => {
   if (dragMoved) { dragMoved = false; return; }
   const card = e.target.closest('[data-rank]'); if (!card) return;
@@ -1710,12 +1733,12 @@ $('#rankCards').addEventListener('click', (e) => {
 $('#rankTitle').addEventListener('input', commitRank);
 $('#rankEmojiBtn').addEventListener('click', () => {
   const p = $('#rankEmojiPicker');
-  p.innerHTML = RANK_EMOJIS.map((e) => `<button type="button" class="${rankCur.emoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
+  p.innerHTML = RANK_EMOJIS.map((e) => `<button type="button" class="${wmwKey(rankCur.emoji) === e ? 'sel' : ''}" data-emoji="${e}">${licon(e)}</button>`).join('');
   p.classList.toggle('hidden');
 });
 $('#rankEmojiPicker').addEventListener('click', (e) => {
   const b = e.target.closest('[data-emoji]'); if (!b) return;
-  rankCur.emoji = b.dataset.emoji; $('#rankEmojiPicker').classList.add('hidden'); renderTiers(); commitRank();
+  rankCur.emoji = b.dataset.emoji; $('#rankEmojiPicker').classList.add('hidden'); $('#rankEmojiBtn').innerHTML = licon(rankCur.emoji, 'star'); renderTiers(); commitRank();
 });
 $('#rankAdd').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -1819,12 +1842,12 @@ async function initStart() {
   try { list = await rpc('public_servers', {}, { silent: true }); } catch {}
   const card = (v, extra = '') => `
     <a class="server-card glass ${extra}" href="${esc(BASE + v.slug)}">
-      <span class="se">${esc(v.emoji || '🥐')}</span>
+      <span class="se">${licon(v.emoji, 'croissant')}</span>
       <span><b>${esc(v.name)}</b><small>${extra ? 'Zuletzt benutzt · ' : ''}/${esc(v.slug)}</small></span>
       <span class="go">→</span>
     </a>`;
   const last = store.get('lastServer');
-  const lastServer = list.find((v) => v.slug === last) || (last ? { slug: last, name: last, emoji: '🕘' } : null);
+  const lastServer = list.find((v) => v.slug === last) || (last ? { slug: last, name: last, emoji: 'i:clock' } : null);
   $('#startLast').innerHTML = lastServer ? card(lastServer, 'last') : '';
   $('#startServers').innerHTML = list.filter((v) => v.slug !== last).map((v) => card(v)).join('')
     || (lastServer ? '' : '<p class="hint">Noch keine öffentlichen Server.</p>');
@@ -2003,7 +2026,7 @@ function fillWhoDialog() {
   const inIt = new Set((whoItem.signups || []).map((g) => g.name.toLowerCase()));
   const free = people.filter((p) => !p.me && !inIt.has(p.name.toLowerCase()));
   f.who.innerHTML = free.map((p) => `<option value="${escAttr(p.name)}">${esc(p.name)}${p.verified ? ' ✓' : ''}${p.placeholder ? ' · noch nicht angemeldet' : ''}</option>`).join('')
-    + `<option value="__new__">➕ Neue Person …</option>`;
+    + `<option value="__new__">+ Neue Person …</option>`;
   f.who.value = free.length ? free[0].name : '__new__';
   f.whoNew.value = '';
   f.whoNew.classList.toggle('hidden', f.who.value !== '__new__');
@@ -2109,7 +2132,7 @@ $('#nameForm').addEventListener('submit', async (e) => {
 let pickedSrvEmoji = '';
 function renderSrvPicker() {
   $('#srvEmojiPicker').innerHTML = SERVER_EMOJIS.map((e) =>
-    `<button type="button" class="${pickedSrvEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
+    `<button type="button" class="${wmwKey(pickedSrvEmoji) === e ? 'sel' : ''}" data-emoji="${e}">${licon(e)}</button>`).join('');
 }
 async function loadSpAdmins() {
   let list = [];
@@ -2195,7 +2218,7 @@ $('#serverEditBtn').addEventListener('click', async () => {
   $('#srvForm').name.value = info.name;
   $('#srvForm').slug.value = info.slug; srvSlugOld = info.slug; srvSlugTouched = false; updateSrvSlugHint();
   $('#srvForm').listed.checked = info.listed !== false;
-  pickedSrvEmoji = info.emoji || '🥐'; renderSrvPicker();
+  pickedSrvEmoji = info.emoji || 'i:croissant'; renderSrvPicker();
   srvSelfManaged = !!info.self_managed; renderLock();
   loadSpAdmins();
   $('#srvPwForm').reset(); $('#srvLockForm').reset(); $('#srvAccessForm').reset();
@@ -2266,7 +2289,7 @@ function openCatDialog(item) {
   catTarget = item;
   $('#catItemName').textContent = `„${item.what}“ – automatisch erkannt: ${CAT_LABEL[autoCat(item.what)]}`;
   $('#catGrid').innerHTML = `<button type="button" data-cat="" class="${item.category ? '' : 'sel'}">✨ Automatisch</button>`
-    + CATS.map((c) => `<button type="button" data-cat="${c.key}" class="${item.category === c.key ? 'sel' : ''}">${c.label}</button>`).join('');
+    + CATS.map((c) => `<button type="button" data-cat="${c.key}" class="${item.category === c.key ? 'sel' : ''}">${ic(c.icon)} ${c.label}</button>`).join('');
   $('#catDialog').showModal();
 }
 $('#catClose').addEventListener('click', () => $('#catDialog').close());
@@ -2307,7 +2330,7 @@ async function openTrash() {
       <div class="info"><b>${title}</b><small>${sub}</small></div>
       ${extra || `<button class="chip-btn" data-restore="${fn}" data-id="${id}">♻️ Wiederherstellen</button>`}
     </div>`;
-  const listRows = t.lists.map((l) => row('restore_list', l.id, `${l.emoji || emojiFor(l.title)} ${esc(l.title)}`,
+  const listRows = t.lists.map((l) => row('restore_list', l.id, `${licon(l.emoji || emojiFor(l.title))} ${esc(l.title)}`,
     `Liste · ${l.count} ${l.count === 1 ? 'Eintrag' : 'Einträge'} · gelöscht ${ago(l.deleted_at)}`)).join('');
   const itemRows = t.items.map((i) => row('restore_item', i.id, esc(i.what),
     `${i.who ? esc(i.who) + ' · ' : ''}in „${esc(i.list)}“ · gelöscht ${ago(i.deleted_at)}`,
@@ -2350,13 +2373,13 @@ $('#trashContent').addEventListener('click', (e) => {
 });
 
 // ---- Dialog: Liste erstellen / bearbeiten ----
-const EMOJIS = ['📌','📢','🔗','📅','🥐','🥨','🍞','🧀','🍓','🍕','🌭','🍰','🎂','🍪','🥤','🎉','🎈','🎁','🎄','🐣','🚌','🏕️','⚽','🎬','📚','🎨','🎵','📋'];
+const EMOJIS = WMW_PICK.list.map((n) => 'i:' + n);
 let editingId = null, pickedEmoji = '';
 
 function renderPicker() {
   $('#emojiPicker').innerHTML =
     `<button type="button" class="auto ${pickedEmoji ? '' : 'sel'}" data-emoji="" title="Automatisch passend zum Namen">AUTO</button>` +
-    EMOJIS.map((e) => `<button type="button" class="${pickedEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
+    EMOJIS.map((e) => `<button type="button" class="${wmwKey(pickedEmoji) === e ? 'sel' : ''}" data-emoji="${e}" title="${e.slice(2)}">${licon(e)}</button>`).join('');
 }
 $('#emojiPicker').addEventListener('click', (e) => {
   const b = e.target.closest('[data-emoji]'); if (!b) return;
@@ -2440,18 +2463,18 @@ $('#pdfForm').addEventListener('submit', async (e) => {
 });
 
 async function exportPdf(list, btn) {
-  const label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ PDF …';
+  const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '⏳ PDF …';
   try {
     await loadScript('vendor/jspdf.umd.min.js'); await loadScript('pdf-export.js');
     const plain = (i) => CAT_LABEL[catOf(i)];
     await window.exportListPdf(list, {
       base: BASE, version: APP_BUILD, server: serverInfo?.name || '', accent: pdfAccent(), stamp: pdfStamp(), titleFont: store.get('pdfFont') || '',
-      emoji: list.emoji || (list.kind === 'info' ? '📌' : list.kind === 'groups' ? '👥' : list.kind === 'shifts' ? '🕗' : emojiFor(list.title)),
-      fmtDate, catLabel: plain, categories: CATS.map((c) => c.label),
+      icon: wmwNorm(list.emoji || KIND_ICON[list.kind] || emojiFor(list.title)) || 'clipboard',
+      fmtDate, catLabel: plain, categories: CATS.map((c) => c.label), catIcon: (i) => CAT_ICON[catOf(i)],
     });
     toast('📄 PDF gespeichert');
   } catch (err) { reportError(err); }
-  btn.disabled = false; btn.textContent = label;
+  btn.disabled = false; btn.innerHTML = label;
 }
 
 let pickedKind = 'normal';
@@ -2670,11 +2693,11 @@ $('#ssoForm').addEventListener('submit', async (e) => {
   } catch {}
 });
 
-let servers = [], editingServer = null, slugTouched = false, pickedServerEmoji = '🥐';
-const SERVER_EMOJIS = ['🥐','🏫','⭐','🚀','🦊','🐼','🦁','🐸','🐙','🦄','🐝','🌈','🔥','⚡','🌻','🍀','🍕','🍩','⚽','🏀','🎮','🎨','🎵','📚','🧪','🌍','🎉','💎'];
+let servers = [], editingServer = null, slugTouched = false, pickedServerEmoji = 'i:croissant';
+const SERVER_EMOJIS = WMW_PICK.server.map((n) => 'i:' + n);
 function renderServerPicker() {
   $('#serverEmojiPicker').innerHTML = SERVER_EMOJIS.map((e) =>
-    `<button type="button" class="${pickedServerEmoji === e ? 'sel' : ''}" data-emoji="${e}">${e}</button>`).join('');
+    `<button type="button" class="${wmwKey(pickedServerEmoji) === e ? 'sel' : ''}" data-emoji="${e}">${licon(e)}</button>`).join('');
 }
 const serverUrl = (slug) => location.origin + BASE + slug;
 
@@ -2693,7 +2716,7 @@ function renderServers() {
   $('#servers').innerHTML = servers.map((v) => `
     <article class="list glass" data-server="${v.id}">
       <div class="list-head">
-        <div class="list-emoji">${esc(v.emoji || '🥐')}</div>
+        <div class="list-emoji">${licon(v.emoji, 'croissant')}</div>
         <div class="list-info">
           <h3>${esc(v.name)}</h3>
           <div class="meta">
@@ -2744,7 +2767,7 @@ function openServerDialog(v) {
   f.reset();
   f.name.value = v?.name || '';
   f.listed.checked = v ? v.listed !== false : true;
-  pickedServerEmoji = v?.emoji || '🥐'; renderServerPicker();
+  pickedServerEmoji = v?.emoji || 'i:croissant'; renderServerPicker();
   f.slug.value = v?.slug || '';
   const isMain = v && !v.slug;
   f.slug.disabled = isMain;
