@@ -35,6 +35,9 @@ Pro Server lässt sich einstellen, ob er auf der Startseite erscheint.
 - Schicht-Listen („🕗 Schichten“): Admins legen Schichten mit Uhrzeit (von–bis) und benötigter Personenzahl an (z. B. „Aufbau 08:00–10:00, 2 Personen“), alle tragen sich per Knopf ein. Sortiert nach Beginn, Fortschrittsbalken „x von y Plätzen besetzt“. Wer schon in einer zeitlich überlappenden Schicht derselben Liste steht, kann sich nicht zusätzlich eintragen (Schichten, die direkt aneinander anschließen, gehen). Admins können Schichten bearbeiten und über „👤 Andere Person eintragen“ Leute eintragen/austragen
 - Server-Einstellungen (⚙️ Server) für die Admins eines Servers: Name, **Link** (alte Links leiten automatisch weiter, Anmeldungen bleiben), Emoji, Startseite, **Passwörter ändern** (mit aktuellem Admin-Passwort). Der Haupt-Admin kann einen Server auf /admin **„🔒 Übergeben“** – danach kann er ihn dort nicht mehr ändern oder löschen; zurückgeben können nur die Admins des Servers. So lässt sich ein Server komplett übergeben, z. B. an eine Lehrkraft
 
+## PDF-Export
+Jede Liste hat oben den Knopf „📄 PDF“ (für alle sichtbar): erzeugt direkt im Browser ein dunkles, ruhiges A4-PDF (Normale Listen mit Kategorien und Häkchen, Mitmach-Listen und Schichten als Zeitplan mit nummerierten Plätzen – freie Plätze sind Linien zum Hineinschreiben, Infos als Textliste). Es wird nichts hochgeladen. Emojis in Namen und Texten lässt das PDF weg, weil die Schrift sie nicht kann. Die PDF-Bibliothek und die Schrift werden erst beim ersten Klick nachgeladen. Der Code steht in `pdf-export.js`.
+
 ## Updates ohne Cache leeren
 Die App prüft beim Öffnen, beim Zurückkehren in die App und alle 10 Minuten, ob eine neuere `index.html` online ist, und lädt sich dann selbst neu (nicht, solange ein Fenster offen ist oder jemand tippt). Dafür muss bei **jeder Änderung an `index.html`** die Nummer `APP_BUILD` (oben im Skript) hochgezählt werden – sonst merken die Geräte nichts. Geräte mit einer Version von vor diesem Mechanismus brauchen einmalig ein Neuladen bzw. warten ca. 10 Minuten (Cache von GitHub Pages).
 
@@ -62,9 +65,13 @@ und `ingredients.txt`), © Open Food Facts Mitwirkende, Lizenz
 Die eigene, handgepflegte Stichwortliste in `index.html` hat Vorrang; die Open-Food-Facts-Liste wird genutzt,
 wenn sie nichts findet.
 
+## Eingebundene Software
+- `vendor/jspdf.umd.min.js`: [jsPDF](https://github.com/parallax/jsPDF) 2.5.2, MIT-Lizenz (`vendor/jspdf-LICENSE.txt`)
+- `vendor/fonts/Roboto-*.ttf`: [Roboto](https://github.com/googlefonts/roboto-classic) (auf Latein/Kyrillisch verkleinert), SIL Open Font License 1.1 (`vendor/fonts/OFL-Roboto.txt`)
+
 ## Lizenz
 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) (siehe `LICENSE`):
 Der Code ist öffentlich einsehbar und darf für **nicht-kommerzielle** Zwecke genutzt, verändert und weitergegeben
 werden (z. B. privat, für Schulen, Vereine, gemeinnützige Zwecke) – für kommerzielle Nutzung ist eine Erlaubnis nötig.
 Der Lizenztext (oder sein Link) und die Zeile „Required Notice“ müssen bei jeder Weitergabe mitgehen.
-Ausnahme: Die Wortliste in `kategorien.js` stammt von Open Food Facts und steht weiter unter der ODbL (siehe „Quellen“).
+Ausnahmen: Die Wortliste in `kategorien.js` stammt von Open Food Facts und steht weiter unter der ODbL (siehe „Quellen“); die Dateien in `vendor/` haben ihre eigenen Lizenzen (siehe „Eingebundene Software“).

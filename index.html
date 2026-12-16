@@ -947,7 +947,7 @@ const store = {
 
 // ---- Automatisches Update: neue Version holen, ohne dass jemand den Cache leeren muss ----
 // Bei jeder Änderung an der App diese Nummer hochzählen (sonst merken die Geräte nichts).
-const APP_BUILD = '2026-12-16-1';
+const APP_BUILD = '2026-12-16-4';
 async function checkForUpdate() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -966,19 +966,35 @@ setInterval(checkForUpdate, 10 * 60 * 1000);
 
 // Ruft eine Datenbank-Funktion auf. Alle Rechte werden in der Datenbank geprüft.
 async function rpc(fn, args = {}, { silent = false } = {}) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-    body: JSON.stringify(NO_TOKEN.includes(fn) ? args : { p_token: store.get(TOKEN_KEY), ...args }),
-  });
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify(NO_TOKEN.includes(fn) ? args : { p_token: store.get(TOKEN_KEY), ...args }),
+    });
+  } catch {
+    // Kein Netz / Server nicht erreichbar: früher kam hier gar keine Meldung
+    const e = new Error('Keine Verbindung zum Server – bitte Internet prüfen und nochmal versuchen');
+    if (!silent) { toast('⚠️ ' + e.message); e.shown = true; }
+    throw e;
+  }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const msg = data?.message || 'Verbindungsfehler';
+    const msg = data?.message || `Verbindungsfehler (${res.status})`;
     if (msg === 'Nicht eingeloggt') { store.set(TOKEN_KEY, null); IS_SUPER ? showSuperLogin() : showLogin(); throw new Error(msg); }
-    if (!silent) toast('⚠️ ' + msg);
-    throw new Error(msg);
+    const e = new Error(msg);
+    if (!silent) { toast('⚠️ ' + msg); e.shown = true; }
+    throw e;
   }
   return data;
+}
+
+// Fehler, die noch nicht angezeigt wurden (z. B. Programmfehler), dem Nutzer zeigen statt sie still zu verschlucken
+function reportError(err) {
+  if (!err || err.shown) return;
+  console.error(err);
+  toast('⚠️ ' + (err.message || 'Unbekannter Fehler'));
 }
 
 let toastTimer;
@@ -1332,10 +1348,11 @@ function render() {
           ${statusTag(l, admin)}
           ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
         </div>
-        ${admin ? `<div class="head-actions">
-          <button class="chip-btn" data-action="editList">✏️ Bearbeiten</button>
-          <button class="chip-btn danger" data-action="delList">Löschen</button>
-        </div>` : ''}
+        <div class="head-actions">
+          <button class="chip-btn" data-action="exportPdf" title="Liste als PDF speichern">📄 PDF</button>
+          ${admin ? `<button class="chip-btn" data-action="editList">✏️ Bearbeiten</button>
+          <button class="chip-btn danger" data-action="delList">Löschen</button>` : ''}
+        </div>
       </div>
       ${l.kind === 'groups' ? groupsBodyHtml(l, visible, admin) : l.kind === 'shifts' ? shiftsBodyHtml(l, visible, admin) : l.kind === 'info' ? `
       <div class="meta"><span class="tag info-tag">📌 Nur Admins können hier posten</span></div>
@@ -2161,6 +2178,30 @@ $('#emojiPicker').addEventListener('click', (e) => {
   pickedEmoji = b.dataset.emoji; renderPicker();
 });
 
+// ---- PDF-Export (Bibliothek + Schrift werden erst beim ersten Klick geladen) ----
+const loadedScripts = {};
+function loadScript(src) {
+  return loadedScripts[src] ||= new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = `${BASE}${src}?v=${APP_BUILD}`; el.onload = resolve;
+    el.onerror = () => { delete loadedScripts[src]; reject(new Error('PDF-Werkzeug konnte nicht geladen werden – bitte Internet prüfen')); };
+    document.head.appendChild(el);
+  });
+}
+async function exportPdf(list, btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = '⏳ PDF …';
+  try {
+    await loadScript('vendor/jspdf.umd.min.js'); await loadScript('pdf-export.js');
+    const plain = (i) => CAT_LABEL[catOf(i)];
+    await window.exportListPdf(list, {
+      base: BASE, version: APP_BUILD, server: serverInfo?.name || '',
+      fmtDate, catLabel: plain, categories: CATS.map((c) => c.label),
+    });
+    toast('📄 PDF gespeichert');
+  } catch (err) { reportError(err); }
+  btn.disabled = false; btn.textContent = label;
+}
+
 let pickedKind = 'normal';
 // ISO-Zeit -> Wert für <input type="datetime-local"> in Ortszeit
 function toLocalInput(iso) {
@@ -2224,7 +2265,7 @@ $('#listForm').addEventListener('submit', async (e) => {
     render();
     $('#listDialog').close();
     toast(editingId ? '💾 Gespeichert' : '✨ Liste erstellt');
-  } catch {}
+  } catch (err) { reportError(err); }
   btn.disabled = false;
 });
 
@@ -2269,7 +2310,7 @@ $('#lists').addEventListener('submit', async (e) => {
     render();
     document.querySelector(`[data-list="${listId}"] [name=what]`).focus();
     toast(list.kind === 'info' ? '📌 Gepostet' : list.kind === 'groups' ? '👥 Unterliste angelegt' : forName ? `✅ Für ${item.who} eingetragen` : '✅ Eingetragen');
-  } catch { btn.disabled = false; }
+  } catch (err) { reportError(err); btn.disabled = false; }
 });
 
 // „Für wen eintragen?“ – Auswahl gilt für alle Listen und bleibt beim Neuzeichnen erhalten
@@ -2295,7 +2336,9 @@ $('#lists').addEventListener('click', async (e) => {
   const list = lists.find((l) => l.id === listId);
   const itemId = el.closest('[data-item]')?.dataset.item;
   try {
-    if (action === 'editList') {
+    if (action === 'exportPdf') {
+      return exportPdf(list, el);
+    } else if (action === 'editList') {
       return openListDialog(list);
     } else if (action === 'delList') {
       if (!confirm(`Liste „${list.title}“ wirklich löschen?`)) return;
@@ -2348,7 +2391,7 @@ $('#lists').addEventListener('click', async (e) => {
       toast('🗑️ Eintrag gelöscht', { action: 'Rückgängig', onAction: () => restore('restore_item', itemId) });
     }
     render();
-  } catch {}
+  } catch (err) { reportError(err); }
 });
 
 // Alle 15 Sekunden aktualisieren (nicht während man tippt)
