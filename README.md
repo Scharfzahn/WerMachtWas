@@ -44,6 +44,15 @@ Jede Liste hat oben den Knopf „📄 PDF“ (für alle sichtbar): erzeugt direk
 
 **Eigene Titel-Schrift (z. B. Minecraft Ten):** Schriften mit eingeschränkter Lizenz liegen bewusst **nicht in diesem Repo**. Wer eine nutzen möchte, lädt sich die `.ttf`/`.otf`-Datei selbst von der Quelle herunter und wählt sie im PDF-Fenster aus („Datei wählen …“). Die Datei bleibt im Browser des jeweiligen Geräts (nichts wird hochgeladen) und steckt nicht im PDF – der Titel wird als Bild gesetzt. Fehlen der Schrift Umlaute, werden sie zu AE/OE/UE. Beispiel *Minecraft Ten* von NubeFonts (kostenpflichtig bzw. „Free for Personal Use“ – die Lizenz bitte selbst prüfen): https://nubefontsofficial.blogspot.com/ · Shop: https://payhip.com/NubeFonts
 
+## Design: Bunt oder Papier
+
+Unter **👤 Mein Konto → 🎨 Design** (oder auf der Startseite unten: „🎨 Design“) kann jede Person für sich wählen:
+
+- **🌈 Bunt** – das bisherige dunkle Design mit Farbverlauf (Standard).
+- **📜 Papier** – hell, cremefarbenes Papier mit Pixel-Überschriften, wie die PDF-Exporte. Dazu gibt es eine **Akzentfarbe**, die auch für die PDF-Exporte gilt.
+
+Die Auswahl wird nur auf dem jeweiligen Gerät gespeichert (`localStorage`: `theme`, `pdfAccent`). Technisch setzt ein kleines Skript im `<head>` das Attribut `data-theme="papier"` auf `<html>`, bevor etwas gemalt wird; das Papier-Design ist ein CSS-Block am Ende von `index.html`. Die Pixel-Schrift ist Minecraftia (CC BY-SA, siehe `vendor/fonts/Minecraftia-LICENSE.txt`).
+
 ## Updates ohne Cache leeren
 Die App prüft beim Öffnen, beim Zurückkehren in die App und alle 10 Minuten, ob eine neuere `index.html` online ist, und lädt sich dann selbst neu (nicht, solange ein Fenster offen ist oder jemand tippt). Dafür muss bei **jeder Änderung an `index.html`** die Nummer `APP_BUILD` (oben im Skript) hochgezählt werden – sonst merken die Geräte nichts. Geräte mit einer Version von vor diesem Mechanismus brauchen einmalig ein Neuladen bzw. warten ca. 10 Minuten (Cache von GitHub Pages).
 
