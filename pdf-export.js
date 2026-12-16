@@ -152,6 +152,19 @@
     const fit = (s, w) => { if (tw(s) <= w) return s; while (s.length > 1 && tw(s + '…') > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
     const alpha = (a) => doc.setGState(new doc.GState({ opacity: a }));
     const innerW = W - 2 * M;
+    // Avatar-Kreise wie in der App (gleiche Farbe pro Name)
+    const hsl = (str) => { // "hsl(210 85% 72%)" -> [r,g,b]
+      const m = /hsl\(\s*([\d.]+)[ ,]+([\d.]+)%[ ,]+([\d.]+)%/.exec(str || ''); if (!m) return [200, 190, 160];
+      const h = +m[1], sa = m[2] / 100, l = m[3] / 100, k = (n) => (n + h / 30) % 12, a = sa * Math.min(l, 1 - l);
+      return [0, 8, 4].map((n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
+    };
+    const initialsOf = (n) => clean(n).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
+    function avatar(name, cx0, cy0, d) { // cx0/cy0 = linke obere Ecke
+      fill(ctx.colorFor ? hsl(ctx.colorFor(name)) : [200, 190, 160]);
+      doc.circle(cx0 + d / 2, cy0 + d / 2, d / 2, 'F');
+      font('bold', d * 1.45); color([44, 38, 30]);
+      doc.text(initialsOf(name), cx0 + d / 2, cy0 + d / 2 + d * .05, { align: 'center', baseline: 'middle' });
+    }
     const listEmoji = ctx.emoji || '';
 
     // ---------- Kopf ----------
@@ -159,6 +172,14 @@
     const kind = list.kind || 'normal';
     const items = list.items || [];
     const BAND = 40;
+    // Fortschritt für den Stempel rechts im Kopf
+    let pct = null, pctLabel = '';
+    if (kind === 'normal' && items.length) { pct = items.filter((i) => i.done).length / items.length; pctLabel = 'ERLEDIGT'; }
+    else if (kind === 'shifts' || kind === 'groups') {
+      const need = items.reduce((n, i) => n + (i.capacity || 0), 0);
+      if (need) { pct = items.reduce((n, i) => n + Math.min((i.signups || []).length, i.capacity || Infinity), 0) / need; pctLabel = 'BESETZT'; }
+    }
+    const STAMP_W = pct !== null ? 34 : 0;
     fill(C.gold); doc.rect(0, 0, W, BAND, 'F');
     // dezentes Pixel-Muster (immer gleich für dieselbe Liste)
     let seed = 7; for (const ch of title) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
@@ -175,7 +196,7 @@
     const ep = emojiPng(listEmoji);
     if (ep) doc.addImage(ep, 'PNG', M + 3.5, 11.5, 17, 17);
     // Titel (Pixel-Schrift, Großbuchstaben, mit Schatten)
-    const tx = M + 30, tmax = W - M - tx;
+    const tx = M + 30, tmax = W - M - tx - STAMP_W;
     // eigene Titel-Schrift des Nutzers (als Bild gezeichnet) – sonst Pixel-Schrift aus dem Repo
     let timg = null;
     if (ctx.titleFont) { try { timg = await titleImage(clean(title), ctx.titleFont, tmax, { text: C.onAccent, shadow: C.onShadow }); } catch { timg = null; } }
@@ -197,6 +218,19 @@
     }
     font('bold', 10); color(C.onAccent);
     doc.text(clean(`${ctx.server ? ctx.server + '  ·  ' : ''}WerMachtWas`), tx, BAND - 8.5, { baseline: 'top' });
+    if (pct !== null) { // gedrehter „Stempel“ mit Prozentzahl
+      const cxs = W - M - 15, cys = 19, ang = 7 * Math.PI / 180, cs = Math.cos(ang), sn = Math.sin(ang), hw = 14, hh = 9.5;
+      const P = (u, v) => [cxs + u * cs + v * sn, cys - u * sn + v * cs]; // lokal (u rechts, v unten) -> Seite (gegen den Uhrzeigersinn gedreht)
+      const poly = (d, c, lw) => { stroke(c); doc.setLineWidth(lw); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i, arr) => { const n = arr[(i + 1) % 4], p0 = P((hw + d) * a, (hh + d) * b), p1 = P((hw + d) * n[0], (hh + d) * n[1]); doc.line(p0[0], p0[1], p1[0], p1[1]); }); };
+      fill(C.cream); const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => P(hw * a, hh * b));
+      doc.triangle(q[0][0], q[0][1], q[1][0], q[1][1], q[2][0], q[2][1], 'F'); doc.triangle(q[0][0], q[0][1], q[2][0], q[2][1], q[3][0], q[3][1], 'F');
+      poly(0, C.dark, .7); poly(-1.3, C.goldDark, .3);
+      const big = `${Math.round(pct * 100)}%`;
+      pfont(17); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -6.4);
+      doc.text(big, pb[0], pb[1] + pdy, { baseline: 'top', angle: 7 });
+      pfont(7.5); color(C.goldDark); const lw2 = tw(pctLabel), pl = P(-lw2 / 2, 3.6);
+      doc.text(pctLabel, pl[0], pl[1] + pdy, { baseline: 'top', angle: 7 });
+    }
 
     // ---------- Angaben ----------
     let y = BAND + 11;
@@ -287,7 +321,7 @@
         const cx = x0 + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * SROW, lw = cw - 3;
         hline(cx, cy + SROW - .6, cx + lw, i < names.length ? C.mute : [200, 190, 160], .2);
         font('normal', 7); color(C.mute); doc.text(String(i + 1), cx, cy + 1.8, { baseline: 'top' });
-        if (i < names.length) { font('normal', 9.5); color(C.ink); doc.text(fit(names[i], lw - 6), cx + 5, cy + 1.1, { baseline: 'top' }); }
+        if (i < names.length) { avatar(names[i], cx + 4.6, cy + .9, 3.8); font('normal', 9); color(C.ink); doc.text(fit(names[i], lw - 9.6), cx + 9.2, cy + 1.1, { baseline: 'top' }); }
       }
     }
     function countCell(item, names, xr, yy) {
@@ -308,14 +342,18 @@
         for (const it of sorted) {
           const label = ctx.catLabel(it) || '';
           font('bold', 10.5); const lines = wrap(clean(it.what), 90).slice(0, 3);
-          font('normal', 10); const wl = wrap(clean(it.who), 44).slice(0, 2);
+          font('normal', 10); const wl = wrap(clean(it.who), 37).slice(0, 2);
           const h = Math.max(11, lines.length * LH(10.5) + 6.5, wl.length * LH(10) + 4);
           row(h, (yy) => {
             icon(emojiOf(label) || '📦', yy, h);
             font('bold', 10.5); color(C.ink); let ly = yy + 2.2; for (const ln of lines) { doc.text(ln, cx.what, ly, { baseline: 'top' }); ly += LH(10.5); }
             font('normal', 8); color(C.mute); doc.text(clean(label.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')), cx.what, ly + .2, { baseline: 'top' });
-            font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who, wy, { baseline: 'top' }); wy += LH(10); }
-            font('bold', 9); color(it.done ? C.green : C.mute); doc.text(it.done ? 'erledigt' : 'offen', cx.st, yy + 2.8, { align: 'right', baseline: 'top' });
+            if (it.who) avatar(it.who, cx.who, yy + 2.2, 5);
+            font('normal', 10); color(C.ink); let wy = yy + 2.4; for (const ln of wl) { doc.text(ln, cx.who + 7, wy, { baseline: 'top' }); wy += LH(10); }
+            // Status-Pille
+            const pw = 17, px = cx.st - pw, py = yy + 2.4;
+            fill(it.done ? [224, 242, 229] : C.paper); stroke(it.done ? [123, 189, 140] : C.line); doc.setLineWidth(.3); doc.roundedRect(px, py, pw, 5.6, 1.4, 1.4, 'FD');
+            pfont(6.8); color(it.done ? C.green : C.mute); ptext(it.done ? 'ERLEDIGT' : 'OFFEN', px + pw / 2, py + 1.5, { align: 'center' });
           });
         }
       }
@@ -339,7 +377,7 @@
         }
       }
     } else if (kind === 'shifts') {
-      const cx = { time: M + 3, name: M + 33, slots: M + 86, cnt: W - M - 3 };
+      const cx = { time: M + 3, name: M + 33, slots: M + 78, cnt: W - M - 3 };
       tableHead = () => head([{ label: 'Zeit', x: cx.time }, { label: 'Schicht', x: cx.name }, { label: 'Eingetragen', x: cx.slots }, { label: 'Plätze', x: cx.cnt, align: 'right' }]);
       if (!items.length) empty('Noch keine Schichten.');
       else {
@@ -347,8 +385,8 @@
         const sorted = [...items].sort((a, b) => (a.time_from || '99').localeCompare(b.time_from || '99') || String(a.created_at).localeCompare(String(b.created_at)));
         for (const it of sorted) {
           const { names, free } = slotsOf(it);
-          font('bold', 10.5); const lines = wrap(clean(it.what), 50).slice(0, 3);
-          const sw = cx.cnt - 24 - cx.slots, gh = names.length + free ? slotH(names.length + free, 2) : 6;
+          font('bold', 10.5); const lines = wrap(clean(it.what), 41).slice(0, 3);
+          const sw = cx.cnt - 20 - cx.slots, gh = names.length + free ? slotH(names.length + free, 2) : 6;
           const h = Math.max(16, lines.length * LH(10.5) + 6, gh + 5);
           row(h, (yy) => {
             pfont(14); color(C.ink); ptext(ptxt(it.time_from || '-'), cx.time, yy + 2.6);
@@ -380,6 +418,17 @@
           }
         }
       }
+    }
+
+    // ---------- Abschluss: Linie + Platz für Notizen (zum Ausdrucken) ----------
+    if (items.length) hline(M, y, W - M, C.dark, .6);
+    const room = H - FOOT - 4 - (y + 10);
+    if (room >= 34) {
+      y += 10;
+      pfont(9); color(C.goldDark); ptext('NOTIZEN', M, y);
+      doc.setLineDashPattern([.5, 1.3], 0); stroke(C.gold); doc.setLineWidth(.35);
+      for (let ly = y + 12; ly < H - FOOT - 4; ly += 8) doc.line(M, ly, W - M, ly);
+      doc.setLineDashPattern([], 0);
     }
 
     // ---------- Fußzeile auf jeder Seite ----------
