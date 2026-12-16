@@ -111,6 +111,17 @@
     return null;
   }
 
+  // Das WerMachtWas-Logo (logo.svg im Repo) als PNG – sonst Croissant-Emoji
+  async function logoPng(base, v) {
+    try {
+      const res = await fetch(base + 'logo.svg' + v); if (!res.ok) return null;
+      const url = URL.createObjectURL(new Blob([await res.text()], { type: 'image/svg+xml' }));
+      const img = new Image(); img.src = url; await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(img, 0, 0, 256, 256);
+      URL.revokeObjectURL(url); return c.toDataURL('image/png');
+    } catch { return null; }
+  }
+
   async function exportListPdf(list, ctx) {
     applyAccent(ctx.accent);
     const { jsPDF } = window.jspdf;
@@ -123,6 +134,7 @@
     const customPixel = !!mcia;
     const pixel = mcia || await bytesOf(base + 'PixelifySans-Bold.ttf' + v);
 
+    const logo = await logoPng(ctx.base || '', v);
     const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
     doc.addFileToVFS('Roboto-Regular.ttf', b64(reg)); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
     doc.addFileToVFS('Roboto-Bold.ttf', b64(bold)); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
@@ -210,7 +222,7 @@
       const P = (u, v) => [cxs + u * cs + v * sn, cys - u * sn + v * cs]; // lokal (u rechts, v unten) -> Seite (gegen den Uhrzeigersinn gedreht)
       const poly = (d, c, lw) => { stroke(c); doc.setLineWidth(lw); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i, arr) => { const n = arr[(i + 1) % 4], p0 = P((hw + d) * a, (hh + d) * b), p1 = P((hw + d) * n[0], (hh + d) * n[1]); doc.line(p0[0], p0[1], p1[0], p1[1]); }); };
       fill(C.cream); const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => P(hw * a, hh * b));
-      doc.triangle(q[0][0], q[0][1], q[1][0], q[1][1], q[2][0], q[2][1], 'F'); doc.triangle(q[0][0], q[0][1], q[2][0], q[2][1], q[3][0], q[3][1], 'F');
+      doc.lines([[q[1][0] - q[0][0], q[1][1] - q[0][1]], [q[2][0] - q[1][0], q[2][1] - q[1][1]], [q[3][0] - q[2][0], q[3][1] - q[2][1]]], q[0][0], q[0][1], [1, 1], 'F', true);
       poly(0, C.dark, .7); poly(-1.3, C.goldDark, .3);
       const big = `${Math.round(pct * 100)}%`;
       pfont(17); color(C.dark); const bw = tw(big), pb = P(-bw / 2, -6.4);
@@ -422,8 +434,8 @@
     for (let p = 1; p <= pages; p++) {
       doc.setPage(p);
       fill(C.gold); doc.rect(M, H - 15, innerW, .9, 'F');
-      fill(C.dark); doc.roundedRect(M, H - 11.6, 5.4, 5.4, 1.2, 1.2, 'F');
-      const fp = emojiPng('\uD83E\uDD50'); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8);
+      if (logo) doc.addImage(logo, 'PNG', M, H - 11.6, 5.4, 5.4);
+      else { fill(C.dark); doc.roundedRect(M, H - 11.6, 5.4, 5.4, 1.2, 1.2, 'F'); const fp = emojiPng('\uD83E\uDD50'); if (fp) doc.addImage(fp, 'PNG', M + .8, H - 10.8, 3.8, 3.8); }
       font('normal', 8); color(C.mute);
       doc.text(clean(`WerMachtWas  ·  ${ctx.server ? ctx.server + '  ·  ' : ''}${title}`), M + 8, H - 10.4, { baseline: 'top' });
       doc.text(`Seite ${p} von ${pages}`, W - M, H - 10.4, { align: 'right', baseline: 'top' });
