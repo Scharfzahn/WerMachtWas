@@ -87,9 +87,9 @@
   }
   input::placeholder { color: var(--muted); }
   input:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,95,162,.2); }
-  input[type=date] { color-scheme: dark; }
+  input[type=date], input[type=time] { color-scheme: dark; }
   /* iPhone: Datumsfelder haben sonst eine feste Mindestbreite und ragen aus dem Fenster */
-  input[type=date], input[type=datetime-local] {
+  input[type=date], input[type=datetime-local], input[type=time] {
     -webkit-appearance: none; appearance: none; display: block;
     width: 100%; min-width: 0; max-width: 100%; min-height: 44px; text-align: left;
   }
@@ -284,7 +284,7 @@
   .show-row input { flex: 1; color-scheme: dark; min-width: 0; }
   .show-row .chip-btn { flex: 0 0 auto; padding: 10px 14px; }
   .tag.sched { background: rgba(139,92,246,.25); color: #c4b5fd; }
-  .kind-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kind-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   @media (max-width: 520px) { .kind-picker { grid-template-columns: 1fr; } }
   .kind-picker button { padding: 12px; border-radius: 12px; background: rgba(0,0,0,.25); border: 2px solid transparent; text-align: left; display: grid; gap: 4px; }
   .kind-picker button small { color: var(--muted); font-size: .78rem; }
@@ -444,6 +444,15 @@
   .join-btn { width: 100%; padding: 11px; }
   .chip-btn.join-btn.joined { color: #6ee7b7; border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
   li.group.joined { border-color: rgba(52,211,153,.4); }
+  .shift-time { font-size: .85rem; font-weight: 800; color: #fbbf24; background: rgba(251,191,36,.14); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.shift-tag { background: rgba(251,191,36,.14); color: #fcd34d; margin-top: 4px; }
+  li.group.shift .group-name { font-size: 1rem; }
+  .shift-bar { height: 6px; border-radius: 99px; background: rgba(0,0,0,.3); margin: 10px 0 0; overflow: hidden; }
+  .shift-bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #fbbf24, #34d399); transition: width .4s; }
+  .shift-form { display: grid; grid-template-columns: 1fr 1fr 74px; gap: 8px; }
+  .shift-form input[name=what] { grid-column: 1 / -1; }
+  .shift-form .btn { grid-column: 1 / -1; }
+  .shift-form label { display: grid; grid-template-columns: minmax(0, 1fr); font-size: .75rem; font-weight: 700; color: var(--muted); gap: 3px; }
   .group-form { display: grid; grid-template-columns: 1fr 74px auto; gap: 8px; }
   @media (max-width: 420px) { .group-form { grid-template-columns: 1fr 70px; } .group-form .btn { grid-column: 1 / -1; } }
   .blocked-banner { padding: 14px 16px; margin-bottom: 18px; border-radius: 14px; background: rgba(255,107,107,.15); border: 1px solid rgba(255,107,107,.4); font-weight: 700; }
@@ -722,6 +731,7 @@
       <button type="button" data-kind="normal"><b>📝 Mitbring-Liste</b><small>Alle können eintragen und abhaken</small></button>
       <button type="button" data-kind="info"><b>📌 Infos & Links</b><small>Nur Admins posten, alle lesen</small></button>
       <button type="button" data-kind="groups"><b>👥 Mitmachen</b><small>Unterlisten, in die sich alle per Knopf eintragen</small></button>
+      <button type="button" data-kind="shifts"><b>🕗 Schichten</b><small>Zeiten mit Plätzen, in die sich alle eintragen</small></button>
     </div>
     <label>Name<input name="title" placeholder="z. B. Klassenfrühstück" required maxlength="100"></label>
     <div class="field-label">Emoji</div>
@@ -738,6 +748,23 @@
     <div class="dialog-actions">
       <button type="button" class="chip-btn" id="dialogCancel">Abbrechen</button>
       <button type="submit" class="btn" id="dialogSave">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="shiftDialog" class="glass">
+  <form id="shiftForm">
+    <h2>✏️ Schicht bearbeiten</h2>
+    <label>Name<input name="what" required maxlength="80"></label>
+    <div class="grid">
+      <label>Von<input name="from" type="time" required></label>
+      <label>Bis<input name="to" type="time" required></label>
+    </div>
+    <label>Benötigte Personen <span class="hint">(leer = unbegrenzt)</span><input name="cap" type="number" min="1" max="200" inputmode="numeric"></label>
+    <div class="error" id="shiftError"></div>
+    <div class="dialog-actions">
+      <button type="button" class="chip-btn" id="shiftCancel">Abbrechen</button>
+      <button type="submit" class="btn">Speichern</button>
     </div>
   </form>
 </dialog>
@@ -1210,6 +1237,52 @@ function groupsBodyHtml(l, items, admin) {
       </form>` : ''}`;
 }
 
+const fmtShift = (i) => `🕗 ${i.time_from}–${i.time_to}`;
+const lastShiftTo = {};
+function shiftsBodyHtml(l, items, admin) {
+  const sorted = [...items].sort((a, b) => (a.time_from || '99').localeCompare(b.time_from || '99') || a.created_at.localeCompare(b.created_at));
+  const cards = sorted.map((i) => {
+    const su = i.signups || [];
+    const mineIn = su.some((g) => g.mine);
+    const full = i.capacity != null && su.length >= i.capacity;
+    const open = i.capacity != null ? Math.max(i.capacity - su.length, 0) : null;
+    const count = i.capacity != null ? `${su.length}/${i.capacity}` : `${su.length} dabei`;
+    return `
+      <li class="group shift ${mineIn ? 'joined' : ''} ${full ? 'full' : ''}" data-item="${i.id}">
+        <div class="group-head">
+          <span class="shift-time">${fmtShift(i)}</span>
+          <b class="group-name">${esc(i.what)}</b>
+          <span class="group-count">${count}</span>
+          ${admin ? `<button class="cat-chip" data-action="editShift" title="Schicht bearbeiten">✏️</button>
+            <button class="del" data-action="delItem" title="Schicht löschen">✕</button>` : ''}
+        </div>
+        ${i.capacity != null ? `<div class="shift-bar"><div style="width:${Math.min(100, Math.round(su.length / i.capacity * 100))}%"></div></div>` : ''}
+        <div class="group-people">${su.map((g) => `<span class="person ${g.mine ? 'me' : ''}"><span class="avatar" style="background:${colorFor(g.name)}">${esc(initials(g.name))}</span>${esc(g.name)}${g.verified ? `<span class="vchk" title="Echter Name aus dem Schulplaner">✓</span>` : ''}${admin ? `<button class="kick" data-action="kick" data-signup="${g.id}" title="Austragen">×</button>` : ''}</span>`).join('')
+          || `<span class="hint">Noch niemand${open != null ? ` – ${open} ${open === 1 ? 'Platz' : 'Plätze'} frei` : ''}</span>`}
+          ${su.length && open ? `<span class="hint">${open} ${open === 1 ? 'Platz' : 'Plätze'} frei</span>` : ''}</div>
+        ${me?.blocked ? '' : mineIn ? `<button class="chip-btn join-btn joined" data-action="leave">✓ Du bist eingetragen · Austragen</button>`
+          : full ? `<button class="chip-btn join-btn" disabled>Besetzt</button>`
+          : `<button class="btn join-btn" data-action="join">+ Schicht übernehmen</button>`}
+        ${admin && !full ? `<button class="chip-btn join-btn" style="margin-top:6px" data-action="addPerson">👤 Andere Person eintragen</button>` : ''}
+      </li>`;
+  }).join('');
+  const needed = items.reduce((n, i) => n + (i.capacity || 0), 0);
+  const filled = items.reduce((n, i) => n + Math.min((i.signups || []).length, i.capacity || 0), 0);
+  const next = lastShiftTo[l.id] || '';
+  return `
+      <div class="meta"><span class="tag shift-tag">🕗 Tippe bei einer Schicht auf „+ Schicht übernehmen“</span></div>
+      ${needed ? `<div class="progress"><div style="width:${Math.round(filled / needed * 100)}%"></div></div>
+        <div class="progress-label">${filled} von ${needed} Plätzen besetzt${filled === needed ? ' 🎉' : ''}</div>` : ''}
+      <ul class="group-list">${cards || `<li class="empty-items" style="display:block">${admin ? 'Leg unten die erste Schicht an, z. B. „Aufbau“ von 08:00 bis 10:00.' : 'Noch keine Schichten.'}</li>`}</ul>
+      ${admin ? `<form class="shift-form">
+        <input name="what" placeholder="Neue Schicht, z. B. Aufbau" required maxlength="80">
+        <label>Von<input name="from" type="time" required value="${next}"></label>
+        <label>Bis<input name="to" type="time" required></label>
+        <label>Personen<input name="cap" type="number" min="1" max="200" inputmode="numeric" placeholder="Anzahl"></label>
+        <button class="btn" type="submit">+ Schicht</button>
+      </form>` : ''}`;
+}
+
 function render() {
   const admin = me?.role === 'admin';
   $('#empty').classList.toggle('hidden', lists.length > 0);
@@ -1228,12 +1301,12 @@ function render() {
     return `
     <article class="list glass ${l.hidden || l.scheduled ? 'is-hidden' : ''}" data-list="${l.id}">
       <div class="list-head">
-        <div class="list-emoji">${l.emoji || (l.kind === 'info' ? '📌' : l.kind === 'groups' ? '👥' : emojiFor(l.title))}</div>
+        <div class="list-emoji">${l.emoji || (l.kind === 'info' ? '📌' : l.kind === 'groups' ? '👥' : l.kind === 'shifts' ? '🕗' : emojiFor(l.title))}</div>
         <div class="list-info">
           <h3>${esc(l.title)}</h3>
           <div class="meta">
             ${l.date ? `<span>📅 ${fmtDate(l.date)}</span>` : ''}
-            <span>${l.kind === 'info' ? `📌 ${total} ${total === 1 ? 'Beitrag' : 'Beiträge'}` : l.kind === 'groups' ? `👥 ${total} ${total === 1 ? 'Unterliste' : 'Unterlisten'}` : `📝 ${total} ${total === 1 ? 'Eintrag' : 'Einträge'}`}</span>
+            <span>${l.kind === 'info' ? `📌 ${total} ${total === 1 ? 'Beitrag' : 'Beiträge'}` : l.kind === 'groups' ? `👥 ${total} ${total === 1 ? 'Unterliste' : 'Unterlisten'}` : l.kind === 'shifts' ? `🕗 ${total} ${total === 1 ? 'Schicht' : 'Schichten'}` : `📝 ${total} ${total === 1 ? 'Eintrag' : 'Einträge'}`}</span>
           </div>
           ${statusTag(l, admin)}
           ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
@@ -1243,7 +1316,7 @@ function render() {
           <button class="chip-btn danger" data-action="delList">Löschen</button>
         </div>` : ''}
       </div>
-      ${l.kind === 'groups' ? groupsBodyHtml(l, visible, admin) : l.kind === 'info' ? `
+      ${l.kind === 'groups' ? groupsBodyHtml(l, visible, admin) : l.kind === 'shifts' ? shiftsBodyHtml(l, visible, admin) : l.kind === 'info' ? `
       <div class="meta"><span class="tag info-tag">📌 Nur Admins können hier posten</span></div>
       <ul class="info-list">
         ${visible.slice().reverse().map((i) => infoItemHtml(i, admin)).join('') || `<li class="empty-items" style="display:block">${admin ? 'Noch nichts gepostet – teile unten einen Link oder eine Info.' : 'Noch keine Infos.'}</li>`}
@@ -1748,6 +1821,34 @@ $('#whoForm').addEventListener('submit', async (e) => {
   btn.disabled = false;
 });
 
+// ---- Admin: Schicht bearbeiten ----
+let editShiftItem = null;
+function openShiftDialog(item) {
+  editShiftItem = item;
+  const f = $('#shiftForm');
+  f.what.value = item.what; f.from.value = item.time_from || ''; f.to.value = item.time_to || '';
+  f.cap.value = item.capacity ?? '';
+  $('#shiftError').textContent = '';
+  $('#shiftDialog').showModal();
+}
+$('#shiftCancel').addEventListener('click', () => $('#shiftDialog').close());
+$('#shiftForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button[type=submit]');
+  $('#shiftError').textContent = '';
+  if (f.from.value >= f.to.value) { $('#shiftError').textContent = 'Das Ende muss nach dem Beginn liegen'; return; }
+  btn.disabled = true;
+  try {
+    await rpc('update_shift', { p_id: editShiftItem.id, p_what: f.what.value, p_from: f.from.value, p_to: f.to.value,
+      p_capacity: f.cap.value ? parseInt(f.cap.value, 10) : null }, { silent: true });
+    lists = await rpc('get_lists', {}, { silent: true });
+    render();
+    $('#shiftDialog').close();
+    toast('💾 Gespeichert');
+  } catch (err) { $('#shiftError').textContent = err.message; }
+  btn.disabled = false;
+});
+
 // ---- Fester Name ----
 function openNameDialog() {
   if ($('#nameDialog').open) return;
@@ -2059,7 +2160,7 @@ $('#listForm').showFrom.addEventListener('input', updateShowFromHint);
 $('#showFromClear').addEventListener('click', () => { $('#listForm').showFrom.value = ''; updateShowFromHint(); });
 function renderKindPicker() {
   document.querySelectorAll('#kindPicker [data-kind]').forEach((b) => b.classList.toggle('sel', b.dataset.kind === pickedKind));
-  $('#listForm').title.placeholder = pickedKind === 'info' ? 'z. B. Infos & Links' : 'z. B. Klassenfrühstück';
+  $('#listForm').title.placeholder = pickedKind === 'info' ? 'z. B. Infos & Links' : pickedKind === 'shifts' ? 'z. B. Helfer beim Schulfest' : 'z. B. Klassenfrühstück';
 }
 $('#kindPicker').addEventListener('click', (e) => {
   const b = e.target.closest('[data-kind]'); if (!b) return;
@@ -2112,6 +2213,17 @@ $('#lists').addEventListener('submit', async (e) => {
   const btn = f.querySelector('button'); btn.disabled = true;
   try {
     const list = lists.find((l) => l.id === listId);
+    if (f.classList.contains('shift-form')) {
+      const cap = f.cap.value ? parseInt(f.cap.value, 10) : null;
+      if (f.from.value >= f.to.value) { toast('⚠️ Das Ende muss nach dem Beginn liegen'); btn.disabled = false; return; }
+      const shift = await rpc('add_shift', { p_list_id: listId, p_what: f.what.value, p_from: f.from.value, p_to: f.to.value, p_capacity: cap });
+      list.items.push(shift);
+      lastShiftTo[listId] = f.to.value;
+      render();
+      document.querySelector(`[data-list="${listId}"] .shift-form [name=what]`).focus();
+      toast('🕗 Schicht angelegt');
+      return;
+    }
     // Admin trägt für eine andere Person ein (vorhandener Name oder neue Person)
     const sel = f.elements.forWho;
     const forNew = sel?.value === '__new__';
@@ -2196,6 +2308,8 @@ $('#lists').addEventListener('click', async (e) => {
       if (cap !== null && !(cap >= 1)) return toast('⚠️ Bitte eine Zahl ab 1 eingeben');
       await rpc('set_item_capacity', { p_id: itemId, p_capacity: cap });
       item.capacity = cap;
+    } else if (action === 'editShift') {
+      return openShiftDialog(list.items.find((i) => i.id === itemId));
     } else if (action === 'addPerson') {
       return openWhoDialog(list.items.find((i) => i.id === itemId));
     } else if (action === 'setCat') {
